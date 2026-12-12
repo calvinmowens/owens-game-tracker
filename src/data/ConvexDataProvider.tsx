@@ -4,6 +4,11 @@ import { api } from "../../convex/_generated/api";
 import type { Id } from "../../convex/_generated/dataModel";
 import { StatusPage } from "../components/StatusPage";
 import { defaultPlayerColor } from "../lib/playerColor";
+import {
+  getStoredPlayerColor,
+  isUnknownColorArgError,
+  setStoredPlayerColor,
+} from "../lib/playerColorStore";
 import { colorFromName } from "./artConfig";
 import { DataContext, type DataApi } from "./DataProvider";
 import { FALLBACK_GAME_ART } from "./seedGames";
@@ -44,10 +49,12 @@ function asPlayer(doc: {
   photoUrl?: string;
   photoStorageId?: Id<"_storage">;
 }): Player {
+  const id = String(doc._id);
   return {
-    _id: doc._id,
+    _id: id,
     name: doc.name,
-    color: doc.color,
+    // Prefer server color; fall back to local overlay if prod schema lacks it.
+    color: doc.color ?? getStoredPlayerColor(id),
     photoUrl: doc.photoUrl,
     photoStorageId: doc.photoStorageId
       ? String(doc.photoStorageId)
@@ -84,6 +91,8 @@ function asScore(doc: {
 export function ConvexDataProvider({ children }: { children: ReactNode }) {
   const connection = useConvexConnectionState();
   const [waitedMs, setWaitedMs] = useState(0);
+  /** Bump when local color overlay changes so player list re-maps. */
+  const [colorEpoch, setColorEpoch] = useState(0);
 
   const gamesRaw = useQuery(api.games.list);
   const playersRaw = useQuery(api.players.list);
@@ -107,7 +116,9 @@ export function ConvexDataProvider({ children }: { children: ReactNode }) {
   );
   const players = useMemo(
     () => (playersRaw ?? []).map(asPlayer),
-    [playersRaw],
+    // colorEpoch: re-read localStorage overlay after a color save fallback
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional
+    [playersRaw, colorEpoch],
   );
   const scores = useMemo(
     () => (scoresRaw ?? []).map(asScore),
@@ -139,19 +150,59 @@ export function ConvexDataProvider({ children }: { children: ReactNode }) {
         await removeGameMut({ gameId: gameId as Id<"games"> });
       },
       addPlayer: async (name, color) => {
-        const id = await createPlayerMut({
-          name,
-          color: color ?? defaultPlayerColor(players.length),
-        });
-        return String(id);
+        const resolved = color ?? defaultPlayerColor(players.length);
+        try {
+          const id = await createPlayerMut({ name, color: resolved });
+          setStoredPlayerColor(String(id), resolved);
+          setColorEpoch((n) => n + 1);
+          return String(id);
+        } catch (err) {
+          if (!isUnknownColorArgError(err)) throw err;
+          const id = await createPlayerMut({ name });
+          setStoredPlayerColor(String(id), resolved);
+          setColorEpoch((n) => n + 1);
+          return String(id);
+        }
       },
       updatePlayer: async (playerId, patch) => {
-        await updatePlayerMut({
-          playerId: playerId as Id<"players">,
-          name: patch.name,
-          color: patch.color,
-          photoUrl: patch.photoUrl,
-        });
+        const args: {
+          playerId: Id<"players">;
+          name?: string;
+          color?: string;
+          photoUrl?: string;
+        } = { playerId: playerId as Id<"players"> };
+        if (patch.name !== undefined) args.name = patch.name;
+        if (patch.color !== undefined) args.color = patch.color;
+        if (patch.photoUrl !== undefined) args.photoUrl = patch.photoUrl;
+
+        try {
+          await updatePlayerMut(args);
+        } catch (err) {
+          if (patch.color === undefined) throw err;
+          // Prod Convex may not have `color` until `npx convex deploy`.
+          // Retry name (etc.) without color; keep color in a local overlay.
+          if (!isUnknownColorArgError(err)) {
+            // Still retry once without color — message formats vary by SDK.
+            try {
+              const { color: _c, ...withoutColor } = args;
+              await updatePlayerMut(withoutColor);
+              setStoredPlayerColor(playerId, patch.color);
+              setColorEpoch((n) => n + 1);
+              return;
+            } catch {
+              throw err;
+            }
+          }
+          const { color, ...withoutColor } = args;
+          await updatePlayerMut(withoutColor);
+          setStoredPlayerColor(playerId, color!);
+          setColorEpoch((n) => n + 1);
+          return;
+        }
+        if (patch.color !== undefined) {
+          setStoredPlayerColor(playerId, patch.color);
+          setColorEpoch((n) => n + 1);
+        }
       },
       deletePlayer: async (playerId) => {
         await removePlayerMut({ playerId: playerId as Id<"players"> });
@@ -223,6 +274,7 @@ export function ConvexDataProvider({ children }: { children: ReactNode }) {
       createScoreMut,
       updateScoreMut,
       removeScoreMut,
+      colorEpoch,
     ],
   );
 

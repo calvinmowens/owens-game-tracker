@@ -64,6 +64,8 @@ export function ManageGamesScreen() {
   const [showPlayerForm, setShowPlayerForm] = useState(false);
   const [photoBusyId, setPhotoBusyId] = useState<string | null>(null);
   const [photoError, setPhotoError] = useState<string | null>(null);
+  const [playerSaveError, setPlayerSaveError] = useState<string | null>(null);
+  const [playerSaving, setPlayerSaving] = useState(false);
   const photoInputRef = useRef<HTMLInputElement>(null);
   const [photoTargetId, setPhotoTargetId] = useState<string | null>(null);
 
@@ -124,6 +126,7 @@ export function ManageGamesScreen() {
     });
     setShowPlayerForm(true);
     setPhotoError(null);
+    setPlayerSaveError(null);
   }
 
   function startEditPlayer(player: Player) {
@@ -135,20 +138,37 @@ export function ManageGamesScreen() {
     });
     setShowPlayerForm(true);
     setPhotoError(null);
+    setPlayerSaveError(null);
   }
 
   async function onSavePlayer(e: FormEvent) {
     e.preventDefault();
     const name = playerForm.name.trim();
-    const color = normalizeHexColor(playerForm.color) ?? playerForm.color;
+    const color =
+      normalizeHexColor(playerForm.color) ??
+      normalizeHexColor(playerForm.color.trim());
     if (!name) return;
-    if (editingPlayer) {
-      await updatePlayer(editingPlayer._id, { name, color });
-    } else {
-      await addPlayer(name, color);
+    if (!color) {
+      setPlayerSaveError("Pick a valid color (e.g. #1d4ed8).");
+      return;
     }
-    setShowPlayerForm(false);
-    setEditingPlayer(null);
+    setPlayerSaving(true);
+    setPlayerSaveError(null);
+    try {
+      if (editingPlayer) {
+        await updatePlayer(editingPlayer._id, { name, color });
+      } else {
+        await addPlayer(name, color);
+      }
+      setShowPlayerForm(false);
+      setEditingPlayer(null);
+    } catch (err) {
+      setPlayerSaveError(
+        err instanceof Error ? err.message : "Could not save player.",
+      );
+    } finally {
+      setPlayerSaving(false);
+    }
   }
 
   function pickPhoto(playerId: string) {
@@ -414,6 +434,9 @@ export function ManageGamesScreen() {
         {showPlayerForm && (
           <form className="panel score-form" onSubmit={onSavePlayer}>
             <h2>{editingPlayer ? "Edit player" : "New player"}</h2>
+            {playerSaveError && (
+              <p className="banner banner--error">{playerSaveError}</p>
+            )}
             <label className="field">
               <span>Name</span>
               <input
@@ -432,12 +455,17 @@ export function ManageGamesScreen() {
               />
             </div>
             <div className="history-actions">
-              <button type="submit" className="btn-primary">
-                Save player
+              <button
+                type="submit"
+                className="btn-primary"
+                disabled={playerSaving}
+              >
+                {playerSaving ? "Saving…" : "Save player"}
               </button>
               <button
                 type="button"
                 className="text-link"
+                disabled={playerSaving}
                 onClick={() => {
                   setShowPlayerForm(false);
                   setEditingPlayer(null);

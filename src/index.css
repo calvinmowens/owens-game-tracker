@@ -419,6 +419,11 @@ a {
   margin-top: 12px;
 }
 
+.history-actions .btn-primary {
+  width: auto;
+  flex: 1;
+}
+
 .score-win {
   color: var(--green);
   font-weight: 700;
