@@ -24,7 +24,10 @@ export type Game = {
 export type Player = {
   _id: string;
   name: string;
+  /** Analytics / chart color (hex). */
+  color?: string;
   photoUrl?: string;
+  photoStorageId?: string;
 };
 
 export type ScoreEntry = {

@@ -3,14 +3,19 @@ import { mutation } from "./_generated/server";
 /**
  * Idempotent seed / refresh: ensures Calvin, Jenna, and starter games exist.
  * Existing games/players matched by name are patched so prod picks up
- * accentColor, avgPlayMinutes, and photoUrl without wiping scores.
+ * accentColor, avgPlayMinutes, etc. without wiping scores.
+ *
+ * Does NOT overwrite a player's chosen `color`, nor a custom photo
+ * (`photoStorageId` or non-seed `photoUrl`).
  *
  * Run: `npx convex run seed:seedAll` (dev) or `… --prod` (production).
  */
 const PLAYERS = [
-  { name: "Calvin", photoUrl: "/players/calvin.jpg" },
-  { name: "Jenna", photoUrl: "/players/jenna.jpg" },
+  { name: "Calvin", color: "#1a1a1a", photoUrl: "/players/calvin.jpg" },
+  { name: "Jenna", color: "#2d6a4f", photoUrl: "/players/jenna.jpg" },
 ];
+
+const SEED_PHOTO_PREFIX = "/players/";
 
 const GAMES = [
   {
@@ -138,6 +143,10 @@ const GAMES = [
   },
 ].sort((a, b) => a.name.localeCompare(b.name));
 
+function isSeedPhotoUrl(url: string | undefined): boolean {
+  return !url || url.startsWith(SEED_PHOTO_PREFIX);
+}
+
 export const seedAll = mutation({
   args: {},
   handler: async (ctx) => {
@@ -151,8 +160,21 @@ export const seedAll = mutation({
       if (!prior) {
         await ctx.db.insert("players", player);
         playersInserted += 1;
-      } else {
-        await ctx.db.patch(prior._id, { photoUrl: player.photoUrl });
+        continue;
+      }
+
+      const patch: {
+        color?: string;
+        photoUrl?: string;
+      } = {};
+      // Never overwrite a user-chosen color.
+      if (!prior.color) patch.color = player.color;
+      // Never overwrite uploaded / custom photos.
+      if (!prior.photoStorageId && isSeedPhotoUrl(prior.photoUrl)) {
+        patch.photoUrl = player.photoUrl;
+      }
+      if (Object.keys(patch).length > 0) {
+        await ctx.db.patch(prior._id, patch);
         playersUpdated += 1;
       }
     }

@@ -1,6 +1,7 @@
-import { ArrowLeft, Pencil, Plus, Trash2 } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { ArrowLeft, Camera, Pencil, Plus, Trash2 } from "lucide-react";
+import { useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
+import { ColorPicker } from "../components/ColorPicker";
 import { GameArt } from "../components/GameArt";
 import { IconButton } from "../components/IconButton";
 import { PlayerAvatar } from "../components/PlayerAvatar";
@@ -10,8 +11,18 @@ import {
   formatPlayerCount,
   type Game,
   type GameInput,
+  type Player,
   type WinnerRule,
 } from "../data/types";
+import {
+  assertPlayerPhotoFile,
+  cropImageToSquare,
+} from "../lib/imageCrop";
+import {
+  defaultPlayerColor,
+  normalizeHexColor,
+  resolvePlayerColor,
+} from "../lib/playerColor";
 
 const emptyForm = (): GameInput => ({
   name: "",
@@ -24,12 +35,37 @@ const emptyForm = (): GameInput => ({
   instantVictories: [],
 });
 
+type PlayerForm = {
+  name: string;
+  color: string;
+};
+
 export function ManageGamesScreen() {
-  const { games, createGame, updateGame, deleteGame, players, updatePlayer } =
-    useData();
+  const {
+    games,
+    createGame,
+    updateGame,
+    deleteGame,
+    players,
+    addPlayer,
+    updatePlayer,
+    deletePlayer,
+    uploadPlayerPhoto,
+  } = useData();
   const [editing, setEditing] = useState<Game | null>(null);
   const [form, setForm] = useState<GameInput>(emptyForm());
   const [showForm, setShowForm] = useState(false);
+
+  const [editingPlayer, setEditingPlayer] = useState<Player | null>(null);
+  const [playerForm, setPlayerForm] = useState<PlayerForm>({
+    name: "",
+    color: defaultPlayerColor(0),
+  });
+  const [showPlayerForm, setShowPlayerForm] = useState(false);
+  const [photoBusyId, setPhotoBusyId] = useState<string | null>(null);
+  const [photoError, setPhotoError] = useState<string | null>(null);
+  const photoInputRef = useRef<HTMLInputElement>(null);
+  const [photoTargetId, setPhotoTargetId] = useState<string | null>(null);
 
   function startCreate() {
     setEditing(null);
@@ -80,13 +116,63 @@ export function ManageGamesScreen() {
     setEditing(null);
   }
 
-  async function onPhotoChange(
-    playerId: string,
-    file: File | null,
-  ): Promise<void> {
-    if (!file) return;
-    const dataUrl = await readAsDataUrl(file);
-    await updatePlayer(playerId, { photoUrl: dataUrl });
+  function startCreatePlayer() {
+    setEditingPlayer(null);
+    setPlayerForm({
+      name: "",
+      color: defaultPlayerColor(players.length),
+    });
+    setShowPlayerForm(true);
+    setPhotoError(null);
+  }
+
+  function startEditPlayer(player: Player) {
+    const idx = players.findIndex((p) => p._id === player._id);
+    setEditingPlayer(player);
+    setPlayerForm({
+      name: player.name,
+      color: resolvePlayerColor(player.color, idx < 0 ? 0 : idx),
+    });
+    setShowPlayerForm(true);
+    setPhotoError(null);
+  }
+
+  async function onSavePlayer(e: FormEvent) {
+    e.preventDefault();
+    const name = playerForm.name.trim();
+    const color = normalizeHexColor(playerForm.color) ?? playerForm.color;
+    if (!name) return;
+    if (editingPlayer) {
+      await updatePlayer(editingPlayer._id, { name, color });
+    } else {
+      await addPlayer(name, color);
+    }
+    setShowPlayerForm(false);
+    setEditingPlayer(null);
+  }
+
+  function pickPhoto(playerId: string) {
+    setPhotoTargetId(playerId);
+    setPhotoError(null);
+    photoInputRef.current?.click();
+  }
+
+  async function onPhotoSelected(file: File | null) {
+    const playerId = photoTargetId;
+    setPhotoTargetId(null);
+    if (!file || !playerId) return;
+    setPhotoBusyId(playerId);
+    setPhotoError(null);
+    try {
+      assertPlayerPhotoFile(file);
+      const cropped = await cropImageToSquare(file);
+      await uploadPlayerPhoto(playerId, cropped);
+    } catch (err) {
+      setPhotoError(err instanceof Error ? err.message : "Photo upload failed");
+    } finally {
+      setPhotoBusyId(null);
+      if (photoInputRef.current) photoInputRef.current.value = "";
+    }
   }
 
   return (
@@ -102,6 +188,15 @@ export function ManageGamesScreen() {
           <Plus size={20} aria-hidden />
         </IconButton>
       </header>
+
+      <input
+        ref={photoInputRef}
+        type="file"
+        accept="image/*"
+        capture="environment"
+        className="visually-hidden"
+        onChange={(e) => void onPhotoSelected(e.target.files?.[0] ?? null)}
+      />
 
       {showForm && (
         <form className="panel score-form" onSubmit={onSave}>
@@ -300,40 +395,106 @@ export function ManageGamesScreen() {
         })}
       </ul>
 
-      <section className="panel">
-        <h2>Players</h2>
-        <p className="lede tight">
-          Seeded photos for Calvin & Jenna ship in the repo. You can replace a
-          photo here (demo stores a data URL; Convex uses the photoUrl field).
-        </p>
-        <ul className="player-manage">
-          {players.map((p) => (
-            <li key={p._id} className="player-manage__row">
-              <PlayerAvatar name={p.name} photoUrl={p.photoUrl} size={40} />
-              <strong>{p.name}</strong>
-              <label className="file-label">
-                Photo
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={(e) =>
-                    void onPhotoChange(p._id, e.target.files?.[0] ?? null)
-                  }
-                />
-              </label>
-            </li>
-          ))}
+      <section className="manage-section">
+        <header className="page-header manage-section__header">
+          <div>
+            <h2>Players</h2>
+            <p className="lede tight">
+              Colors drive analytics charts. Photos are center-cropped to a
+              square before upload.
+            </p>
+          </div>
+          <IconButton label="Add player" onClick={startCreatePlayer}>
+            <Plus size={20} aria-hidden />
+          </IconButton>
+        </header>
+
+        {photoError && <p className="banner banner--error">{photoError}</p>}
+
+        {showPlayerForm && (
+          <form className="panel score-form" onSubmit={onSavePlayer}>
+            <h2>{editingPlayer ? "Edit player" : "New player"}</h2>
+            <label className="field">
+              <span>Name</span>
+              <input
+                value={playerForm.name}
+                onChange={(e) =>
+                  setPlayerForm({ ...playerForm, name: e.target.value })
+                }
+                required
+              />
+            </label>
+            <div className="field">
+              <span>Color</span>
+              <ColorPicker
+                value={playerForm.color}
+                onChange={(color) => setPlayerForm({ ...playerForm, color })}
+              />
+            </div>
+            <div className="history-actions">
+              <button type="submit" className="btn-primary">
+                Save player
+              </button>
+              <button
+                type="button"
+                className="text-link"
+                onClick={() => {
+                  setShowPlayerForm(false);
+                  setEditingPlayer(null);
+                }}
+              >
+                Cancel
+              </button>
+            </div>
+          </form>
+        )}
+
+        <ul className="game-list">
+          {players.map((p, index) => {
+            const color = resolvePlayerColor(p.color, index);
+            return (
+              <li key={p._id} className="manage-row">
+                <PlayerAvatar name={p.name} photoUrl={p.photoUrl} size={48} />
+                <div className="game-row__meta">
+                  <span className="game-row__name">{p.name}</span>
+                  <span className="game-row__sub icon-inline">
+                    <span
+                      className="color-dot"
+                      style={{ background: color }}
+                      aria-hidden
+                    />
+                    {color}
+                    {photoBusyId === p._id ? " · Uploading…" : ""}
+                  </span>
+                </div>
+                <div className="manage-actions">
+                  <IconButton
+                    label="Change photo"
+                    disabled={photoBusyId === p._id}
+                    onClick={() => pickPhoto(p._id)}
+                  >
+                    <Camera size={18} aria-hidden />
+                  </IconButton>
+                  <IconButton label="Edit" onClick={() => startEditPlayer(p)}>
+                    <Pencil size={18} aria-hidden />
+                  </IconButton>
+                  <IconButton
+                    label="Delete"
+                    tone="danger"
+                    onClick={() => {
+                      if (confirm(`Delete ${p.name}?`)) {
+                        void deletePlayer(p._id);
+                      }
+                    }}
+                  >
+                    <Trash2 size={18} aria-hidden />
+                  </IconButton>
+                </div>
+              </li>
+            );
+          })}
         </ul>
       </section>
     </div>
   );
-}
-
-function readAsDataUrl(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result));
-    reader.onerror = () => reject(reader.error);
-    reader.readAsDataURL(file);
-  });
 }

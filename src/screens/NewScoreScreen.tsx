@@ -1,11 +1,16 @@
 import { ArrowLeft, Check, Plus, Trash2 } from "lucide-react";
-import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { IconButton } from "../components/IconButton";
 import { InstantVictoryBadge } from "../components/InstantVictoryBadge";
 import { PlayerAvatar } from "../components/PlayerAvatar";
 import { ScoreNumberInput } from "../components/ScoreNumberInput";
 import { useData } from "../data/DataProvider";
+import { useDraftAutosave } from "../hooks/useDraftAutosave";
+import {
+  ensureDraftCreate,
+  releaseDraftCreate,
+} from "../lib/draftAutosave";
 import { finalizeScore } from "../lib/scoring";
 
 export function NewScoreScreen() {
@@ -39,14 +44,64 @@ export function NewScoreScreen() {
   const [busy, setBusy] = useState(false);
   const [newPlayerName, setNewPlayerName] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const [saveHint, setSaveHint] = useState<string | null>(null);
-  const creatingRef = useRef(false);
 
   useEffect(() => {
     setSelected(defaults);
   }, [defaults]);
 
-  if (!game) {
+  const draft = useMemo(() => {
+    if (!game) return null;
+    return finalizeScore(
+      selected.map((playerId) => ({
+        playerId,
+        componentScores: Object.fromEntries(
+          game.components.map((c) => [c, values[playerId]?.[c] ?? 0]),
+        ),
+        instantVictory: instantByPlayer[playerId] ?? null,
+      })),
+      game.winnerRule,
+      game.components,
+    );
+  }, [game, selected, values, instantByPlayer]);
+
+  const payload = useMemo(() => {
+    if (!game || !draft) {
+      return {
+        gameId: gameId ?? "",
+        playedAt: 0,
+        entries: [] as Array<{
+          playerId: string;
+          componentScores: Record<string, number>;
+          instantVictory: string | null;
+        }>,
+      };
+    }
+    return {
+      gameId: game._id,
+      playedAt: new Date(playedAt + "T12:00:00").getTime(),
+      entries: draft.entries.map(
+        ({ playerId, componentScores, instantVictory }) => ({
+          playerId,
+          componentScores,
+          instantVictory: instantVictory ?? null,
+        }),
+      ),
+    };
+  }, [game, gameId, playedAt, draft]);
+
+  const sessionKey = `new:${gameId ?? "unknown"}`;
+
+  const saveHint = useDraftAutosave({
+    enabled: Boolean(game) && selected.length > 0,
+    sessionKey,
+    draftId,
+    payload,
+    createScore,
+    updateScore,
+    onDraftId: setDraftId,
+  });
+
+  if (!game || !draft) {
     return (
       <div className="page">
         <p>Game not found.</p>
@@ -92,80 +147,18 @@ export function NewScoreScreen() {
     });
   }
 
-  const draft = finalizeScore(
-    selected.map((playerId) => ({
-      playerId,
-      componentScores: Object.fromEntries(
-        game.components.map((c) => [c, values[playerId]?.[c] ?? 0]),
-      ),
-      instantVictory: instantByPlayer[playerId] ?? null,
-    })),
-    game.winnerRule,
-    game.components,
-  );
-
-  const payload = useMemo(
-    () => ({
-      gameId: game._id,
-      playedAt: new Date(playedAt + "T12:00:00").getTime(),
-      entries: draft.entries.map(
-        ({ playerId, componentScores, instantVictory }) => ({
-          playerId,
-          componentScores,
-          instantVictory: instantVictory ?? null,
-        }),
-      ),
-    }),
-    [game._id, playedAt, draft.entries],
-  );
-
-  // Autosave draft whenever entries/players/date change.
-  useEffect(() => {
-    let cancelled = false;
-    async function persist() {
-      if (selected.length === 0) return;
-      setSaveHint("Saving…");
-      try {
-        if (!draftId) {
-          if (creatingRef.current) return;
-          creatingRef.current = true;
-          const id = await createScore({
-            ...payload,
-            status: "in_progress",
-          });
-          if (!cancelled) {
-            setDraftId(id);
-            setSaveHint("Saved");
-          }
-          creatingRef.current = false;
-        } else {
-          await updateScore(draftId, {
-            ...payload,
-            status: "in_progress",
-          });
-          if (!cancelled) setSaveHint("Saved");
-        }
-      } catch {
-        if (!cancelled) setSaveHint("Save failed");
-        creatingRef.current = false;
-      }
-    }
-    const t = window.setTimeout(persist, 400);
-    return () => {
-      cancelled = true;
-      window.clearTimeout(t);
-    };
-  }, [payload, selected.length, draftId, createScore, updateScore]);
-
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     setBusy(true);
     try {
-      if (draftId) {
-        await updateScore(draftId, { ...payload, status: "completed" });
-      } else {
-        await createScore({ ...payload, status: "completed" });
-      }
+      const id =
+        draftId ??
+        (await ensureDraftCreate(sessionKey, () =>
+          createScore({ ...payload, status: "in_progress" }),
+        ));
+      if (!draftId) setDraftId(id);
+      await updateScore(id, { ...payload, status: "completed" });
+      releaseDraftCreate(sessionKey);
       navigate("/history");
     } finally {
       setBusy(false);
@@ -175,11 +168,14 @@ export function NewScoreScreen() {
   async function onSaveAndExit() {
     setBusy(true);
     try {
-      if (draftId) {
-        await updateScore(draftId, { ...payload, status: "in_progress" });
-      } else {
-        await createScore({ ...payload, status: "in_progress" });
-      }
+      const id =
+        draftId ??
+        (await ensureDraftCreate(sessionKey, () =>
+          createScore({ ...payload, status: "in_progress" }),
+        ));
+      if (!draftId) setDraftId(id);
+      await updateScore(id, { ...payload, status: "in_progress" });
+      releaseDraftCreate(sessionKey);
       navigate("/");
     } finally {
       setBusy(false);
@@ -188,6 +184,7 @@ export function NewScoreScreen() {
 
   async function onDelete() {
     if (draftId) await deleteScore(draftId);
+    releaseDraftCreate(sessionKey);
     navigate("/");
   }
 
@@ -211,8 +208,8 @@ export function NewScoreScreen() {
           <h1>{game.name}</h1>
           {saveHint && <p className="muted tight">{saveHint} · draft</p>}
         </div>
-        {draftId && (
-          confirmDelete ? (
+        {draftId &&
+          (confirmDelete ? (
             <span className="confirm-row">
               Delete?
               <button type="button" className="btn-danger-text" onClick={onDelete}>
@@ -234,8 +231,7 @@ export function NewScoreScreen() {
             >
               <Trash2 size={18} aria-hidden />
             </IconButton>
-          )
-        )}
+          ))}
       </header>
 
       <form onSubmit={onSubmit} className="score-form">

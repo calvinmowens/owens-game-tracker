@@ -75,7 +75,7 @@ npm run preview    # serve dist/
    npx convex run seed:seedAll --prod
    ```
 
-   `seed:seedAll` upserts games (accent colors, avg play times) and player photos for Calvin/Jenna by name — it does not wipe scores.
+   `seed:seedAll` upserts games (accent colors, avg play times) and default Calvin/Jenna photos by name — it does **not** wipe scores, overwrite a player's chosen analytics `color`, or replace a custom uploaded photo (`photoStorageId`).
 
 ## App map
 

@@ -25,6 +25,8 @@ export default defineSchema({
 
   players: defineTable({
     name: v.string(),
+    /** Hex color for analytics charts (e.g. #1a1a1a). */
+    color: v.optional(v.string()),
     photoStorageId: v.optional(v.id("_storage")),
     photoUrl: v.optional(v.string()),
   }).index("by_name", ["name"]),

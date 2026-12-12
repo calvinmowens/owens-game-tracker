@@ -9,6 +9,8 @@ import {
 import { localApi, subscribeLocal } from "./localStore";
 import type { Game, GameInput, Player, Score, ScoreInput } from "./types";
 
+export type PlayerPatch = Partial<Pick<Player, "name" | "photoUrl" | "color">>;
+
 export type DataApi = {
   mode: "local" | "convex";
   games: Game[];
@@ -17,11 +19,11 @@ export type DataApi = {
   createGame: (input: GameInput) => Promise<string>;
   updateGame: (gameId: string, input: Partial<GameInput>) => Promise<void>;
   deleteGame: (gameId: string) => Promise<void>;
-  addPlayer: (name: string) => Promise<string>;
-  updatePlayer: (
-    playerId: string,
-    patch: Partial<Pick<Player, "name" | "photoUrl">>,
-  ) => Promise<void>;
+  addPlayer: (name: string, color?: string) => Promise<string>;
+  updatePlayer: (playerId: string, patch: PlayerPatch) => Promise<void>;
+  deletePlayer: (playerId: string) => Promise<void>;
+  /** Center-cropped blob already prepared by the UI. */
+  uploadPlayerPhoto: (playerId: string, blob: Blob) => Promise<void>;
   createScore: (input: ScoreInput) => Promise<string>;
   updateScore: (scoreId: string, input: ScoreInput) => Promise<void>;
   deleteScore: (scoreId: string) => Promise<void>;
@@ -69,9 +71,12 @@ export function LocalDataProvider({ children }: { children: ReactNode }) {
       createGame: async (input) => localApi.createGame(input),
       updateGame: async (gameId, input) => localApi.updateGame(gameId, input),
       deleteGame: async (gameId) => localApi.deleteGame(gameId),
-      addPlayer: async (name) => localApi.addPlayer(name),
+      addPlayer: async (name, color) => localApi.addPlayer(name, color),
       updatePlayer: async (playerId, patch) =>
         localApi.updatePlayer(playerId, patch),
+      deletePlayer: async (playerId) => localApi.deletePlayer(playerId),
+      uploadPlayerPhoto: async (playerId, blob) =>
+        localApi.uploadPlayerPhoto(playerId, blob),
       createScore: async (input) => localApi.createScore(input),
       updateScore: async (scoreId, input) =>
         localApi.updateScore(scoreId, input),

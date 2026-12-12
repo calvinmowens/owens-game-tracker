@@ -1,5 +1,5 @@
 import { ArrowLeft, Check, Trash2 } from "lucide-react";
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { IconButton } from "../components/IconButton";
 import { InstantVictoryBadge } from "../components/InstantVictoryBadge";
@@ -7,51 +7,105 @@ import { PlayerAvatar } from "../components/PlayerAvatar";
 import { ScoreNumberInput } from "../components/ScoreNumberInput";
 import { useData } from "../data/DataProvider";
 import { isInProgress } from "../data/types";
+import { useDraftAutosave } from "../hooks/useDraftAutosave";
 import { finalizeScore } from "../lib/scoring";
 
 export function EditScoreScreen() {
   const { scoreId } = useParams();
   const navigate = useNavigate();
-  const { getScore, getGame, players, updateScore, deleteScore } = useData();
+  const { getScore, getGame, players, updateScore, deleteScore, createScore } =
+    useData();
   const score = getScore(scoreId ?? "");
   const game = score ? getGame(score.gameId) : undefined;
   const drafting = score ? isInProgress(score) : false;
 
-  const initialValues = useMemo(() => {
-    const map: Record<string, Record<string, number | undefined>> = {};
-    if (!score) return map;
-    for (const entry of score.entries) {
-      map[entry.playerId] = { ...entry.componentScores };
-    }
-    return map;
-  }, [score]);
-
-  const initialInstant = useMemo(() => {
-    const map: Record<string, string | null> = {};
-    if (!score) return map;
-    for (const entry of score.entries) {
-      map[entry.playerId] = entry.instantVictory ?? null;
-    }
-    return map;
-  }, [score]);
-
-  const [playedAt, setPlayedAt] = useState(() =>
-    score
-      ? new Date(score.playedAt).toISOString().slice(0, 10)
-      : new Date().toISOString().slice(0, 10),
-  );
-  const [values, setValues] = useState(initialValues);
-  const [instantByPlayer, setInstantByPlayer] = useState(initialInstant);
+  const [playedAt, setPlayedAt] = useState("");
+  const [values, setValues] = useState<
+    Record<string, Record<string, number | undefined>>
+  >({});
+  const [instantByPlayer, setInstantByPlayer] = useState<
+    Record<string, string | null>
+  >({});
   const [busy, setBusy] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const [saveHint, setSaveHint] = useState<string | null>(null);
+  const hydratedFor = useRef<string | null>(null);
 
+  // Hydrate once per score id — never re-apply Convex query updates while editing.
   useEffect(() => {
-    setValues(initialValues);
-    setInstantByPlayer(initialInstant);
-  }, [initialValues, initialInstant]);
+    if (!score || !scoreId) return;
+    if (hydratedFor.current === scoreId) return;
+    hydratedFor.current = scoreId;
+    setPlayedAt(new Date(score.playedAt).toISOString().slice(0, 10));
+    const map: Record<string, Record<string, number | undefined>> = {};
+    const inst: Record<string, string | null> = {};
+    for (const entry of score.entries) {
+      map[entry.playerId] = { ...entry.componentScores };
+      inst[entry.playerId] = entry.instantVictory ?? null;
+    }
+    setValues(map);
+    setInstantByPlayer(inst);
+  }, [score, scoreId]);
 
-  if (!score || !game) {
+  const selected = useMemo(
+    () => (score ? score.entries.map((e) => e.playerId) : []),
+    [score],
+  );
+
+  const draft = useMemo(() => {
+    if (!game || selected.length === 0) return null;
+    return finalizeScore(
+      selected.map((playerId) => ({
+        playerId,
+        componentScores: Object.fromEntries(
+          game.components.map((c) => [c, values[playerId]?.[c] ?? 0]),
+        ),
+        instantVictory: instantByPlayer[playerId] ?? null,
+      })),
+      game.winnerRule,
+      game.components,
+    );
+  }, [game, selected, values, instantByPlayer]);
+
+  const payload = useMemo(() => {
+    if (!game || !draft) {
+      return {
+        gameId: "",
+        playedAt: 0,
+        entries: [] as Array<{
+          playerId: string;
+          componentScores: Record<string, number>;
+          instantVictory: string | null;
+        }>,
+      };
+    }
+    return {
+      gameId: game._id,
+      playedAt: new Date((playedAt || "1970-01-01") + "T12:00:00").getTime(),
+      entries: draft.entries.map(
+        ({ playerId, componentScores, instantVictory }) => ({
+          playerId,
+          componentScores,
+          instantVictory: instantVictory ?? null,
+        }),
+      ),
+    };
+  }, [game, playedAt, draft]);
+
+  const sessionKey = `edit:${scoreId ?? "unknown"}`;
+  const hydrated = hydratedFor.current === scoreId && Boolean(playedAt);
+
+  const saveHint = useDraftAutosave({
+    enabled: drafting && hydrated && payload.entries.length > 0,
+    sessionKey,
+    draftId: scoreId ?? null,
+    payload,
+    createScore,
+    updateScore,
+    onDraftId: () => {},
+    alreadySaved: drafting && hydrated,
+  });
+
+  if (!score || !game || !draft) {
     return (
       <div className="page">
         <p>Score not found.</p>
@@ -59,8 +113,6 @@ export function EditScoreScreen() {
       </div>
     );
   }
-
-  const selected = score.entries.map((e) => e.playerId);
 
   function setComponent(playerId: string, component: string, num: number) {
     setValues((prev) => ({
@@ -84,52 +136,6 @@ export function EditScoreScreen() {
       return next;
     });
   }
-
-  const draft = finalizeScore(
-    selected.map((playerId) => ({
-      playerId,
-      componentScores: Object.fromEntries(
-        game.components.map((c) => [c, values[playerId]?.[c] ?? 0]),
-      ),
-      instantVictory: instantByPlayer[playerId] ?? null,
-    })),
-    game.winnerRule,
-    game.components,
-  );
-
-  const payload = useMemo(
-    () => ({
-      gameId: game._id,
-      playedAt: new Date(playedAt + "T12:00:00").getTime(),
-      entries: draft.entries.map(
-        ({ playerId, componentScores, instantVictory }) => ({
-          playerId,
-          componentScores,
-          instantVictory: instantVictory ?? null,
-        }),
-      ),
-    }),
-    [game._id, playedAt, draft.entries],
-  );
-
-  // Autosave while in progress.
-  useEffect(() => {
-    if (!drafting) return;
-    let cancelled = false;
-    const t = window.setTimeout(async () => {
-      setSaveHint("Saving…");
-      try {
-        await updateScore(score._id, { ...payload, status: "in_progress" });
-        if (!cancelled) setSaveHint("Saved");
-      } catch {
-        if (!cancelled) setSaveHint("Save failed");
-      }
-    }, 400);
-    return () => {
-      cancelled = true;
-      window.clearTimeout(t);
-    };
-  }, [drafting, payload, score._id, updateScore]);
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();

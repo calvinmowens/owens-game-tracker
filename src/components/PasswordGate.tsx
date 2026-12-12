@@ -50,8 +50,10 @@ export function PasswordGate({ children }: Props) {
           width={960}
           height={720}
         />
-        <h1 className="gate__title">Owens Game Tracker</h1>
-        <p className="gate__lede">Enter the household password to continue.</p>
+        <div className="gate__copy">
+          <h1 className="gate__title">Owens Game Tracker</h1>
+          <p className="gate__lede">Enter the household password to continue.</p>
+        </div>
         <form className="gate__form" onSubmit={onSubmit}>
           <label className="field">
             <span className="visually-hidden">Password</span>

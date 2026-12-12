@@ -1,10 +1,11 @@
 import { colorFromName } from "./artConfig";
+import { defaultPlayerColor } from "../lib/playerColor";
 import { finalizeScore } from "../lib/scoring";
 import { FALLBACK_GAME_ART, SEED_GAMES, SEED_PLAYERS } from "./seedGames";
 import type { Game, GameInput, Player, Score, ScoreInput } from "./types";
 
 /** Bump when seed catalog/art/status changes so demo mode reloads starter data. */
-const STORAGE_KEY = "game-score-tracker:v4-drafts-photos";
+const STORAGE_KEY = "game-score-tracker:v5-player-colors";
 
 type Db = {
   games: Game[];
@@ -17,9 +18,10 @@ function id(prefix: string): string {
 }
 
 function defaultDb(): Db {
-  const players: Player[] = SEED_PLAYERS.map((p) => ({
+  const players: Player[] = SEED_PLAYERS.map((p, i) => ({
     _id: id("player"),
     name: p.name,
+    color: p.color ?? defaultPlayerColor(i),
     photoUrl: p.photoUrl,
   }));
 
@@ -114,7 +116,7 @@ export const localApi = {
 
   updatePlayer(
     playerId: string,
-    patch: Partial<Pick<Player, "name" | "photoUrl">>,
+    patch: Partial<Pick<Player, "name" | "photoUrl" | "color">>,
   ): void {
     const db = load();
     const idx = db.players.findIndex((p) => p._id === playerId);
@@ -124,9 +126,25 @@ export const localApi = {
     notify();
   },
 
-  addPlayer(name: string): string {
+  deletePlayer(playerId: string): void {
     const db = load();
-    const player: Player = { _id: id("player"), name };
+    db.players = db.players.filter((p) => p._id !== playerId);
+    save(db);
+    notify();
+  },
+
+  async uploadPlayerPhoto(playerId: string, blob: Blob): Promise<void> {
+    const dataUrl = await blobToDataUrl(blob);
+    localApi.updatePlayer(playerId, { photoUrl: dataUrl });
+  },
+
+  addPlayer(name: string, color?: string): string {
+    const db = load();
+    const player: Player = {
+      _id: id("player"),
+      name,
+      color: color ?? defaultPlayerColor(db.players.length),
+    };
     db.players.push(player);
     save(db);
     notify();
@@ -200,3 +218,12 @@ export const localApi = {
     notify();
   },
 };
+
+function blobToDataUrl(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(blob);
+  });
+}

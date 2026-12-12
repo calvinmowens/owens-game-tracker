@@ -183,3 +183,114 @@ export function trendPoints(
     })
     .sort((a, b) => a.ts - b.ts);
 }
+
+/** Completed games in the active filter (drafts already excluded). */
+export function totalGamesPlayed(scores: Score[]): number {
+  return scores.length;
+}
+
+export type WinsBucketGranularity = "day" | "week" | "month";
+
+/** Day buckets for ≤30d ranges; week for 90d/6m; month for 1y/all. */
+export function winsBucketGranularity(
+  range: DateRangeKey,
+): WinsBucketGranularity {
+  if (range === "7d" || range === "30d") return "day";
+  if (range === "90d" || range === "6m") return "week";
+  return "month";
+}
+
+function startOfUtcDay(ts: number): number {
+  const d = new Date(ts);
+  return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+}
+
+function bucketStart(ts: number, granularity: WinsBucketGranularity): number {
+  const day = startOfUtcDay(ts);
+  if (granularity === "day") return day;
+  const d = new Date(day);
+  if (granularity === "month") {
+    return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1);
+  }
+  // week: Monday-start UTC
+  const dow = d.getUTCDay(); // 0 Sun … 6 Sat
+  const offset = dow === 0 ? 6 : dow - 1;
+  return day - offset * 24 * 60 * 60 * 1000;
+}
+
+function formatBucketLabel(
+  ts: number,
+  granularity: WinsBucketGranularity,
+): string {
+  const d = new Date(ts);
+  if (granularity === "month") {
+    return d.toLocaleDateString(undefined, {
+      month: "short",
+      year: "2-digit",
+      timeZone: "UTC",
+    });
+  }
+  if (granularity === "week") {
+    return `Week of ${d.toLocaleDateString(undefined, {
+      month: "short",
+      day: "numeric",
+      timeZone: "UTC",
+    })}`;
+  }
+  return d.toLocaleDateString(undefined, {
+    month: "short",
+    day: "numeric",
+    timeZone: "UTC",
+  });
+}
+
+export type WinsOverTimeRow = {
+  label: string;
+  ts: number;
+  wins: Record<string, number>;
+};
+
+/**
+ * Grouped wins-over-time. A player scores 1 only as the sole winner;
+ * ties and non-winners are 0.
+ */
+export function winsOverTime(
+  scores: Score[],
+  playerIds: string[],
+  granularity: WinsBucketGranularity,
+): WinsOverTimeRow[] {
+  const map = new Map<number, WinsOverTimeRow>();
+
+  for (const score of scores) {
+    const ts = bucketStart(score.playedAt, granularity);
+    let row = map.get(ts);
+    if (!row) {
+      row = {
+        ts,
+        label: formatBucketLabel(ts, granularity),
+        wins: Object.fromEntries(playerIds.map((id) => [id, 0])),
+      };
+      map.set(ts, row);
+    }
+    const soleWinner =
+      score.winnerIds.length === 1 ? score.winnerIds[0] : null;
+    for (const id of playerIds) {
+      if (soleWinner === id) {
+        row.wins[id] = (row.wins[id] ?? 0) + 1;
+      }
+    }
+  }
+
+  return [...map.values()].sort((a, b) => a.ts - b.ts);
+}
+
+/** Flatten wins rows for Recharts (one key per player id). */
+export function winsOverTimeChartData(
+  rows: WinsOverTimeRow[],
+): Array<Record<string, string | number>> {
+  return rows.map((row) => ({
+    label: row.label,
+    ts: row.ts,
+    ...row.wins,
+  }));
+}
