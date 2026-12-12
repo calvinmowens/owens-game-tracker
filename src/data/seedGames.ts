@@ -1,4 +1,5 @@
 import { resolveGameArtPath, SEED_GAME_COLORS } from "./artConfig";
+import { DEFAULT_PLAYER_PHOTOS } from "./playerPhotos";
 import type { GameInput } from "./types";
 
 /** Map display name → static asset under /public/games/ (kept for cover mode). */
@@ -18,9 +19,30 @@ export function resolveSeedArtUrl(path: string): string {
 
 export const FALLBACK_GAME_ART = "/games/fallback.png";
 
-function withSeedColor(game: GameInput): GameInput {
+/**
+ * Typical play times (minutes) from BGG / publisher averages for 2–4 players
+ * where applicable. Seeded onto games as avgPlayMinutes.
+ */
+export const SEED_AVG_PLAY_MINUTES: Record<string, number> = {
+  "7 Wonders Duel": 30,
+  Carcassonne: 40,
+  Catan: 75,
+  "Desperate Oasis": 25,
+  Doomlings: 45,
+  "Fruit Boss": 30,
+  "Hand & Foot": 90,
+  "Lost Cities": 30,
+  "Ticket to Ride": 60,
+};
+
+function withSeedExtras(game: GameInput): GameInput {
   const color = SEED_GAME_COLORS[game.name];
-  return color ? { ...game, accentColor: color.accentColor } : game;
+  const avg = SEED_AVG_PLAY_MINUTES[game.name];
+  return {
+    ...game,
+    ...(color ? { accentColor: color.accentColor } : {}),
+    ...(avg !== undefined ? { avgPlayMinutes: avg } : {}),
+  };
 }
 
 /**
@@ -32,6 +54,7 @@ export const SEED_GAMES: GameInput[] = (
     {
       name: "7 Wonders Duel",
       imageUrl: gameArtPath("7 Wonders Duel"),
+      instantVictories: ["Military victory", "Science victory"],
       components: [
         "Blue cards",
         "Green cards",
@@ -46,7 +69,7 @@ export const SEED_GAMES: GameInput[] = (
       maxPlayers: 2,
       winnerRule: "highest",
       notes:
-        "Civilian endgame. Coins VP = 1 per 3 coins. Military 0/2/5/10 by Conflict pawn. Blue VP breaks ties.",
+        "Civilian endgame. Coins VP = 1 per 3 coins. Military 0/2/5/10 by Conflict pawn. Blue VP breaks ties. Military or Science victory ends the game early.",
     },
     {
       name: "Carcassonne",
@@ -145,11 +168,19 @@ export const SEED_GAMES: GameInput[] = (
     },
   ] satisfies GameInput[]
 )
-  .map(withSeedColor)
+  .map(withSeedExtras)
   .slice()
   .sort((a, b) => a.name.localeCompare(b.name));
 
 export const SEED_PLAYERS = [
-  { name: "Calvin", color: "#1a1a1a" },
-  { name: "Jenna", color: "#2d6a4f" },
+  {
+    name: "Calvin",
+    color: "#1a1a1a",
+    photoUrl: DEFAULT_PLAYER_PHOTOS.Calvin,
+  },
+  {
+    name: "Jenna",
+    color: "#2d6a4f",
+    photoUrl: DEFAULT_PLAYER_PHOTOS.Jenna,
+  },
 ] as const;

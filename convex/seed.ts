@@ -2,18 +2,23 @@ import { mutation } from "./_generated/server";
 
 /**
  * Idempotent seed / refresh: ensures Calvin, Jenna, and starter games exist.
- * Existing games matched by name are patched (components, art, accentColor)
- * so prod can pick up initials colors without wiping scores.
- *
- * Keep game names alphabetized — same set as src/data/seedGames.ts.
+ * Existing games/players matched by name are patched so prod picks up
+ * accentColor, avgPlayMinutes, and photoUrl without wiping scores.
  *
  * Run: `npx convex run seed:seedAll` (dev) or `… --prod` (production).
  */
+const PLAYERS = [
+  { name: "Calvin", photoUrl: "/players/calvin.jpg" },
+  { name: "Jenna", photoUrl: "/players/jenna.jpg" },
+];
+
 const GAMES = [
   {
     name: "7 Wonders Duel",
     imageUrl: "/games/7-wonders-duel.png",
     accentColor: "#3c746b",
+    avgPlayMinutes: 30,
+    instantVictories: ["Military victory", "Science victory"],
     components: [
       "Blue cards",
       "Green cards",
@@ -34,6 +39,7 @@ const GAMES = [
     name: "Carcassonne",
     imageUrl: "/games/carcassonne.png",
     accentColor: "#85a23c",
+    avgPlayMinutes: 40,
     components: ["Final score"],
     minPlayers: 2,
     maxPlayers: 5,
@@ -43,6 +49,7 @@ const GAMES = [
     name: "Catan",
     imageUrl: "/games/catan.png",
     accentColor: "#b71f2e",
+    avgPlayMinutes: 75,
     components: ["Victory points"],
     minPlayers: 3,
     maxPlayers: 4,
@@ -52,6 +59,7 @@ const GAMES = [
     name: "Desperate Oasis",
     imageUrl: "/games/desperate-oasis.png",
     accentColor: "#dd4402",
+    avgPlayMinutes: 25,
     components: ["Oasis cards", "Palm tokens"],
     minPlayers: 2,
     maxPlayers: 2,
@@ -63,6 +71,7 @@ const GAMES = [
     name: "Doomlings",
     imageUrl: "/games/doomlings.png",
     accentColor: "#9d0e1b",
+    avgPlayMinutes: 45,
     components: [
       "Trait face values",
       "Trait bonuses",
@@ -78,6 +87,7 @@ const GAMES = [
     name: "Fruit Boss",
     imageUrl: "/games/fruit-boss.png",
     accentColor: "#018d02",
+    avgPlayMinutes: 30,
     components: [
       "Fruit set 1",
       "Fruit set 2",
@@ -95,6 +105,7 @@ const GAMES = [
     name: "Hand & Foot",
     imageUrl: "/games/hand-and-foot.png",
     accentColor: "#2a4d75",
+    avgPlayMinutes: 90,
     components: ["Round 1", "Round 2", "Round 3", "Round 4"],
     minPlayers: 2,
     maxPlayers: 6,
@@ -104,6 +115,7 @@ const GAMES = [
     name: "Lost Cities",
     imageUrl: "/games/lost-cities.png",
     accentColor: "#a4743b",
+    avgPlayMinutes: 30,
     components: ["Round 1", "Round 2", "Round 3"],
     minPlayers: 2,
     maxPlayers: 2,
@@ -113,6 +125,7 @@ const GAMES = [
     name: "Ticket to Ride",
     imageUrl: "/games/ticket-to-ride.png",
     accentColor: "#3d246b",
+    avgPlayMinutes: 60,
     components: [
       "Completed routes",
       "Destination tickets",
@@ -129,9 +142,19 @@ export const seedAll = mutation({
   args: {},
   handler: async (ctx) => {
     const existingPlayers = await ctx.db.query("players").collect();
-    if (existingPlayers.length === 0) {
-      await ctx.db.insert("players", { name: "Calvin" });
-      await ctx.db.insert("players", { name: "Jenna" });
+    const playersByName = new Map(existingPlayers.map((p) => [p.name, p]));
+    let playersInserted = 0;
+    let playersUpdated = 0;
+
+    for (const player of PLAYERS) {
+      const prior = playersByName.get(player.name);
+      if (!prior) {
+        await ctx.db.insert("players", player);
+        playersInserted += 1;
+      } else {
+        await ctx.db.patch(prior._id, { photoUrl: player.photoUrl });
+        playersUpdated += 1;
+      }
     }
 
     const existingGames = await ctx.db.query("games").collect();
@@ -150,6 +173,8 @@ export const seedAll = mutation({
       await ctx.db.patch(prior._id, {
         imageUrl: game.imageUrl,
         accentColor: game.accentColor,
+        avgPlayMinutes: game.avgPlayMinutes,
+        instantVictories: game.instantVictories,
         components: game.components,
         minPlayers: game.minPlayers,
         maxPlayers: game.maxPlayers,
@@ -159,6 +184,12 @@ export const seedAll = mutation({
       updated += 1;
     }
 
-    return { ok: true, inserted, updated };
+    return {
+      ok: true,
+      inserted,
+      updated,
+      playersInserted,
+      playersUpdated,
+    };
   },
 });

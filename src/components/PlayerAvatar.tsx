@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { resolvePlayerPhoto } from "../data/playerPhotos";
 
 const COLORS: Record<string, string> = {
   Calvin: "#111111",
@@ -12,10 +13,12 @@ type Props = {
 };
 
 export function PlayerAvatar({ name, photoUrl, size = 36 }: Props) {
-  if (photoUrl) {
+  const src = resolvePlayerPhoto(name, photoUrl);
+
+  if (src) {
     return (
       <img
-        src={photoUrl}
+        src={src}
         alt={name}
         width={size}
         height={size}
@@ -25,6 +28,8 @@ export function PlayerAvatar({ name, photoUrl, size = 36 }: Props) {
           borderRadius: "50%",
           objectFit: "cover",
           display: "block",
+          flexShrink: 0,
+          background: "#ddd",
         }}
       />
     );

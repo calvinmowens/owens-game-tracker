@@ -1,8 +1,12 @@
+import { Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { GameArt } from "../components/GameArt";
+import { IconButton } from "../components/IconButton";
+import { InstantVictoryBadge } from "../components/InstantVictoryBadge";
 import { PlayerAvatar } from "../components/PlayerAvatar";
 import { useData } from "../data/DataProvider";
+import { isInProgress } from "../data/types";
 import { playerName } from "../lib/analytics";
 
 export function HistoryScreen() {
@@ -18,7 +22,7 @@ export function HistoryScreen() {
     <div className="page">
       <header className="page-header">
         <div>
-          <p className="eyebrow">Past plays</p>
+          <p className="eyebrow">Owens Game Tracker</p>
           <h1>History</h1>
         </div>
       </header>
@@ -29,6 +33,7 @@ export function HistoryScreen() {
         <ul className="history-list">
           {scores.map((score) => {
             const game = games.find((g) => g._id === score.gameId);
+            const draft = isInProgress(score);
             return (
               <li key={score._id} className="history-card">
                 <div className="history-card__top">
@@ -40,12 +45,16 @@ export function HistoryScreen() {
                   <div>
                     <strong>{game?.name ?? "Unknown game"}</strong>
                     <div className="muted">
-                      {new Date(score.playedAt).toLocaleDateString(undefined, {
-                        weekday: "short",
-                        month: "short",
-                        day: "numeric",
-                        year: "numeric",
-                      })}
+                      {draft ? (
+                        <span className="badge badge-progress">In progress</span>
+                      ) : (
+                        new Date(score.playedAt).toLocaleDateString(undefined, {
+                          weekday: "short",
+                          month: "short",
+                          day: "numeric",
+                          year: "numeric",
+                        })
+                      )}
                     </div>
                   </div>
                 </div>
@@ -53,7 +62,8 @@ export function HistoryScreen() {
                 <ul className="history-entries">
                   {score.entries.map((entry) => {
                     const p = players.find((x) => x._id === entry.playerId);
-                    const won = score.winnerIds.includes(entry.playerId);
+                    const won =
+                      !draft && score.winnerIds.includes(entry.playerId);
                     return (
                       <li key={entry.playerId}>
                         <PlayerAvatar
@@ -66,14 +76,22 @@ export function HistoryScreen() {
                           {entry.total}
                           {won ? " W" : ""}
                         </span>
+                        {won && (
+                          <InstantVictoryBadge label={entry.instantVictory} />
+                        )}
                       </li>
                     );
                   })}
                 </ul>
 
                 <div className="history-actions">
-                  <Link to={`/history/${score._id}/edit`} className="text-link">
-                    Edit
+                  <Link
+                    to={`/history/${score._id}/edit`}
+                    className="icon-btn"
+                    aria-label={draft ? "Resume" : "Edit"}
+                    title={draft ? "Resume" : "Edit"}
+                  >
+                    <Pencil size={18} aria-hidden />
                   </Link>
                   {confirmId === score._id ? (
                     <span className="confirm-row">
@@ -94,13 +112,13 @@ export function HistoryScreen() {
                       </button>
                     </span>
                   ) : (
-                    <button
-                      type="button"
-                      className="btn-danger-text"
+                    <IconButton
+                      label="Delete"
+                      tone="danger"
                       onClick={() => setConfirmId(score._id)}
                     >
-                      Delete
-                    </button>
+                      <Trash2 size={18} aria-hidden />
+                    </IconButton>
                   )}
                 </div>
               </li>

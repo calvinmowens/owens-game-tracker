@@ -10,11 +10,15 @@ export type Game = {
   imageUrl?: string;
   /** Hex accent for initials icons (from cover or name hash). */
   accentColor?: string;
+  /** Typical play time in minutes; omit when unknown. */
+  avgPlayMinutes?: number;
   components: string[];
   minPlayers: number;
   maxPlayers: number;
   winnerRule: WinnerRule;
   notes?: string;
+  /** Instant-win checkbox labels for this game (e.g. Military / Science). */
+  instantVictories?: string[];
 };
 
 export type Player = {
@@ -27,7 +31,10 @@ export type ScoreEntry = {
   playerId: string;
   componentScores: Record<string, number>;
   total: number;
+  instantVictory?: string | null;
 };
+
+export type ScoreStatus = "in_progress" | "completed";
 
 export type Score = {
   _id: string;
@@ -36,6 +43,8 @@ export type Score = {
   entries: ScoreEntry[];
   winnerIds: string[];
   notes?: string;
+  /** Missing/undefined treated as completed (legacy rows). */
+  status?: ScoreStatus;
 };
 
 export type GameInput = {
@@ -47,6 +56,8 @@ export type GameInput = {
   notes?: string;
   imageUrl?: string;
   accentColor?: string;
+  avgPlayMinutes?: number;
+  instantVictories?: string[];
 };
 
 export type ScoreInput = {
@@ -55,6 +66,39 @@ export type ScoreInput = {
   entries: Array<{
     playerId: string;
     componentScores: Record<string, number>;
+    instantVictory?: string | null;
   }>;
   notes?: string;
+  status?: ScoreStatus;
 };
+
+export function scoreStatus(score: Pick<Score, "status">): ScoreStatus {
+  return score.status === "in_progress" ? "in_progress" : "completed";
+}
+
+export function isInProgress(score: Pick<Score, "status">): boolean {
+  return scoreStatus(score) === "in_progress";
+}
+
+export function isCompleted(score: Pick<Score, "status">): boolean {
+  return scoreStatus(score) === "completed";
+}
+
+/** "2 players" when min===max; otherwise "2–4 players". */
+export function formatPlayerCount(min: number, max: number): string {
+  if (min === max) return `${min} player${min === 1 ? "" : "s"}`;
+  return `${min}–${max} players`;
+}
+
+/** "~35m" or "~1h 15m"; empty string when unset. */
+export function formatAvgPlayTime(minutes?: number): string {
+  if (minutes === undefined || minutes === null || !Number.isFinite(minutes)) {
+    return "";
+  }
+  const m = Math.round(minutes);
+  if (m < 60) return `~${m}m`;
+  const h = Math.floor(m / 60);
+  const rem = m % 60;
+  if (rem === 0) return `~${h}h`;
+  return `~${h}h ${rem}m`;
+}

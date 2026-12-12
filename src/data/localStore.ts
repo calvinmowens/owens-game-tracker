@@ -3,8 +3,8 @@ import { finalizeScore } from "../lib/scoring";
 import { FALLBACK_GAME_ART, SEED_GAMES, SEED_PLAYERS } from "./seedGames";
 import type { Game, GameInput, Player, Score, ScoreInput } from "./types";
 
-/** Bump when seed catalog/art changes so demo mode reloads starter data. */
-const STORAGE_KEY = "game-score-tracker:v3-initials";
+/** Bump when seed catalog/art/status changes so demo mode reloads starter data. */
+const STORAGE_KEY = "game-score-tracker:v4-drafts-photos";
 
 type Db = {
   games: Game[];
@@ -20,6 +20,7 @@ function defaultDb(): Db {
   const players: Player[] = SEED_PLAYERS.map((p) => ({
     _id: id("player"),
     name: p.name,
+    photoUrl: p.photoUrl,
   }));
 
   const games: Game[] = SEED_GAMES.map((g) => ({
@@ -50,7 +51,6 @@ function save(db: Db): void {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
 }
 
-/** Tiny pub/sub so React hooks re-render when local data changes. */
 type Listener = () => void;
 const listeners = new Set<Listener>();
 
@@ -159,6 +159,7 @@ export const localApi = {
       entries: finalized.entries,
       winnerIds: finalized.winnerIds,
       notes: input.notes,
+      status: input.status ?? "completed",
     };
     db.scores.push(score);
     save(db);
@@ -186,6 +187,7 @@ export const localApi = {
       entries: finalized.entries,
       winnerIds: finalized.winnerIds,
       notes: input.notes,
+      status: input.status ?? db.scores[idx].status ?? "completed",
     };
     save(db);
     notify();

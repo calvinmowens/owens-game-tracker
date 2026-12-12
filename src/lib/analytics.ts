@@ -1,4 +1,4 @@
-import type { Game, Player, Score } from "../data/types";
+import { isCompleted, type Game, type Player, type Score } from "../data/types";
 
 export type DateRangeKey =
   | "all"
@@ -41,6 +41,8 @@ export function filterScores(
 ): Score[] {
   const start = rangeStart(opts.range);
   return scores.filter((s) => {
+    // Drafts never count toward analytics.
+    if (!isCompleted(s)) return false;
     if (start !== null && s.playedAt < start) return false;
     if (opts.gameIds && opts.gameIds.length > 0 && !opts.gameIds.includes(s.gameId)) {
       return false;

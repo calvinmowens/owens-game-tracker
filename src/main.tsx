@@ -4,6 +4,7 @@ import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import App from "./App";
 import { ErrorBoundary } from "./components/ErrorBoundary";
+import { PasswordGate } from "./components/PasswordGate";
 import { StatusPage } from "./components/StatusPage";
 import { ConvexDataProvider } from "./data/ConvexDataProvider";
 import { LocalDataProvider } from "./data/DataProvider";
@@ -56,9 +57,11 @@ function Root() {
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <ErrorBoundary>
-      <BrowserRouter>
-        <Root />
-      </BrowserRouter>
+      <PasswordGate>
+        <BrowserRouter>
+          <Root />
+        </BrowserRouter>
+      </PasswordGate>
     </ErrorBoundary>
   </StrictMode>,
 );

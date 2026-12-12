@@ -24,6 +24,8 @@ export const create = mutation({
     notes: v.optional(v.string()),
     imageUrl: v.optional(v.string()),
     accentColor: v.optional(v.string()),
+    avgPlayMinutes: v.optional(v.number()),
+    instantVictories: v.optional(v.array(v.string())),
   },
   handler: async (ctx, args) => {
     return await ctx.db.insert("games", args);
@@ -43,11 +45,12 @@ export const update = mutation({
     notes: v.optional(v.string()),
     imageUrl: v.optional(v.string()),
     accentColor: v.optional(v.string()),
+    avgPlayMinutes: v.optional(v.number()),
+    instantVictories: v.optional(v.array(v.string())),
   },
   handler: async (ctx, { gameId, ...patch }) => {
     const existing = await ctx.db.get(gameId);
     if (!existing) throw new Error("Game not found");
-    // Strip undefined so we don't wipe optional fields unintentionally.
     const cleaned = Object.fromEntries(
       Object.entries(patch).filter(([, value]) => value !== undefined),
     );

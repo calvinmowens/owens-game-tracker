@@ -1,8 +1,17 @@
+import { ArrowLeft, Pencil, Plus, Trash2 } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { GameArt } from "../components/GameArt";
+import { IconButton } from "../components/IconButton";
+import { PlayerAvatar } from "../components/PlayerAvatar";
 import { useData } from "../data/DataProvider";
-import type { Game, GameInput, WinnerRule } from "../data/types";
+import {
+  formatAvgPlayTime,
+  formatPlayerCount,
+  type Game,
+  type GameInput,
+  type WinnerRule,
+} from "../data/types";
 
 const emptyForm = (): GameInput => ({
   name: "",
@@ -11,6 +20,8 @@ const emptyForm = (): GameInput => ({
   maxPlayers: 4,
   winnerRule: "highest",
   notes: "",
+  avgPlayMinutes: undefined,
+  instantVictories: [],
 });
 
 export function ManageGamesScreen() {
@@ -37,6 +48,8 @@ export function ManageGamesScreen() {
       notes: game.notes ?? "",
       imageUrl: game.imageUrl,
       accentColor: game.accentColor,
+      avgPlayMinutes: game.avgPlayMinutes,
+      instantVictories: [...(game.instantVictories ?? [])],
     });
     setShowForm(true);
   }
@@ -48,6 +61,13 @@ export function ManageGamesScreen() {
       name: form.name.trim(),
       components: form.components.map((c) => c.trim()).filter(Boolean),
       notes: form.notes?.trim() || undefined,
+      avgPlayMinutes:
+        form.avgPlayMinutes && form.avgPlayMinutes > 0
+          ? Math.round(form.avgPlayMinutes)
+          : undefined,
+      instantVictories: (form.instantVictories ?? [])
+        .map((s) => s.trim())
+        .filter(Boolean),
     };
     if (!cleaned.name || cleaned.components.length === 0) return;
 
@@ -65,7 +85,6 @@ export function ManageGamesScreen() {
     file: File | null,
   ): Promise<void> {
     if (!file) return;
-    // Local demo: store as data URL. With Convex, use generateUploadUrl + storage.
     const dataUrl = await readAsDataUrl(file);
     await updatePlayer(playerId, { photoUrl: dataUrl });
   }
@@ -74,14 +93,14 @@ export function ManageGamesScreen() {
     <div className="page">
       <header className="page-header">
         <div>
-          <Link to="/" className="text-link">
-            ← Log
+          <Link to="/" className="text-link icon-inline">
+            <ArrowLeft size={16} aria-hidden /> Log
           </Link>
           <h1>Manage games</h1>
         </div>
-        <button type="button" className="btn-secondary" onClick={startCreate}>
-          Add game
-        </button>
+        <IconButton label="Add game" onClick={startCreate}>
+          <Plus size={20} aria-hidden />
+        </IconButton>
       </header>
 
       {showForm && (
@@ -99,23 +118,44 @@ export function ManageGamesScreen() {
             <label className="field">
               <span>Min players</span>
               <input
-                type="number"
-                min={1}
+                type="text"
+                inputMode="numeric"
+                pattern="[0-9]*"
                 value={form.minPlayers}
-                onChange={(e) =>
-                  setForm({ ...form, minPlayers: Number(e.target.value) || 1 })
-                }
+                onChange={(e) => {
+                  const n = Number(e.target.value.replace(/\D/g, ""));
+                  setForm({ ...form, minPlayers: n || 1 });
+                }}
               />
             </label>
             <label className="field">
               <span>Max players</span>
               <input
-                type="number"
-                min={1}
+                type="text"
+                inputMode="numeric"
+                pattern="[0-9]*"
                 value={form.maxPlayers}
-                onChange={(e) =>
-                  setForm({ ...form, maxPlayers: Number(e.target.value) || 1 })
-                }
+                onChange={(e) => {
+                  const n = Number(e.target.value.replace(/\D/g, ""));
+                  setForm({ ...form, maxPlayers: n || 1 });
+                }}
+              />
+            </label>
+            <label className="field">
+              <span>Avg play time (minutes)</span>
+              <input
+                type="text"
+                inputMode="numeric"
+                pattern="[0-9]*"
+                placeholder="e.g. 45"
+                value={form.avgPlayMinutes ?? ""}
+                onChange={(e) => {
+                  const raw = e.target.value.replace(/\D/g, "");
+                  setForm({
+                    ...form,
+                    avgPlayMinutes: raw === "" ? undefined : Number(raw),
+                  });
+                }}
               />
             </label>
             <label className="field">
@@ -149,31 +189,46 @@ export function ManageGamesScreen() {
                   placeholder={`Component ${i + 1}`}
                   required
                 />
-                <button
-                  type="button"
-                  className="btn-secondary"
+                <IconButton
+                  label="Remove component"
+                  tone="danger"
+                  disabled={form.components.length <= 1}
                   onClick={() =>
                     setForm({
                       ...form,
                       components: form.components.filter((_, j) => j !== i),
                     })
                   }
-                  disabled={form.components.length <= 1}
                 >
-                  Remove
-                </button>
+                  <Trash2 size={16} aria-hidden />
+                </IconButton>
               </div>
             ))}
             <button
               type="button"
-              className="text-link"
+              className="text-link icon-inline"
               onClick={() =>
                 setForm({ ...form, components: [...form.components, ""] })
               }
             >
-              + Add component
+              <Plus size={14} aria-hidden /> Add component
             </button>
           </fieldset>
+
+          <label className="field">
+            <span>Instant victories (optional, one per line)</span>
+            <textarea
+              rows={2}
+              placeholder={"Military victory\nScience victory"}
+              value={(form.instantVictories ?? []).join("\n")}
+              onChange={(e) =>
+                setForm({
+                  ...form,
+                  instantVictories: e.target.value.split("\n"),
+                })
+              }
+            />
+          </label>
 
           <label className="field">
             <span>Notes (optional)</span>
@@ -200,56 +255,61 @@ export function ManageGamesScreen() {
       )}
 
       <ul className="game-list">
-        {games.map((game) => (
-          <li key={game._id} className="manage-row">
-            <GameArt
-              name={game.name}
-              imageUrl={game.imageUrl}
-              accentColor={game.accentColor}
-            />
-            <div className="game-row__meta">
-              <span className="game-row__name">{game.name}</span>
-              <span className="game-row__sub">
-                {game.components.join(" · ")}
-              </span>
-            </div>
-            <div className="manage-actions">
-              <button
-                type="button"
-                className="text-link"
-                onClick={() => startEdit(game)}
-              >
-                Edit
-              </button>
-              <button
-                type="button"
-                className="btn-danger-text"
-                onClick={() => {
-                  if (
-                    confirm(
-                      `Delete ${game.name}? Related scores will be removed.`,
-                    )
-                  ) {
-                    void deleteGame(game._id);
-                  }
-                }}
-              >
-                Delete
-              </button>
-            </div>
-          </li>
-        ))}
+        {games.map((game) => {
+          const time = formatAvgPlayTime(game.avgPlayMinutes);
+          return (
+            <li key={game._id} className="manage-row">
+              <GameArt
+                name={game.name}
+                imageUrl={game.imageUrl}
+                accentColor={game.accentColor}
+              />
+              <div className="game-row__meta">
+                <span className="game-row__name">{game.name}</span>
+                <span className="game-row__sub">
+                  {[
+                    time,
+                    formatPlayerCount(game.minPlayers, game.maxPlayers),
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </span>
+              </div>
+              <div className="manage-actions">
+                <IconButton label="Edit" onClick={() => startEdit(game)}>
+                  <Pencil size={18} aria-hidden />
+                </IconButton>
+                <IconButton
+                  label="Delete"
+                  tone="danger"
+                  onClick={() => {
+                    if (
+                      confirm(
+                        `Delete ${game.name}? Related scores will be removed.`,
+                      )
+                    ) {
+                      void deleteGame(game._id);
+                    }
+                  }}
+                >
+                  <Trash2 size={18} aria-hidden />
+                </IconButton>
+              </div>
+            </li>
+          );
+        })}
       </ul>
 
       <section className="panel">
         <h2>Players</h2>
         <p className="lede tight">
-          Upload a photo (stored locally in demo mode; Convex file storage when
-          connected).
+          Seeded photos for Calvin & Jenna ship in the repo. You can replace a
+          photo here (demo stores a data URL; Convex uses the photoUrl field).
         </p>
         <ul className="player-manage">
           {players.map((p) => (
-            <li key={p._id}>
+            <li key={p._id} className="player-manage__row">
+              <PlayerAvatar name={p.name} photoUrl={p.photoUrl} size={40} />
               <strong>{p.name}</strong>
               <label className="file-label">
                 Photo

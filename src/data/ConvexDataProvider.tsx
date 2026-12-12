@@ -13,22 +13,26 @@ function asGame(doc: {
   name: string;
   imageUrl?: string;
   accentColor?: string;
+  avgPlayMinutes?: number;
   components: string[];
   minPlayers: number;
   maxPlayers: number;
   winnerRule: "highest" | "lowest";
   notes?: string;
+  instantVictories?: string[];
 }): Game {
   return {
     _id: doc._id,
     name: doc.name,
     imageUrl: doc.imageUrl,
     accentColor: doc.accentColor,
+    avgPlayMinutes: doc.avgPlayMinutes,
     components: doc.components,
     minPlayers: doc.minPlayers,
     maxPlayers: doc.maxPlayers,
     winnerRule: doc.winnerRule,
     notes: doc.notes,
+    instantVictories: doc.instantVictories,
   };
 }
 
@@ -51,6 +55,7 @@ function asScore(doc: {
   entries: Score["entries"];
   winnerIds: Id<"players">[];
   notes?: string;
+  status?: "in_progress" | "completed";
 }): Score {
   return {
     _id: doc._id,
@@ -60,9 +65,11 @@ function asScore(doc: {
       playerId: e.playerId,
       componentScores: e.componentScores,
       total: e.total,
+      instantVictory: e.instantVictory ?? null,
     })),
     winnerIds: doc.winnerIds.map(String),
     notes: doc.notes,
+    status: doc.status,
   };
 }
 
@@ -108,6 +115,7 @@ export function ConvexDataProvider({ children }: { children: ReactNode }) {
           ...input,
           imageUrl: input.imageUrl || FALLBACK_GAME_ART,
           accentColor: input.accentColor || colorFromName(input.name),
+          avgPlayMinutes: input.avgPlayMinutes,
         });
         return String(id);
       },
@@ -137,8 +145,10 @@ export function ConvexDataProvider({ children }: { children: ReactNode }) {
           entries: input.entries.map((e) => ({
             playerId: e.playerId as Id<"players">,
             componentScores: e.componentScores,
+            instantVictory: e.instantVictory ?? null,
           })),
           notes: input.notes,
+          status: input.status,
         });
         return String(id);
       },
@@ -150,8 +160,10 @@ export function ConvexDataProvider({ children }: { children: ReactNode }) {
           entries: input.entries.map((e) => ({
             playerId: e.playerId as Id<"players">,
             componentScores: e.componentScores,
+            instantVictory: e.instantVictory ?? null,
           })),
           notes: input.notes,
+          status: input.status,
         });
       },
       deleteScore: async (scoreId) => {
@@ -217,9 +229,7 @@ export function ConvexDataProvider({ children }: { children: ReactNode }) {
           </p>
         </StatusPage>
       ) : loading ? (
-        <StatusPage title="Connecting">
-          Connecting to Convex…
-        </StatusPage>
+        <StatusPage title="Connecting">Connecting to Convex…</StatusPage>
       ) : (
         children
       )}

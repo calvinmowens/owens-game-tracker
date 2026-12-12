@@ -17,9 +17,9 @@ npm run dev
 
 Open the URL Vite prints (usually `http://localhost:5173`).
 
-## Connect Convex (sync / production data)
+Leave `VITE_APP_PASSWORD` unset so the password gate is skipped locally.
 
-Do these on your machine (you must be logged into Convex):
+## Connect Convex (sync / production data)
 
 ```bash
 # From the repo root (after npm install):
@@ -27,72 +27,64 @@ npx convex dev
 ```
 
 1. Log in / create or select a Convex project when prompted (e.g. `owens-game-tracker`).
-2. Convex may refresh `convex/_generated/*` (committed CLI output for Vercel/typecheck) and writes `.env.local` with:
-
-   ```bash
-   VITE_CONVEX_URL=https://your-deployment.convex.cloud
-   ```
-
-3. Keep `npx convex dev` running in that terminal, then in another terminal:
+2. Convex may refresh `convex/_generated/*` and writes `.env.local` with `VITE_CONVEX_URL`.
+3. Keep `npx convex dev` running, then in another terminal:
 
    ```bash
    npx convex run seed:seedAll
    npm run dev
    ```
 
-4. Restart or refresh the Vite app so it picks up `VITE_CONVEX_URL`.  
-   `src/main.tsx` already wraps the app in `ConvexProvider` + `ConvexDataProvider` when that env var is set.
-
 ### Env vars
 
 | Variable | Where | Purpose |
 |----------|-------|---------|
-| `VITE_CONVEX_URL` | `.env.local` (dev) and Vercel (prod) | Convex deployment URL |
+| `VITE_CONVEX_URL` | `.env.local` (dev) and Vercel (prod) | Convex deployment URL (`https://….convex.cloud`) |
+| `VITE_APP_PASSWORD` | optional `.env.local` / Vercel | Household unlock password (see below) |
 
 Never commit `.env.local`.
+
+### Password gate (light protection only)
+
+If `VITE_APP_PASSWORD` is set, the app shows a couple photo + password form before the UI. Unlock is remembered in `localStorage`. Comparison uses SHA-256 in the browser.
+
+**This is not real security.** Vite inlines `VITE_*` values into the client JS bundle, so the password string can be extracted. Anyone with the Convex deployment URL can still call the API. Use this only as a casual household gate.
 
 ## Useful scripts
 
 ```bash
 npm run build      # typecheck + production build
-npm test           # scoring + catalog unit tests
+npm test           # unit tests
 npm run preview    # serve dist/
 ```
 
 ## Deploy to Vercel
 
 1. Import `calvinmowens/owens-game-tracker` in Vercel (framework: Vite, output `dist`).
-2. In **Settings → Environment Variables**, add:
+2. Environment variables (Production), then **Redeploy** after any change:
 
-   | Name | Value (example) | Environments |
-   |------|-----------------|--------------|
-   | `VITE_CONVEX_URL` | `https://flippant-sturgeon-846.convex.cloud` | Production (and Preview if you want) |
+   | Name | Value |
+   |------|-------|
+   | `VITE_CONVEX_URL` | `https://flippant-sturgeon-846.convex.cloud` |
+   | `VITE_APP_PASSWORD` | your household password |
 
-   The **value** must be the full `https://….convex.cloud` deployment URL from the Convex dashboard — **not** the string `VITE_CONVEX_URL`, and not a `.convex.site` URL. Vite inlines this at **build** time, so change → **Redeploy**.
-3. Deploy the frontend, then publish + seed the backend:
+3. Publish + seed the backend:
 
    ```bash
    npx convex deploy
    npx convex run seed:seedAll --prod
    ```
 
+   `seed:seedAll` upserts games (accent colors, avg play times) and player photos for Calvin/Jenna by name — it does not wipe scores.
+
 ## App map
 
-- **Log** (`/`) — game list with official box art → enter scores (blue submit).
-- **Manage games** (`/games`) — add/edit components, player photos.
-- **Analytics** — date/game filters, wins, averages, trends, head-to-head.
-- **History** — edit / confirm-delete past scores.
+- **Log** — game list with initials icons, avg play time, player count; in-progress drafts on top; settings cog → Manage games.
+- **Score entry** — autosaves drafts, Save and exit, Submit completes; empty score fields with `0` placeholder (plain text, no spinners); +/- for negatives; optional instant victories (7 Wonders Duel Military/Science).
+- **Analytics** — completed games only (drafts excluded).
+- **History** — completed + in-progress with badges; edit/resume/delete.
 
-Starter games (A–Z): 7 Wonders Duel, Carcassonne, Catan, Desperate Oasis, Doomlings, Fruit Boss, Hand & Foot, Lost Cities, Ticket to Ride.
-
-Art: initials icons by default (`GAME_ICON_STYLE = 'initials'` in `src/data/artConfig.ts`), colored from each box cover’s dominant accent. Set `GAME_ICON_STYLE = 'cover'` for official art; with covers, `USE_PIXELATED_ART` toggles pixel vs clean crops. Cover PNGs stay under `public/games/`. See [`docs/art-credits.md`](./docs/art-credits.md).
-
-After pulling seed/color changes onto an existing Convex deployment:
-
-```bash
-npx convex deploy   # or keep `npx convex dev` running
-npx convex run seed:seedAll --prod   # patches accentColor on existing games by name
-```
+Art: initials by default (`GAME_ICON_STYLE` in `src/data/artConfig.ts`). Cover PNGs remain under `public/games/`.
 
 ## Architecture walkthrough
 

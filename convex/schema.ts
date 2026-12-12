@@ -5,23 +5,22 @@ import { v } from "convex/values";
  * Core tables:
  * - games: catalog of supported games + scoring components
  * - players: people who play (seeded with Calvin & Jenna)
- * - scores: one recorded play session
+ * - scores: one recorded play session (completed or in_progress draft)
  */
 export default defineSchema({
   games: defineTable({
     name: v.string(),
-    /** Optional Convex storage id or data-URL / path for art */
     imageStorageId: v.optional(v.id("_storage")),
     imageUrl: v.optional(v.string()),
-    /** Hex accent for initials icons (cover-derived for seeded games). */
     accentColor: v.optional(v.string()),
-    /** Ordered scoring line items the user fills in */
+    avgPlayMinutes: v.optional(v.number()),
     components: v.array(v.string()),
     minPlayers: v.number(),
     maxPlayers: v.number(),
-    /** Default: highest total wins. "lowest" for games like golf. */
     winnerRule: v.union(v.literal("highest"), v.literal("lowest")),
     notes: v.optional(v.string()),
+    /** Optional instant-win checkbox labels (e.g. 7WD Military / Science). */
+    instantVictories: v.optional(v.array(v.string())),
   }).index("by_name", ["name"]),
 
   players: defineTable({
@@ -32,17 +31,21 @@ export default defineSchema({
 
   scores: defineTable({
     gameId: v.id("games"),
-    playedAt: v.number(), // ms since epoch
+    playedAt: v.number(),
     entries: v.array(
       v.object({
         playerId: v.id("players"),
-        /** Map of component name -> points for that component */
         componentScores: v.record(v.string(), v.number()),
         total: v.number(),
+        /** Optional instant-win label; omit/null = points decide. */
+        instantVictory: v.optional(v.union(v.string(), v.null())),
       }),
     ),
     winnerIds: v.array(v.id("players")),
     notes: v.optional(v.string()),
+    status: v.optional(
+      v.union(v.literal("in_progress"), v.literal("completed")),
+    ),
   })
     .index("by_playedAt", ["playedAt"])
     .index("by_game", ["gameId"]),

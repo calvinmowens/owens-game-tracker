@@ -43,6 +43,10 @@ describe("SEED_GAMES catalog", () => {
       "Coins (VP)",
       "Military",
     ]);
+    expect(duel.instantVictories).toEqual([
+      "Military victory",
+      "Science victory",
+    ]);
   });
 
   it("maps each game to a /games/*.png art path (cover mode assets)", () => {
@@ -50,8 +54,10 @@ describe("SEED_GAMES catalog", () => {
       expect(game.imageUrl).toMatch(/^\/games\/.+\.png$/);
       expect(game.imageUrl).toBe(gameArtPath(game.name));
       expect(game.accentColor).toMatch(/^#[0-9a-fA-F]{6}$/);
+      expect(game.avgPlayMinutes).toBeGreaterThan(0);
     }
     expect(gameArtPath("Hand & Foot")).toBe("/games/hand-and-foot.png");
     expect(gameArtPath("Desperate Oasis")).toBe("/games/desperate-oasis.png");
   });
 });
+

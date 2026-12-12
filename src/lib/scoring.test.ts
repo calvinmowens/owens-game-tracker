@@ -30,6 +30,41 @@ describe("computeWinners", () => {
     ).toEqual(["jenna"]);
   });
 
+  it("lets instant victory override lower points", () => {
+    expect(
+      computeWinners([
+        {
+          playerId: "calvin",
+          total: 40,
+          instantVictory: "Military victory",
+        },
+        { playerId: "jenna", total: 140 },
+      ]),
+    ).toEqual(["calvin"]);
+  });
+
+  it("keeps recording totals when science victory wins", () => {
+    const result = finalizeScore(
+      [
+        {
+          playerId: "calvin",
+          componentScores: { a: 10 },
+          instantVictory: null,
+        },
+        {
+          playerId: "jenna",
+          componentScores: { a: 5 },
+          instantVictory: "Science victory",
+        },
+      ],
+      "highest",
+      ["a"],
+    );
+    expect(result.winnerIds).toEqual(["jenna"]);
+    expect(result.entries.find((e) => e.playerId === "jenna")?.total).toBe(5);
+    expect(result.entries.find((e) => e.playerId === "calvin")?.total).toBe(10);
+  });
+
   it("supports lowest-wins games", () => {
     expect(
       computeWinners(

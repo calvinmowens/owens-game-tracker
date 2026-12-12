@@ -24,7 +24,7 @@ export class ErrorBoundary extends Component<Props, State> {
       <div className="page status-page">
         <header className="page-header">
           <div>
-            <p className="eyebrow">Score Tracker</p>
+            <p className="eyebrow">Owens Game Tracker</p>
             <h1>Something went wrong</h1>
           </div>
         </header>

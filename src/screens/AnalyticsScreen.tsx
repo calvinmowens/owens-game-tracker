@@ -57,7 +57,7 @@ export function AnalyticsScreen() {
     <div className="page">
       <header className="page-header">
         <div>
-          <p className="eyebrow">Compare</p>
+          <p className="eyebrow">Owens Game Tracker</p>
           <h1>Analytics</h1>
         </div>
       </header>
