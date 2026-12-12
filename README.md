@@ -26,8 +26,8 @@ Do these on your machine (you must be logged into Convex):
 npx convex dev
 ```
 
-1. Log in / create a Convex project when prompted.
-2. Convex regenerates `convex/_generated/*` and writes `.env.local` with:
+1. Log in / create or select a Convex project when prompted (e.g. `owens-game-tracker`).
+2. Convex may refresh `convex/_generated/*` (committed CLI output for Vercel/typecheck) and writes `.env.local` with:
 
    ```bash
    VITE_CONVEX_URL=https://your-deployment.convex.cloud

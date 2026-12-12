@@ -15,6 +15,9 @@ dist-ssr
 .env.local
 .vercel
 
+# Local anonymous Convex backend (created by `npx convex dev`)
+.convex
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

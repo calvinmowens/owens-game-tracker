@@ -1,4 +1,5 @@
 import { v } from "convex/values";
+import type { Id } from "./_generated/dataModel";
 import { mutation, query } from "./_generated/server";
 
 function sumComponents(
@@ -12,9 +13,9 @@ function sumComponents(
 }
 
 function winners(
-  entries: Array<{ playerId: string; total: number }>,
+  entries: Array<{ playerId: Id<"players">; total: number }>,
   rule: "highest" | "lowest",
-) {
+): Id<"players">[] {
   if (entries.length === 0) return [];
   const target =
     rule === "lowest"

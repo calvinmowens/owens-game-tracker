@@ -1,16 +1,23 @@
-/* Placeholder until `npx convex dev` regenerates this file. */
-export const api = anyApi();
-export const internal = anyApi();
-export const components = {};
+/* eslint-disable */
+/**
+ * Generated `api` utility.
+ *
+ * THIS CODE IS AUTOMATICALLY GENERATED.
+ *
+ * To regenerate, run `npx convex dev`.
+ * @module
+ */
 
-function anyApi() {
-  return new Proxy(
-    {},
-    {
-      get(_target, prop) {
-        if (typeof prop === "string" && prop.startsWith("_")) return undefined;
-        return anyApi();
-      },
-    },
-  );
-}
+import { anyApi, componentsGeneric } from "convex/server";
+
+/**
+ * A utility for referencing Convex functions in your app's API.
+ *
+ * Usage:
+ * ```js
+ * const myFunctionReference = api.myModule.myFunction;
+ * ```
+ */
+export const api = anyApi;
+export const internal = anyApi;
+export const components = componentsGeneric();
