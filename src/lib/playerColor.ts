@@ -10,12 +10,20 @@ export const DEFAULT_PLAYER_COLORS = [
   "#b45309",
 ] as const;
 
+/** Bright swatches for the player color picker (independent of seed defaults). */
 export const PLAYER_COLOR_SWATCHES = [
-  ...DEFAULT_PLAYER_COLORS,
-  "#64748b",
-  "#db2777",
-  "#0891b2",
-  "#ca8a04",
+  "#d4f542", // chartreuse
+  "#1d4ed8", // bright blue (app status / primary)
+  "#ff6b00", // orange
+  "#ff2d2d", // bright red
+  "#22d3ee", // cyan
+  "#a855f7", // violet
+  "#facc15", // yellow
+  "#ec4899", // hot pink
+  "#84cc16", // lime
+  "#38bdf8", // sky
+  "#f97316", // vivid orange
+  "#14b8a6", // teal
 ] as const;
 
 export function defaultPlayerColor(index: number): string {
