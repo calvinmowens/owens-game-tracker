@@ -696,9 +696,7 @@ a {
 
 .game-row--button {
   width: 100%;
-  border: none;
-  background: transparent;
-  padding: 0;
+  /* Keep .game-row card chrome (border + elevated background). */
   text-align: left;
   cursor: pointer;
   font: inherit;
