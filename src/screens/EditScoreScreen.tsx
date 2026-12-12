@@ -181,7 +181,15 @@ export function EditScoreScreen() {
             <p className="muted tight">{saveHint} · draft</p>
           )}
         </div>
-        {confirmDelete ? (
+        {drafting ? (
+          <IconButton
+            label="Delete draft"
+            tone="danger"
+            onClick={() => void onDelete()}
+          >
+            <Trash2 size={18} aria-hidden />
+          </IconButton>
+        ) : confirmDelete ? (
           <span className="confirm-row">
             Delete?
             <button type="button" className="btn-danger-text" onClick={onDelete}>

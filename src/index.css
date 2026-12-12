@@ -703,6 +703,42 @@ a {
   cursor: pointer;
   font: inherit;
   color: inherit;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* In-progress row: same card chrome as New Game, with a trailing action. */
+.game-row--split {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.game-row__main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: none;
+  background: transparent;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+}
+
+.log-section {
+  margin-bottom: 22px;
+}
+
+.log-section__title {
+  margin: 0 0 10px;
+  font-size: 1.05rem;
+  font-weight: 750;
+  letter-spacing: -0.02em;
 }
 
 .section-title {

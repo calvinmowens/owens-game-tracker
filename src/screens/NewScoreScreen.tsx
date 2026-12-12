@@ -43,7 +43,6 @@ export function NewScoreScreen() {
   const [draftId, setDraftId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [newPlayerName, setNewPlayerName] = useState("");
-  const [confirmDelete, setConfirmDelete] = useState(false);
 
   useEffect(() => {
     setSelected(defaults);
@@ -208,30 +207,15 @@ export function NewScoreScreen() {
           <h1>{game.name}</h1>
           {saveHint && <p className="muted tight">{saveHint} · draft</p>}
         </div>
-        {draftId &&
-          (confirmDelete ? (
-            <span className="confirm-row">
-              Delete?
-              <button type="button" className="btn-danger-text" onClick={onDelete}>
-                Yes
-              </button>
-              <button
-                type="button"
-                className="text-link"
-                onClick={() => setConfirmDelete(false)}
-              >
-                No
-              </button>
-            </span>
-          ) : (
-            <IconButton
-              label="Delete draft"
-              tone="danger"
-              onClick={() => setConfirmDelete(true)}
-            >
-              <Trash2 size={18} aria-hidden />
-            </IconButton>
-          ))}
+        {draftId && (
+          <IconButton
+            label="Delete draft"
+            tone="danger"
+            onClick={() => void onDelete()}
+          >
+            <Trash2 size={18} aria-hidden />
+          </IconButton>
+        )}
       </header>
 
       <form onSubmit={onSubmit} className="score-form">
