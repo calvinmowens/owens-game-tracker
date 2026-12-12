@@ -1,4 +1,5 @@
-import { FALLBACK_GAME_ART } from "../data/seedGames";
+import { USE_PIXELATED_ART } from "../data/artConfig";
+import { FALLBACK_GAME_ART, resolveSeedArtUrl } from "../data/seedGames";
 
 type Props = {
   name: string;
@@ -8,11 +9,12 @@ type Props = {
 };
 
 /**
- * Square game art — seeded games use /games/<slug>.png (256×256 pixel art).
- * User-added games without art fall back to the shared pixel placeholder.
+ * Square game art — seeded games use official box covers under /games/.
+ * Toggle pixelated vs clean crops via USE_PIXELATED_ART in artConfig.ts.
  */
 export function GameArt({ name, imageUrl, size = 56, className }: Props) {
-  const src = imageUrl || FALLBACK_GAME_ART;
+  const raw = imageUrl || FALLBACK_GAME_ART;
+  const src = resolveSeedArtUrl(raw);
 
   return (
     <img
@@ -27,13 +29,13 @@ export function GameArt({ name, imageUrl, size = 56, className }: Props) {
         objectFit: "cover",
         borderRadius: 8,
         display: "block",
-        imageRendering: "pixelated",
+        imageRendering: USE_PIXELATED_ART ? "pixelated" : "auto",
         background: "#111",
         flexShrink: 0,
       }}
       onError={(e) => {
         const el = e.currentTarget;
-        if (el.src.endsWith(FALLBACK_GAME_ART)) return;
+        if (el.getAttribute("src") === FALLBACK_GAME_ART) return;
         el.src = FALLBACK_GAME_ART;
       }}
     />

@@ -1,6 +1,7 @@
+import { resolveGameArtPath } from "./artConfig";
 import type { GameInput } from "./types";
 
-/** Map display name → static pixel-art asset under /public/games/ */
+/** Map display name → static asset under /public/games/ (pixelated by default). */
 export function gameArtPath(name: string): string {
   const slug = name
     .toLowerCase()
@@ -8,6 +9,11 @@ export function gameArtPath(name: string): string {
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
   return `/games/${slug}.png`;
+}
+
+/** Apply artConfig toggle (pixelated vs original crop). */
+export function resolveSeedArtUrl(path: string): string {
+  return resolveGameArtPath(path);
 }
 
 export const FALLBACK_GAME_ART = "/games/fallback.png";

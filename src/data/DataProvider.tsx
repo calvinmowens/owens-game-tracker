@@ -29,7 +29,7 @@ export type DataApi = {
   getScore: (scoreId: string) => Score | undefined;
 };
 
-const DataContext = createContext<DataApi | null>(null);
+export const DataContext = createContext<DataApi | null>(null);
 
 function useLocalSnapshot() {
   const subscribe = useCallback((onStoreChange: () => void) => {

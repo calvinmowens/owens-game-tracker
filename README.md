@@ -1,105 +1,85 @@
-# Game Score Tracker
+# Owens Game Tracker
 
 Mobile-first web app for Calvin and Jenna to log board/card game scores, compare head-to-head stats, and browse history.
 
 **Stack:** Vite + React + TypeScript frontend, Convex backend, Vercel hosting.
 
-> Until Convex is linked, the UI runs in **demo mode** (localStorage) with seeded games and players so you can try every screen immediately.
+> Without `VITE_CONVEX_URL` the UI runs in **demo mode** (localStorage). Once Convex is linked, the app uses live Convex queries/mutations automatically.
 
-## Quick start (local demo)
+## Clone and run (demo mode)
 
 ```bash
+git clone https://github.com/calvinmowens/owens-game-tracker.git
+cd owens-game-tracker
 npm install
 npm run dev
 ```
 
 Open the URL Vite prints (usually `http://localhost:5173`).
 
-Useful scripts:
+## Connect Convex (sync / production data)
+
+Do these on your machine (you must be logged into Convex):
 
 ```bash
-npm run build      # typecheck + production build
-npm test           # scoring unit tests
-npm run preview    # serve dist/
+# From the repo root (after npm install):
+npx convex dev
 ```
 
-## Connect Convex (required for sync / production)
-
-You must do these in a browser/terminal where you can log in:
-
-1. Create a free account at [https://convex.dev](https://convex.dev) if you don’t have one.
-2. From this repo root:
+1. Log in / create a Convex project when prompted.
+2. Convex regenerates `convex/_generated/*` and writes `.env.local` with:
 
    ```bash
-   npx convex dev
+   VITE_CONVEX_URL=https://your-deployment.convex.cloud
    ```
 
-3. Follow the prompts to log in and create/link a project. Convex will:
-   - Generate `convex/_generated/*`
-   - Write `.env.local` with something like:
-
-     ```bash
-     VITE_CONVEX_URL=https://your-deployment.convex.cloud
-     ```
-
-4. Seed Calvin, Jenna, and the starter games:
+3. Keep `npx convex dev` running in that terminal, then in another terminal:
 
    ```bash
    npx convex run seed:seedAll
+   npm run dev
    ```
 
-5. Wire the client to Convex (replace the local provider):
-
-   In `src/main.tsx`, use:
-
-   ```tsx
-   import { ConvexProvider, ConvexReactClient } from "convex/react";
-
-   const convex = new ConvexReactClient(import.meta.env.VITE_CONVEX_URL as string);
-
-   // Wrap <App /> with:
-   // <ConvexProvider client={convex}>...</ConvexProvider>
-   ```
-
-   Then point screens at Convex hooks (`useQuery(api.games.list)`, etc.) — the backend functions already live under `convex/`. Keep `LocalDataProvider` only if you still want an offline fallback.
-
-6. Restart `npm run dev` so Vite picks up `VITE_CONVEX_URL`.
+4. Restart or refresh the Vite app so it picks up `VITE_CONVEX_URL`.  
+   `src/main.tsx` already wraps the app in `ConvexProvider` + `ConvexDataProvider` when that env var is set.
 
 ### Env vars
 
 | Variable | Where | Purpose |
 |----------|-------|---------|
-| `VITE_CONVEX_URL` | `.env.local` (dev) and Vercel project env (prod) | Convex deployment URL for the React client |
+| `VITE_CONVEX_URL` | `.env.local` (dev) and Vercel (prod) | Convex deployment URL |
 
 Never commit `.env.local`.
 
+## Useful scripts
+
+```bash
+npm run build      # typecheck + production build
+npm test           # scoring + catalog unit tests
+npm run preview    # serve dist/
+```
+
 ## Deploy to Vercel
 
-Manual steps (requires your Vercel login):
-
-1. Push this repo to GitHub/Origin (already true for this draft remote).
-2. Go to [https://vercel.com](https://vercel.com) → **Add New Project** → import this repository.
-3. Framework preset: **Vite**. Build command: `npm run build`. Output: `dist`.
-4. Add environment variable:
-   - `VITE_CONVEX_URL` = your **production** Convex URL (from `npx convex deploy` / dashboard).
-5. Deploy.
-6. In a separate terminal, deploy the backend if you haven’t:
+1. Import `calvinmowens/owens-game-tracker` in Vercel (framework: Vite, output `dist`).
+2. Set `VITE_CONVEX_URL` to your **production** Convex URL.
+3. Deploy the frontend, then publish the backend:
 
    ```bash
    npx convex deploy
    ```
 
-7. Open the Vercel URL on your phone. Optional: add to Home Screen for an app-like feel.
-
 ## App map
 
-- **Log** (`/`) — game list → tap to enter scores (blue submit).
+- **Log** (`/`) — game list with official box art → enter scores (blue submit).
 - **Manage games** (`/games`) — add/edit components, player photos.
 - **Analytics** — date/game filters, wins, averages, trends, head-to-head.
 - **History** — edit / confirm-delete past scores.
 
-Starter games (A–Z): 7 Wonders Duel, Carcassonne, Catan, Desperate Oasis, Doomlings, Fruit Boss, Hand & Foot, Lost Cities, Ticket to Ride — each with matching pixel-art under `public/games/`.
+Starter games (A–Z): 7 Wonders Duel, Carcassonne, Catan, Desperate Oasis, Doomlings, Fruit Boss, Hand & Foot, Lost Cities, Ticket to Ride.
 
-## Learn the architecture
+Art: pixelated official covers by default; set `USE_PIXELATED_ART = false` in `src/data/artConfig.ts` for clean crops. See [`docs/art-credits.md`](./docs/art-credits.md).
 
-Read [`docs/how-it-works.md`](./docs/how-it-works.md) for a guided tour of Vite, React routing, the Convex schema, subscriptions, scoring flow, and deployment.
+## Architecture walkthrough
+
+Read [`docs/how-it-works.md`](./docs/how-it-works.md).

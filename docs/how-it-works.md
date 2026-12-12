@@ -17,7 +17,7 @@ Vercel hosts the static Vite build (HTML/JS/CSS)
 - **Convex** = the database and realtime backend (no separate Express server).
 - **Vercel** = hosts the built frontend. Convex stays on Convex’s cloud.
 
-Until you run `npx convex dev` and set `VITE_CONVEX_URL`, the app uses a **localStorage demo** with the same data shapes so you can click around immediately.
+Until you run `npx convex dev` and set `VITE_CONVEX_URL`, the app uses a **localStorage demo** with the same data shapes so you can click around immediately. When `VITE_CONVEX_URL` is present, `src/main.tsx` mounts `ConvexProvider` + `ConvexDataProvider` and the UI talks to live Convex queries/mutations.
 
 ## Project layout
 
@@ -101,15 +101,13 @@ await createScore({ gameId, playedAt, entries }); // mutation
 | Mode | When | Storage |
 |------|------|---------|
 | Local | No `VITE_CONVEX_URL` | `localStorage` via `src/data/localStore.ts` |
-| Convex | URL set + `ConvexProvider` | Convex tables |
+| Convex | URL set | Convex tables via `ConvexDataProvider` |
 
-Switching to Convex (after `npx convex dev`):
-
-1. Put `VITE_CONVEX_URL=...` in `.env.local`.
-2. Wrap the app with `ConvexProvider` + `ConvexReactClient` in `main.tsx`.
-3. Replace `LocalDataProvider` with hooks that call `api.games.*`, `api.players.*`, `api.scores.*` (same screens can stay).
+`main.tsx` already branches on `VITE_CONVEX_URL`. After `npx convex dev` + `npx convex run seed:seedAll`, refresh the app — no manual provider edits required.
 
 Keeping the pure math in `src/lib/scoring.ts` means Convex mutations and the local store share one definition of “total” and “winner.”
+
+Official box art: see `docs/art-credits.md`. Toggle pixelation with `USE_PIXELATED_ART` in `src/data/artConfig.ts`.
 
 ## Scoring data flow
 
