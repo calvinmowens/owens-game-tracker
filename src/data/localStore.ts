@@ -1,8 +1,9 @@
 import { finalizeScore } from "../lib/scoring";
-import { SEED_GAMES, SEED_PLAYERS } from "./seedGames";
+import { FALLBACK_GAME_ART, SEED_GAMES, SEED_PLAYERS } from "./seedGames";
 import type { Game, GameInput, Player, Score, ScoreInput } from "./types";
 
-const STORAGE_KEY = "game-score-tracker:v1";
+/** Bump when seed catalog/art changes so demo mode reloads starter data. */
+const STORAGE_KEY = "game-score-tracker:v2";
 
 type Db = {
   games: Game[];
@@ -77,7 +78,11 @@ export const localApi = {
 
   createGame(input: GameInput): string {
     const db = load();
-    const game: Game = { _id: id("game"), ...input };
+    const game: Game = {
+      _id: id("game"),
+      ...input,
+      imageUrl: input.imageUrl || FALLBACK_GAME_ART,
+    };
     db.games.push(game);
     save(db);
     notify();

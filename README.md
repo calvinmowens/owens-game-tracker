@@ -98,7 +98,7 @@ Manual steps (requires your Vercel login):
 - **Analytics** — date/game filters, wins, averages, trends, head-to-head.
 - **History** — edit / confirm-delete past scores.
 
-Starter games include Hand & Foot, 7 Wonders Duel, Scrabble, Yahtzee, Rummy, Catan, Ticket to Ride, Cribbage, Qwirkle, and Carcassonne.
+Starter games (A–Z): 7 Wonders Duel, Carcassonne, Catan, Desperate Oasis, Doomlings, Fruit Boss, Hand & Foot, Lost Cities, Ticket to Ride — each with matching pixel-art under `public/games/`.
 
 ## Learn the architecture
 

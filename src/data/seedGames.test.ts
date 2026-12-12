@@ -1,0 +1,56 @@
+import { describe, expect, it } from "vitest";
+import { gameArtPath, SEED_GAMES } from "./seedGames";
+
+const EXPECTED_NAMES = [
+  "7 Wonders Duel",
+  "Carcassonne",
+  "Catan",
+  "Desperate Oasis",
+  "Doomlings",
+  "Fruit Boss",
+  "Hand & Foot",
+  "Lost Cities",
+  "Ticket to Ride",
+];
+
+describe("SEED_GAMES catalog", () => {
+  it("contains exactly the required games", () => {
+    expect(SEED_GAMES.map((g) => g.name)).toEqual(EXPECTED_NAMES);
+  });
+
+  it("is sorted alphabetically by name", () => {
+    const names = SEED_GAMES.map((g) => g.name);
+    expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b)));
+  });
+
+  it("gives Hand & Foot four rounds and 7 Wonders Duel its civilian lines", () => {
+    const hand = SEED_GAMES.find((g) => g.name === "Hand & Foot")!;
+    expect(hand.components).toEqual([
+      "Round 1",
+      "Round 2",
+      "Round 3",
+      "Round 4",
+    ]);
+
+    const duel = SEED_GAMES.find((g) => g.name === "7 Wonders Duel")!;
+    expect(duel.components).toEqual([
+      "Blue cards",
+      "Green cards",
+      "Yellow cards",
+      "Purple cards",
+      "Progress tokens",
+      "Wonders",
+      "Coins (VP)",
+      "Military",
+    ]);
+  });
+
+  it("maps each game to a /games/*.png art path", () => {
+    for (const game of SEED_GAMES) {
+      expect(game.imageUrl).toMatch(/^\/games\/.+\.png$/);
+      expect(game.imageUrl).toBe(gameArtPath(game.name));
+    }
+    expect(gameArtPath("Hand & Foot")).toBe("/games/hand-and-foot.png");
+    expect(gameArtPath("Desperate Oasis")).toBe("/games/desperate-oasis.png");
+  });
+});

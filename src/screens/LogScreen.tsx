@@ -30,7 +30,7 @@ export function LogScreen() {
         {games.map((game) => (
           <li key={game._id}>
             <Link to={`/log/${game._id}`} className="game-row">
-              <GameArt name={game.name} imageUrl={game.imageUrl} size={52} />
+              <GameArt name={game.name} imageUrl={game.imageUrl} size={64} />
               <div className="game-row__meta">
                 <span className="game-row__name">{game.name}</span>
                 <span className="game-row__sub">

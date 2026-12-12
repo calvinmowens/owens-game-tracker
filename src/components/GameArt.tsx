@@ -1,27 +1,4 @@
-import type { CSSProperties } from "react";
-
-const PALETTE: Record<string, { bg: string; fg: string; mark: string }> = {
-  "Hand & Foot": { bg: "#111", fg: "#fff", mark: "HF" },
-  "7 Wonders Duel": { bg: "#1b263b", fg: "#e0e1dd", mark: "7W" },
-  Scrabble: { bg: "#264653", fg: "#fff", mark: "SC" },
-  Yahtzee: { bg: "#000", fg: "#fff", mark: "YZ" },
-  Rummy: { bg: "#2b2d42", fg: "#edf2f4", mark: "RM" },
-  Catan: { bg: "#3d405b", fg: "#f4f1de", mark: "CT" },
-  "Ticket to Ride": { bg: "#1d3557", fg: "#f1faee", mark: "TR" },
-  Cribbage: { bg: "#212529", fg: "#f8f9fa", mark: "CB" },
-  Qwirkle: { bg: "#343a40", fg: "#fff", mark: "QW" },
-  Carcassonne: { bg: "#495057", fg: "#f8f9fa", mark: "CC" },
-};
-
-function fallback(name: string) {
-  const initials = name
-    .split(/\s+/)
-    .map((w) => w[0])
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
-  return { bg: "#222", fg: "#fff", mark: initials || "?" };
-}
+import { FALLBACK_GAME_ART } from "../data/seedGames";
 
 type Props = {
   name: string;
@@ -30,45 +7,35 @@ type Props = {
   className?: string;
 };
 
-/** Simple monogram tile — swap for real box art via imageUrl when available. */
+/**
+ * Square game art — seeded games use /games/<slug>.png (256×256 pixel art).
+ * User-added games without art fall back to the shared pixel placeholder.
+ */
 export function GameArt({ name, imageUrl, size = 56, className }: Props) {
-  if (imageUrl) {
-    return (
-      <img
-        src={imageUrl}
-        alt=""
-        width={size}
-        height={size}
-        className={className}
-        style={{
-          width: size,
-          height: size,
-          objectFit: "cover",
-          borderRadius: 8,
-          display: "block",
-        }}
-      />
-    );
-  }
-
-  const style = PALETTE[name] ?? fallback(name);
-  const css: CSSProperties = {
-    width: size,
-    height: size,
-    borderRadius: 8,
-    background: style.bg,
-    color: style.fg,
-    display: "grid",
-    placeItems: "center",
-    fontWeight: 700,
-    fontSize: Math.max(12, size * 0.28),
-    letterSpacing: "0.04em",
-    flexShrink: 0,
-  };
+  const src = imageUrl || FALLBACK_GAME_ART;
 
   return (
-    <div className={className} style={css} aria-hidden>
-      {style.mark}
-    </div>
+    <img
+      src={src}
+      alt={name}
+      width={size}
+      height={size}
+      className={className}
+      style={{
+        width: size,
+        height: size,
+        objectFit: "cover",
+        borderRadius: 8,
+        display: "block",
+        imageRendering: "pixelated",
+        background: "#111",
+        flexShrink: 0,
+      }}
+      onError={(e) => {
+        const el = e.currentTarget;
+        if (el.src.endsWith(FALLBACK_GAME_ART)) return;
+        el.src = FALLBACK_GAME_ART;
+      }}
+    />
   );
 }
