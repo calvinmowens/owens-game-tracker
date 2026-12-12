@@ -5,8 +5,10 @@ import type { Id } from "../../convex/_generated/dataModel";
 import { StatusPage } from "../components/StatusPage";
 import { defaultPlayerColor } from "../lib/playerColor";
 import {
+  clearStoredPlayerColor,
   getStoredPlayerColor,
   isUnknownColorArgError,
+  listStoredPlayerColors,
   setStoredPlayerColor,
 } from "../lib/playerColorStore";
 import { colorFromName } from "./artConfig";
@@ -103,12 +105,49 @@ export function ConvexDataProvider({ children }: { children: ReactNode }) {
   const removeGameMut = useMutation(api.games.remove);
   const createPlayerMut = useMutation(api.players.create);
   const updatePlayerMut = useMutation(api.players.update);
+  const syncColorsMut = useMutation(api.players.syncColors);
   const removePlayerMut = useMutation(api.players.remove);
   const generateUploadUrlMut = useMutation(api.players.generateUploadUrl);
   const setPhotoFromStorageMut = useMutation(api.players.setPhotoFromStorage);
   const createScoreMut = useMutation(api.scores.create);
   const updateScoreMut = useMutation(api.scores.update);
   const removeScoreMut = useMutation(api.scores.remove);
+
+  // After Convex accepts `color`, push any local overlay colors up once.
+  useEffect(() => {
+    if (!playersRaw) return;
+    const local = listStoredPlayerColors();
+    const entries = Object.entries(local)
+      .map(([playerId, color]) => {
+        const doc = playersRaw.find((p) => String(p._id) === playerId);
+        if (!doc || doc.color || !color) return null;
+        return {
+          playerId: playerId as Id<"players">,
+          color,
+        };
+      })
+      .filter(Boolean) as Array<{ playerId: Id<"players">; color: string }>;
+
+    for (const doc of playersRaw) {
+      if (doc.color) clearStoredPlayerColor(String(doc._id));
+    }
+
+    if (entries.length === 0) return;
+
+    let cancelled = false;
+    void syncColorsMut({ entries })
+      .then(() => {
+        if (cancelled) return;
+        for (const e of entries) clearStoredPlayerColor(String(e.playerId));
+        setColorEpoch((n) => n + 1);
+      })
+      .catch(() => {
+        // Schema may still be deploying; overlay remains until next load.
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [playersRaw, syncColorsMut]);
 
   const games = useMemo(
     () => (gamesRaw ?? []).map(asGame),
@@ -153,8 +192,7 @@ export function ConvexDataProvider({ children }: { children: ReactNode }) {
         const resolved = color ?? defaultPlayerColor(players.length);
         try {
           const id = await createPlayerMut({ name, color: resolved });
-          setStoredPlayerColor(String(id), resolved);
-          setColorEpoch((n) => n + 1);
+          clearStoredPlayerColor(String(id));
           return String(id);
         } catch (err) {
           if (!isUnknownColorArgError(err)) throw err;
@@ -177,31 +215,21 @@ export function ConvexDataProvider({ children }: { children: ReactNode }) {
 
         try {
           await updatePlayerMut(args);
+          if (patch.color !== undefined) {
+            clearStoredPlayerColor(playerId);
+            setColorEpoch((n) => n + 1);
+          }
         } catch (err) {
           if (patch.color === undefined) throw err;
-          // Prod Convex may not have `color` until `npx convex deploy`.
-          // Retry name (etc.) without color; keep color in a local overlay.
-          if (!isUnknownColorArgError(err)) {
-            // Still retry once without color — message formats vary by SDK.
-            try {
-              const { color: _c, ...withoutColor } = args;
-              await updatePlayerMut(withoutColor);
-              setStoredPlayerColor(playerId, patch.color);
-              setColorEpoch((n) => n + 1);
-              return;
-            } catch {
-              throw err;
-            }
+          // Until Convex prod has `color`, keep a local overlay and still save name.
+          try {
+            const { color, ...withoutColor } = args;
+            await updatePlayerMut(withoutColor);
+            setStoredPlayerColor(playerId, color!);
+            setColorEpoch((n) => n + 1);
+          } catch {
+            throw err;
           }
-          const { color, ...withoutColor } = args;
-          await updatePlayerMut(withoutColor);
-          setStoredPlayerColor(playerId, color!);
-          setColorEpoch((n) => n + 1);
-          return;
-        }
-        if (patch.color !== undefined) {
-          setStoredPlayerColor(playerId, patch.color);
-          setColorEpoch((n) => n + 1);
         }
       },
       deletePlayer: async (playerId) => {
@@ -275,6 +303,7 @@ export function ConvexDataProvider({ children }: { children: ReactNode }) {
       updateScoreMut,
       removeScoreMut,
       colorEpoch,
+      syncColorsMut,
     ],
   );
 

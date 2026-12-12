@@ -6,10 +6,13 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "build:vercel": "node scripts/vercel-build.mjs",
     "lint": "oxlint",
     "preview": "vite preview",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "convex:deploy": "npx convex deploy --yes",
+    "convex:seed": "npx convex run seed:seedAll"
   },
   "dependencies": {
     "convex": "1.51.2",

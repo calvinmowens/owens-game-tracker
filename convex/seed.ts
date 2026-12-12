@@ -167,9 +167,10 @@ export const seedAll = mutation({
         color?: string;
         photoUrl?: string;
       } = {};
-      // Never overwrite a user-chosen color.
+      // Fill missing color only — never overwrite a user's choice.
       if (!prior.color) patch.color = player.color;
-      // Never overwrite uploaded / custom photos.
+      // Never overwrite uploaded / custom photos; refresh seed photo path only
+      // when still on a seed asset (or unset).
       if (!prior.photoStorageId && isSeedPhotoUrl(prior.photoUrl)) {
         patch.photoUrl = player.photoUrl;
       }

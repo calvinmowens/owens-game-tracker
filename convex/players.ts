@@ -45,6 +45,35 @@ export const update = mutation({
   },
 });
 
+/**
+ * Push client-held colors to the backend (idempotent).
+ * Used after schema deploy to migrate local overlays / fill missing colors.
+ */
+export const syncColors = mutation({
+  args: {
+    entries: v.array(
+      v.object({
+        playerId: v.id("players"),
+        color: v.string(),
+      }),
+    ),
+  },
+  handler: async (ctx, { entries }) => {
+    let updated = 0;
+    for (const { playerId, color } of entries) {
+      const existing = await ctx.db.get(playerId);
+      if (!existing) continue;
+      if (existing.color === color) continue;
+      // Don't clobber a different server-chosen color with an older overlay
+      // unless the server has no color yet.
+      if (existing.color) continue;
+      await ctx.db.patch(playerId, { color });
+      updated += 1;
+    }
+    return { updated };
+  },
+});
+
 export const remove = mutation({
   args: { playerId: v.id("players") },
   handler: async (ctx, { playerId }) => {

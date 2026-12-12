@@ -33,6 +33,11 @@ export function clearStoredPlayerColor(playerId: string) {
   write(next);
 }
 
+/** All locally cached colors (used to push up once Convex accepts `color`). */
+export function listStoredPlayerColors(): Store {
+  return read();
+}
+
 /** True when Convex rejected an unexpected/unknown `color` argument. */
 export function isUnknownColorArgError(err: unknown): boolean {
   const msg = err instanceof Error ? err.message : String(err);

@@ -67,8 +67,11 @@ npm run preview    # serve dist/
    |------|-------|
    | `VITE_CONVEX_URL` | `https://flippant-sturgeon-846.convex.cloud` |
    | `VITE_APP_PASSWORD` | your household password |
+   | `CONVEX_DEPLOY_KEY` | Production deploy key from Convex Dashboard → Settings → Deploy Keys |
 
-3. Publish + seed the backend:
+   `CONVEX_DEPLOY_KEY` makes `npm run build:vercel` (Vercel’s build command) run `npx convex deploy` so player `color`, photo storage, and schema stay in sync with the frontend.
+
+3. Publish + seed the backend (also fine from your laptop if the deploy key isn’t on Vercel yet):
 
    ```bash
    npx convex deploy
