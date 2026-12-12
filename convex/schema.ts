@@ -13,6 +13,8 @@ export default defineSchema({
     /** Optional Convex storage id or data-URL / path for art */
     imageStorageId: v.optional(v.id("_storage")),
     imageUrl: v.optional(v.string()),
+    /** Hex accent for initials icons (cover-derived for seeded games). */
+    accentColor: v.optional(v.string()),
     /** Ordered scoring line items the user fills in */
     components: v.array(v.string()),
     minPlayers: v.number(),

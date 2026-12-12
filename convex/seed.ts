@@ -1,15 +1,19 @@
 import { mutation } from "./_generated/server";
 
 /**
- * Idempotent seed: creates Calvin, Jenna, and starter games if the DB is empty.
- * Run once from the Convex dashboard or `npx convex run seed:seedAll`.
+ * Idempotent seed / refresh: ensures Calvin, Jenna, and starter games exist.
+ * Existing games matched by name are patched (components, art, accentColor)
+ * so prod can pick up initials colors without wiping scores.
  *
  * Keep game names alphabetized — same set as src/data/seedGames.ts.
+ *
+ * Run: `npx convex run seed:seedAll` (dev) or `… --prod` (production).
  */
 const GAMES = [
   {
     name: "7 Wonders Duel",
     imageUrl: "/games/7-wonders-duel.png",
+    accentColor: "#3c746b",
     components: [
       "Blue cards",
       "Green cards",
@@ -29,6 +33,7 @@ const GAMES = [
   {
     name: "Carcassonne",
     imageUrl: "/games/carcassonne.png",
+    accentColor: "#85a23c",
     components: ["Final score"],
     minPlayers: 2,
     maxPlayers: 5,
@@ -37,6 +42,7 @@ const GAMES = [
   {
     name: "Catan",
     imageUrl: "/games/catan.png",
+    accentColor: "#b71f2e",
     components: ["Victory points"],
     minPlayers: 3,
     maxPlayers: 4,
@@ -45,6 +51,7 @@ const GAMES = [
   {
     name: "Desperate Oasis",
     imageUrl: "/games/desperate-oasis.png",
+    accentColor: "#dd4402",
     components: ["Oasis cards", "Palm tokens"],
     minPlayers: 2,
     maxPlayers: 2,
@@ -55,6 +62,7 @@ const GAMES = [
   {
     name: "Doomlings",
     imageUrl: "/games/doomlings.png",
+    accentColor: "#9d0e1b",
     components: [
       "Trait face values",
       "Trait bonuses",
@@ -69,6 +77,7 @@ const GAMES = [
   {
     name: "Fruit Boss",
     imageUrl: "/games/fruit-boss.png",
+    accentColor: "#018d02",
     components: [
       "Fruit set 1",
       "Fruit set 2",
@@ -85,6 +94,7 @@ const GAMES = [
   {
     name: "Hand & Foot",
     imageUrl: "/games/hand-and-foot.png",
+    accentColor: "#2a4d75",
     components: ["Round 1", "Round 2", "Round 3", "Round 4"],
     minPlayers: 2,
     maxPlayers: 6,
@@ -93,6 +103,7 @@ const GAMES = [
   {
     name: "Lost Cities",
     imageUrl: "/games/lost-cities.png",
+    accentColor: "#a4743b",
     components: ["Round 1", "Round 2", "Round 3"],
     minPlayers: 2,
     maxPlayers: 2,
@@ -101,6 +112,7 @@ const GAMES = [
   {
     name: "Ticket to Ride",
     imageUrl: "/games/ticket-to-ride.png",
+    accentColor: "#3d246b",
     components: [
       "Completed routes",
       "Destination tickets",
@@ -123,12 +135,30 @@ export const seedAll = mutation({
     }
 
     const existingGames = await ctx.db.query("games").collect();
-    if (existingGames.length === 0) {
-      for (const game of GAMES) {
+    const byName = new Map(existingGames.map((g) => [g.name, g]));
+
+    let inserted = 0;
+    let updated = 0;
+
+    for (const game of GAMES) {
+      const prior = byName.get(game.name);
+      if (!prior) {
         await ctx.db.insert("games", game);
+        inserted += 1;
+        continue;
       }
+      await ctx.db.patch(prior._id, {
+        imageUrl: game.imageUrl,
+        accentColor: game.accentColor,
+        components: game.components,
+        minPlayers: game.minPlayers,
+        maxPlayers: game.maxPlayers,
+        winnerRule: game.winnerRule,
+        notes: game.notes,
+      });
+      updated += 1;
     }
 
-    return { ok: true };
+    return { ok: true, inserted, updated };
   },
 });

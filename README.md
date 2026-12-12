@@ -62,11 +62,18 @@ npm run preview    # serve dist/
 ## Deploy to Vercel
 
 1. Import `calvinmowens/owens-game-tracker` in Vercel (framework: Vite, output `dist`).
-2. Set `VITE_CONVEX_URL` to your **production** Convex URL.
-3. Deploy the frontend, then publish the backend:
+2. In **Settings → Environment Variables**, add:
+
+   | Name | Value (example) | Environments |
+   |------|-----------------|--------------|
+   | `VITE_CONVEX_URL` | `https://flippant-sturgeon-846.convex.cloud` | Production (and Preview if you want) |
+
+   The **value** must be the full `https://….convex.cloud` deployment URL from the Convex dashboard — **not** the string `VITE_CONVEX_URL`, and not a `.convex.site` URL. Vite inlines this at **build** time, so change → **Redeploy**.
+3. Deploy the frontend, then publish + seed the backend:
 
    ```bash
    npx convex deploy
+   npx convex run seed:seedAll --prod
    ```
 
 ## App map
@@ -78,7 +85,14 @@ npm run preview    # serve dist/
 
 Starter games (A–Z): 7 Wonders Duel, Carcassonne, Catan, Desperate Oasis, Doomlings, Fruit Boss, Hand & Foot, Lost Cities, Ticket to Ride.
 
-Art: pixelated official covers by default; set `USE_PIXELATED_ART = false` in `src/data/artConfig.ts` for clean crops. See [`docs/art-credits.md`](./docs/art-credits.md).
+Art: initials icons by default (`GAME_ICON_STYLE = 'initials'` in `src/data/artConfig.ts`), colored from each box cover’s dominant accent. Set `GAME_ICON_STYLE = 'cover'` for official art; with covers, `USE_PIXELATED_ART` toggles pixel vs clean crops. Cover PNGs stay under `public/games/`. See [`docs/art-credits.md`](./docs/art-credits.md).
+
+After pulling seed/color changes onto an existing Convex deployment:
+
+```bash
+npx convex deploy   # or keep `npx convex dev` running
+npx convex run seed:seedAll --prod   # patches accentColor on existing games by name
+```
 
 ## Architecture walkthrough
 

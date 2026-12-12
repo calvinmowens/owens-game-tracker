@@ -1,11 +1,12 @@
 # Game art credits
 
-All Log icons are official box / packaging photography, center-cropped to 256×256.
+**Default UI:** initials icons (`GAME_ICON_STYLE = 'initials'` in `src/data/artConfig.ts`) on rounded squares. Accent hexes were sampled from the official cover crops below (saturated-favoring dominant color) and stored as `accentColor` on each seed game.
 
-- **Pixelated (default):** `public/games/<slug>.png` — same 64→256 nearest-neighbor + 32-color quantize pipeline for every title.
-- **Original crops:** `public/games/original/<slug>.png` — unpixelated 256×256.
-- Switch with `USE_PIXELATED_ART` in `src/data/artConfig.ts`.
-- User-added games without art use `public/games/fallback.png` (generated placeholder).
+Cover PNGs remain in the repo for `GAME_ICON_STYLE = 'cover'`:
+
+- **Pixelated:** `public/games/<slug>.png` — 64→256 nearest-neighbor + 32-color quantize.
+- **Original crops:** `public/games/original/<slug>.png` — unpixelated 256×256 (`USE_PIXELATED_ART` toggles when in cover mode).
+- User-added games without a stored color get a deterministic hue from the name; without cover art they use `public/games/fallback.png` in cover mode.
 
 | Game | Source | Notes |
 |------|--------|-------|

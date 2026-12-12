@@ -35,7 +35,7 @@ export function HistoryScreen() {
                   <GameArt
                     name={game?.name ?? "Game"}
                     imageUrl={game?.imageUrl}
-                    size={44}
+                    accentColor={game?.accentColor}
                   />
                   <div>
                     <strong>{game?.name ?? "Unknown game"}</strong>

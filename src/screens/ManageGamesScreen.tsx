@@ -36,6 +36,7 @@ export function ManageGamesScreen() {
       winnerRule: game.winnerRule,
       notes: game.notes ?? "",
       imageUrl: game.imageUrl,
+      accentColor: game.accentColor,
     });
     setShowForm(true);
   }
@@ -201,7 +202,11 @@ export function ManageGamesScreen() {
       <ul className="game-list">
         {games.map((game) => (
           <li key={game._id} className="manage-row">
-            <GameArt name={game.name} imageUrl={game.imageUrl} size={44} />
+            <GameArt
+              name={game.name}
+              imageUrl={game.imageUrl}
+              accentColor={game.accentColor}
+            />
             <div className="game-row__meta">
               <span className="game-row__name">{game.name}</span>
               <span className="game-row__sub">

@@ -1,7 +1,7 @@
-import { resolveGameArtPath } from "./artConfig";
+import { resolveGameArtPath, SEED_GAME_COLORS } from "./artConfig";
 import type { GameInput } from "./types";
 
-/** Map display name → static asset under /public/games/ (pixelated by default). */
+/** Map display name → static asset under /public/games/ (kept for cover mode). */
 export function gameArtPath(name: string): string {
   const slug = name
     .toLowerCase()
@@ -17,6 +17,11 @@ export function resolveSeedArtUrl(path: string): string {
 }
 
 export const FALLBACK_GAME_ART = "/games/fallback.png";
+
+function withSeedColor(game: GameInput): GameInput {
+  const color = SEED_GAME_COLORS[game.name];
+  return color ? { ...game, accentColor: color.accentColor } : game;
+}
 
 /**
  * Starter catalog — sorted alphabetically by `name`
@@ -139,7 +144,10 @@ export const SEED_GAMES: GameInput[] = (
         "Route points by length; tickets add/subtract; +10 longest path (base). Europe: leftover stations score.",
     },
   ] satisfies GameInput[]
-).slice().sort((a, b) => a.name.localeCompare(b.name));
+)
+  .map(withSeedColor)
+  .slice()
+  .sort((a, b) => a.name.localeCompare(b.name));
 
 export const SEED_PLAYERS = [
   { name: "Calvin", color: "#1a1a1a" },

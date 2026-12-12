@@ -8,6 +8,8 @@ export type Game = {
   _id: string;
   name: string;
   imageUrl?: string;
+  /** Hex accent for initials icons (from cover or name hash). */
+  accentColor?: string;
   components: string[];
   minPlayers: number;
   maxPlayers: number;
@@ -44,6 +46,7 @@ export type GameInput = {
   winnerRule: WinnerRule;
   notes?: string;
   imageUrl?: string;
+  accentColor?: string;
 };
 
 export type ScoreInput = {

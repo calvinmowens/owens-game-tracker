@@ -45,10 +45,11 @@ describe("SEED_GAMES catalog", () => {
     ]);
   });
 
-  it("maps each game to a /games/*.png art path", () => {
+  it("maps each game to a /games/*.png art path (cover mode assets)", () => {
     for (const game of SEED_GAMES) {
       expect(game.imageUrl).toMatch(/^\/games\/.+\.png$/);
       expect(game.imageUrl).toBe(gameArtPath(game.name));
+      expect(game.accentColor).toMatch(/^#[0-9a-fA-F]{6}$/);
     }
     expect(gameArtPath("Hand & Foot")).toBe("/games/hand-and-foot.png");
     expect(gameArtPath("Desperate Oasis")).toBe("/games/desperate-oasis.png");

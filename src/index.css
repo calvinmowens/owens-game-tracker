@@ -101,6 +101,25 @@ a {
   color: var(--muted);
 }
 
+.banner--error {
+  color: var(--ink);
+  border-color: #f1c0c4;
+  background: #fff5f5;
+}
+
+.banner p {
+  margin: 0 0 8px;
+}
+
+.banner p:last-child {
+  margin-bottom: 0;
+}
+
+.status-page code {
+  font-size: 0.85em;
+  word-break: break-all;
+}
+
 .bottom-nav {
   position: fixed;
   left: 0;

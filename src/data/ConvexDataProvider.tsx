@@ -1,7 +1,9 @@
-import { useMutation, useQuery } from "convex/react";
-import { useMemo, type ReactNode } from "react";
+import { useConvexConnectionState, useMutation, useQuery } from "convex/react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { api } from "../../convex/_generated/api";
 import type { Id } from "../../convex/_generated/dataModel";
+import { StatusPage } from "../components/StatusPage";
+import { colorFromName } from "./artConfig";
 import { DataContext, type DataApi } from "./DataProvider";
 import { FALLBACK_GAME_ART } from "./seedGames";
 import type { Game, Player, Score } from "./types";
@@ -10,6 +12,7 @@ function asGame(doc: {
   _id: Id<"games">;
   name: string;
   imageUrl?: string;
+  accentColor?: string;
   components: string[];
   minPlayers: number;
   maxPlayers: number;
@@ -20,6 +23,7 @@ function asGame(doc: {
     _id: doc._id,
     name: doc.name,
     imageUrl: doc.imageUrl,
+    accentColor: doc.accentColor,
     components: doc.components,
     minPlayers: doc.minPlayers,
     maxPlayers: doc.maxPlayers,
@@ -64,6 +68,9 @@ function asScore(doc: {
 
 /** Live Convex-backed data — used when VITE_CONVEX_URL is set. */
 export function ConvexDataProvider({ children }: { children: ReactNode }) {
+  const connection = useConvexConnectionState();
+  const [waitedMs, setWaitedMs] = useState(0);
+
   const gamesRaw = useQuery(api.games.list);
   const playersRaw = useQuery(api.players.list);
   const scoresRaw = useQuery(api.scores.list);
@@ -100,6 +107,7 @@ export function ConvexDataProvider({ children }: { children: ReactNode }) {
         const id = await createGameMut({
           ...input,
           imageUrl: input.imageUrl || FALLBACK_GAME_ART,
+          accentColor: input.accentColor || colorFromName(input.name),
         });
         return String(id);
       },
@@ -172,12 +180,46 @@ export function ConvexDataProvider({ children }: { children: ReactNode }) {
     playersRaw === undefined ||
     scoresRaw === undefined;
 
+  useEffect(() => {
+    if (!loading) {
+      setWaitedMs(0);
+      return;
+    }
+    const started = Date.now();
+    const id = window.setInterval(() => {
+      setWaitedMs(Date.now() - started);
+    }, 500);
+    return () => window.clearInterval(id);
+  }, [loading]);
+
+  const stuckConnecting =
+    loading &&
+    waitedMs > 4000 &&
+    !connection.hasEverConnected &&
+    connection.connectionRetries > 0;
+
   return (
     <DataContext.Provider value={apiValue}>
-      {loading ? (
-        <div className="page">
-          <p className="lede">Connecting to Convex…</p>
-        </div>
+      {stuckConnecting ? (
+        <StatusPage title="Can't reach Convex" tone="error">
+          <p>
+            The app is configured for Convex but never connected
+            {connection.connectionRetries
+              ? ` (retries: ${connection.connectionRetries})`
+              : ""}
+            .
+          </p>
+          <p>
+            Confirm <code>VITE_CONVEX_URL</code> matches your{" "}
+            <strong>production</strong> deployment (Dashboard → Deployment URL)
+            and that you ran <code>npx convex deploy</code>. Then redeploy on
+            Vercel if you changed the env var.
+          </p>
+        </StatusPage>
+      ) : loading ? (
+        <StatusPage title="Connecting">
+          Connecting to Convex…
+        </StatusPage>
       ) : (
         children
       )}

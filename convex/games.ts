@@ -23,6 +23,7 @@ export const create = mutation({
     winnerRule: v.union(v.literal("highest"), v.literal("lowest")),
     notes: v.optional(v.string()),
     imageUrl: v.optional(v.string()),
+    accentColor: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
     return await ctx.db.insert("games", args);
@@ -41,6 +42,7 @@ export const update = mutation({
     ),
     notes: v.optional(v.string()),
     imageUrl: v.optional(v.string()),
+    accentColor: v.optional(v.string()),
   },
   handler: async (ctx, { gameId, ...patch }) => {
     const existing = await ctx.db.get(gameId);

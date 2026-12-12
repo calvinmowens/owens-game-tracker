@@ -1,9 +1,10 @@
+import { colorFromName } from "./artConfig";
 import { finalizeScore } from "../lib/scoring";
 import { FALLBACK_GAME_ART, SEED_GAMES, SEED_PLAYERS } from "./seedGames";
 import type { Game, GameInput, Player, Score, ScoreInput } from "./types";
 
 /** Bump when seed catalog/art changes so demo mode reloads starter data. */
-const STORAGE_KEY = "game-score-tracker:v2";
+const STORAGE_KEY = "game-score-tracker:v3-initials";
 
 type Db = {
   games: Game[];
@@ -82,6 +83,7 @@ export const localApi = {
       _id: id("game"),
       ...input,
       imageUrl: input.imageUrl || FALLBACK_GAME_ART,
+      accentColor: input.accentColor || colorFromName(input.name),
     };
     db.games.push(game);
     save(db);

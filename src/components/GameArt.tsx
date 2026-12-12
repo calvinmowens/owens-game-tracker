@@ -1,18 +1,66 @@
-import { USE_PIXELATED_ART } from "../data/artConfig";
+import {
+  GAME_ICON_SIZE,
+  GAME_ICON_STYLE,
+  USE_PIXELATED_ART,
+  gameInitials,
+  resolveGameAccent,
+} from "../data/artConfig";
 import { FALLBACK_GAME_ART, resolveSeedArtUrl } from "../data/seedGames";
 
 type Props = {
   name: string;
   imageUrl?: string;
+  accentColor?: string;
+  /** Ignored for list consistency — always GAME_ICON_SIZE. Kept for call-site compat. */
   size?: number;
   className?: string;
 };
 
 /**
- * Square game art — seeded games use official box covers under /games/.
- * Toggle pixelated vs clean crops via USE_PIXELATED_ART in artConfig.ts.
+ * Square game art. Default: initials on a cover-derived accent color.
+ * Flip GAME_ICON_STYLE to 'cover' for official box art under /games/.
  */
-export function GameArt({ name, imageUrl, size = 56, className }: Props) {
+export function GameArt({
+  name,
+  imageUrl,
+  accentColor,
+  className,
+}: Props) {
+  const size = GAME_ICON_SIZE;
+
+  if (GAME_ICON_STYLE === "initials") {
+    const { bg, fg } = resolveGameAccent(name, accentColor);
+    const initials = gameInitials(name);
+    const fontSize =
+      initials.length >= 3 ? Math.round(size * 0.32) : Math.round(size * 0.4);
+
+    return (
+      <div
+        role="img"
+        aria-label={name}
+        className={className}
+        style={{
+          width: size,
+          height: size,
+          borderRadius: 10,
+          background: bg,
+          color: fg,
+          display: "grid",
+          placeItems: "center",
+          flexShrink: 0,
+          fontWeight: 700,
+          fontSize,
+          letterSpacing: initials.includes("&") ? 0 : "0.02em",
+          lineHeight: 1,
+          userSelect: "none",
+          boxShadow: "inset 0 0 0 1px rgba(0,0,0,0.08)",
+        }}
+      >
+        {initials}
+      </div>
+    );
+  }
+
   const raw = imageUrl || FALLBACK_GAME_ART;
   const src = resolveSeedArtUrl(raw);
 
@@ -27,7 +75,7 @@ export function GameArt({ name, imageUrl, size = 56, className }: Props) {
         width: size,
         height: size,
         objectFit: "cover",
-        borderRadius: 8,
+        borderRadius: 10,
         display: "block",
         imageRendering: USE_PIXELATED_ART ? "pixelated" : "auto",
         background: "#111",
