@@ -1,0 +1,183 @@
+import type { Game, Player, Score } from "../data/types";
+
+export type DateRangeKey =
+  | "all"
+  | "7d"
+  | "30d"
+  | "90d"
+  | "6m"
+  | "1y";
+
+export const DATE_RANGES: Array<{ key: DateRangeKey; label: string }> = [
+  { key: "all", label: "All Time" },
+  { key: "7d", label: "Last 7 Days" },
+  { key: "30d", label: "Last 30 Days" },
+  { key: "90d", label: "Last 90 Days" },
+  { key: "6m", label: "Last 6 Months" },
+  { key: "1y", label: "Last Year" },
+];
+
+export function rangeStart(key: DateRangeKey, now = Date.now()): number | null {
+  const day = 24 * 60 * 60 * 1000;
+  switch (key) {
+    case "all":
+      return null;
+    case "7d":
+      return now - 7 * day;
+    case "30d":
+      return now - 30 * day;
+    case "90d":
+      return now - 90 * day;
+    case "6m":
+      return now - 182 * day;
+    case "1y":
+      return now - 365 * day;
+  }
+}
+
+export function filterScores(
+  scores: Score[],
+  opts: { range: DateRangeKey; gameIds: string[] | null },
+): Score[] {
+  const start = rangeStart(opts.range);
+  return scores.filter((s) => {
+    if (start !== null && s.playedAt < start) return false;
+    if (opts.gameIds && opts.gameIds.length > 0 && !opts.gameIds.includes(s.gameId)) {
+      return false;
+    }
+    return true;
+  });
+}
+
+export type PlayerStats = {
+  playerId: string;
+  gamesPlayed: number;
+  wins: number;
+  winRate: number;
+  averageScore: number;
+  highScore: number;
+  scores: number[];
+};
+
+export function statsForPlayer(
+  scores: Score[],
+  playerId: string,
+): PlayerStats {
+  const relevant = scores.filter((s) =>
+    s.entries.some((e) => e.playerId === playerId),
+  );
+  const totals = relevant.map(
+    (s) => s.entries.find((e) => e.playerId === playerId)!.total,
+  );
+  const wins = relevant.filter((s) => s.winnerIds.includes(playerId)).length;
+  const gamesPlayed = relevant.length;
+  return {
+    playerId,
+    gamesPlayed,
+    wins,
+    winRate: gamesPlayed === 0 ? 0 : wins / gamesPlayed,
+    averageScore:
+      gamesPlayed === 0
+        ? 0
+        : totals.reduce((a, b) => a + b, 0) / gamesPlayed,
+    highScore: gamesPlayed === 0 ? 0 : Math.max(...totals),
+    scores: totals,
+  };
+}
+
+export type HeadToHead = {
+  played: number;
+  aWins: number;
+  bWins: number;
+  ties: number;
+};
+
+export function headToHead(
+  scores: Score[],
+  aId: string,
+  bId: string,
+): HeadToHead {
+  const both = scores.filter(
+    (s) =>
+      s.entries.some((e) => e.playerId === aId) &&
+      s.entries.some((e) => e.playerId === bId),
+  );
+  let aWins = 0;
+  let bWins = 0;
+  let ties = 0;
+  for (const s of both) {
+    const aWon = s.winnerIds.includes(aId);
+    const bWon = s.winnerIds.includes(bId);
+    if (aWon && bWon) ties += 1;
+    else if (aWon) aWins += 1;
+    else if (bWon) bWins += 1;
+    else ties += 1;
+  }
+  return { played: both.length, aWins, bWins, ties };
+}
+
+export type PerGameRow = {
+  gameId: string;
+  gameName: string;
+  aWins: number;
+  bWins: number;
+  played: number;
+};
+
+export function perGameBreakdown(
+  scores: Score[],
+  games: Game[],
+  aId: string,
+  bId: string,
+): PerGameRow[] {
+  const byGame = new Map<string, Score[]>();
+  for (const s of scores) {
+    if (
+      !s.entries.some((e) => e.playerId === aId) ||
+      !s.entries.some((e) => e.playerId === bId)
+    ) {
+      continue;
+    }
+    const list = byGame.get(s.gameId) ?? [];
+    list.push(s);
+    byGame.set(s.gameId, list);
+  }
+
+  return [...byGame.entries()]
+    .map(([gameId, list]) => {
+      const h2h = headToHead(list, aId, bId);
+      const game = games.find((g) => g._id === gameId);
+      return {
+        gameId,
+        gameName: game?.name ?? "Unknown",
+        aWins: h2h.aWins,
+        bWins: h2h.bWins,
+        played: h2h.played,
+      };
+    })
+    .sort((a, b) => b.played - a.played);
+}
+
+export function playerName(players: Player[], id: string): string {
+  return players.find((p) => p._id === id)?.name ?? "Unknown";
+}
+
+export function trendPoints(
+  scores: Score[],
+  playerId: string,
+): Array<{ date: string; total: number; ts: number }> {
+  return scores
+    .filter((s) => s.entries.some((e) => e.playerId === playerId))
+    .map((s) => {
+      const entry = s.entries.find((e) => e.playerId === playerId)!;
+      return {
+        ts: s.playedAt,
+        date: new Date(s.playedAt).toLocaleDateString(undefined, {
+          month: "short",
+          day: "numeric",
+        }),
+        total: entry.total,
+      };
+    })
+    .sort((a, b) => a.ts - b.ts);
+}

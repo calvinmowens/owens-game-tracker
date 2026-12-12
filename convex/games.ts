@@ -1,0 +1,68 @@
+import { v } from "convex/values";
+import { mutation, query } from "./_generated/server";
+
+export const list = query({
+  args: {},
+  handler: async (ctx) => {
+    const games = await ctx.db.query("games").collect();
+    return games.sort((a, b) => a.name.localeCompare(b.name));
+  },
+});
+
+export const get = query({
+  args: { gameId: v.id("games") },
+  handler: async (ctx, { gameId }) => ctx.db.get(gameId),
+});
+
+export const create = mutation({
+  args: {
+    name: v.string(),
+    components: v.array(v.string()),
+    minPlayers: v.number(),
+    maxPlayers: v.number(),
+    winnerRule: v.union(v.literal("highest"), v.literal("lowest")),
+    notes: v.optional(v.string()),
+    imageUrl: v.optional(v.string()),
+  },
+  handler: async (ctx, args) => {
+    return await ctx.db.insert("games", args);
+  },
+});
+
+export const update = mutation({
+  args: {
+    gameId: v.id("games"),
+    name: v.optional(v.string()),
+    components: v.optional(v.array(v.string())),
+    minPlayers: v.optional(v.number()),
+    maxPlayers: v.optional(v.number()),
+    winnerRule: v.optional(
+      v.union(v.literal("highest"), v.literal("lowest")),
+    ),
+    notes: v.optional(v.string()),
+    imageUrl: v.optional(v.string()),
+  },
+  handler: async (ctx, { gameId, ...patch }) => {
+    const existing = await ctx.db.get(gameId);
+    if (!existing) throw new Error("Game not found");
+    // Strip undefined so we don't wipe optional fields unintentionally.
+    const cleaned = Object.fromEntries(
+      Object.entries(patch).filter(([, value]) => value !== undefined),
+    );
+    await ctx.db.patch(gameId, cleaned);
+  },
+});
+
+export const remove = mutation({
+  args: { gameId: v.id("games") },
+  handler: async (ctx, { gameId }) => {
+    const related = await ctx.db
+      .query("scores")
+      .withIndex("by_game", (q) => q.eq("gameId", gameId))
+      .collect();
+    for (const score of related) {
+      await ctx.db.delete(score._id);
+    }
+    await ctx.db.delete(gameId);
+  },
+});
