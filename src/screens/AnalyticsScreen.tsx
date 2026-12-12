@@ -326,11 +326,11 @@ function StatCard({
           <dd>{Math.round(stats.winRate * 100)}%</dd>
         </div>
         <div>
-          <dt>Cur str</dt>
+          <dt>Current streak</dt>
           <dd>{stats.gamesPlayed ? stats.currentStreak : "—"}</dd>
         </div>
         <div>
-          <dt>High str</dt>
+          <dt>High streak</dt>
           <dd>{stats.gamesPlayed ? stats.bestStreak : "—"}</dd>
         </div>
       </dl>
