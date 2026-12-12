@@ -56,10 +56,52 @@ export type PlayerStats = {
   gamesPlayed: number;
   wins: number;
   winRate: number;
-  averageScore: number;
-  highScore: number;
+  /** Consecutive sole wins ending at the most recent filtered game. */
+  currentStreak: number;
+  /** Longest sole-win streak within the filtered set. */
+  bestStreak: number;
   scores: number[];
 };
+
+/** Sole winner only — ties and non-wins break a streak. */
+export function isSoleWinner(score: Score, playerId: string): boolean {
+  return score.winnerIds.length === 1 && score.winnerIds[0] === playerId;
+}
+
+/**
+ * Current + best win streaks over `scores` (already filtered).
+ * Chronological by playedAt; only games the player appeared in count.
+ */
+export function winStreaks(
+  scores: Score[],
+  playerId: string,
+): { current: number; best: number } {
+  const relevant = scores
+    .filter((s) => s.entries.some((e) => e.playerId === playerId))
+    .slice()
+    .sort((a, b) => a.playedAt - b.playedAt || a._id.localeCompare(b._id));
+
+  if (relevant.length === 0) return { current: 0, best: 0 };
+
+  let best = 0;
+  let run = 0;
+  for (const score of relevant) {
+    if (isSoleWinner(score, playerId)) {
+      run += 1;
+      if (run > best) best = run;
+    } else {
+      run = 0;
+    }
+  }
+
+  let current = 0;
+  for (let i = relevant.length - 1; i >= 0; i -= 1) {
+    if (!isSoleWinner(relevant[i]!, playerId)) break;
+    current += 1;
+  }
+
+  return { current, best };
+}
 
 export function statsForPlayer(
   scores: Score[],
@@ -71,18 +113,16 @@ export function statsForPlayer(
   const totals = relevant.map(
     (s) => s.entries.find((e) => e.playerId === playerId)!.total,
   );
-  const wins = relevant.filter((s) => s.winnerIds.includes(playerId)).length;
+  const wins = relevant.filter((s) => isSoleWinner(s, playerId)).length;
   const gamesPlayed = relevant.length;
+  const streaks = winStreaks(scores, playerId);
   return {
     playerId,
     gamesPlayed,
     wins,
     winRate: gamesPlayed === 0 ? 0 : wins / gamesPlayed,
-    averageScore:
-      gamesPlayed === 0
-        ? 0
-        : totals.reduce((a, b) => a + b, 0) / gamesPlayed,
-    highScore: gamesPlayed === 0 ? 0 : Math.max(...totals),
+    currentStreak: streaks.current,
+    bestStreak: streaks.best,
     scores: totals,
   };
 }
