@@ -5,6 +5,7 @@ import {
   evenlySpacedPicks,
   formatZScorePhrase,
   mergeStandardizedTrends,
+  nearestTrendRowAtX,
   pinZ,
   populationStdev,
   rollingAverage,
@@ -279,5 +280,36 @@ describe("evenlySpacedPicks", () => {
     ]);
     expect(evenlySpacedPicks(["a", "b"], 5)).toEqual(["a", "b"]);
     expect(evenlySpacedPicks([], 4)).toEqual([]);
+  });
+});
+
+describe("nearestTrendRowAtX", () => {
+  const rows = withTrendDisplay([
+    { date: "A", ts: 1, a: 1, b: 2 },
+    { date: "B", ts: 2, a: 3 },
+    { date: "C", ts: 3, b: 4 },
+    { date: "D", ts: 4, a: 5, b: 6 },
+  ]);
+
+  it("returns undefined for empty data or bad x", () => {
+    expect(nearestTrendRowAtX([], 0)).toBeUndefined();
+    expect(nearestTrendRowAtX(rows, undefined)).toBeUndefined();
+    expect(nearestTrendRowAtX(rows, null)).toBeUndefined();
+    expect(nearestTrendRowAtX(rows, "")).toBeUndefined();
+    expect(nearestTrendRowAtX(rows, "nope")).toBeUndefined();
+    expect(nearestTrendRowAtX(rows, Number.NaN)).toBeUndefined();
+  });
+
+  it("picks the exact index and accepts numeric strings", () => {
+    expect(nearestTrendRowAtX(rows, 2)?.date).toBe("C");
+    expect(nearestTrendRowAtX(rows, "2")?.date).toBe("C");
+    expect(nearestTrendRowAtX(rows, 0)?.ts).toBe(1);
+  });
+
+  it("rounds to the nearest game slot for fractional / out-of-range x", () => {
+    expect(nearestTrendRowAtX(rows, 1.4)?.date).toBe("B");
+    expect(nearestTrendRowAtX(rows, 1.6)?.date).toBe("C");
+    expect(nearestTrendRowAtX(rows, -3)?.date).toBe("A");
+    expect(nearestTrendRowAtX(rows, 99)?.date).toBe("D");
   });
 });

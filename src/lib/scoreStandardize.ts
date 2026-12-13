@@ -247,3 +247,31 @@ export function evenlySpacedPicks<T>(
   }
   return out;
 }
+
+/**
+ * Score trend readout: pick the row nearest to an x-axis value (`dataKey` `i`).
+ * Accepts Recharts `activeLabel` / index values (number or numeric string).
+ * Empty / non-finite x → undefined.
+ */
+export function nearestTrendRowAtX(
+  rows: readonly TrendChartRow[],
+  x: number | string | null | undefined,
+): TrendChartRow | undefined {
+  if (rows.length === 0 || x === null || x === undefined || x === "") {
+    return undefined;
+  }
+  const target = typeof x === "number" ? x : Number(x);
+  if (!Number.isFinite(target)) return undefined;
+
+  let best = rows[0]!;
+  let bestDist = Math.abs(best.i - target);
+  for (let i = 1; i < rows.length; i++) {
+    const row = rows[i]!;
+    const dist = Math.abs(row.i - target);
+    if (dist < bestDist) {
+      best = row;
+      bestDist = dist;
+    }
+  }
+  return best;
+}
