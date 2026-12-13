@@ -6,18 +6,48 @@
     "Jenna"
   ],
   "status": "completed",
+  "pairingReconciles": false,
+  "expectedRoundDates": 332,
+  "leftoverDateCount": 26,
+  "leftoverDates": [
+    "27 Apr 2025, 14:51",
+    "27 Apr 2025, 15:12",
+    "27 Apr 2025, 15:23",
+    "27 Apr 2025, 16:03",
+    "27 Apr 2025, 16:14",
+    "27 Apr 2025, 16:41",
+    "7 Jun 2025, 15:56",
+    "7 Jun 2025, 16:15",
+    "7 Jun 2025, 16:26",
+    "19 Jun 2025, 11:30",
+    "19 Jun 2025, 11:51",
+    "20 Jul 2025, 13:28",
+    "20 Jul 2025, 13:48",
+    "20 Jul 2025, 14:02",
+    "20 Jul 2025, 14:19",
+    "9 Aug 2025, 14:41",
+    "13 Sept 2025, 20:22",
+    "13 Sept 2025, 20:42",
+    "13 Sept 2025, 20:57",
+    "10 Oct 2025, 18:48",
+    "10 Oct 2025, 18:59",
+    "11 Oct 2025, 10:49",
+    "11 Oct 2025, 17:45",
+    "11 Oct 2025, 17:59",
+    "11 Oct 2025, 23:38",
+    "5 Dec 2025, 16:11"
+  ],
   "componentMapping": {
     "splitLine": "`books + cards | total` → Round N Books & Bonus Points = books, Round N Card Points = cards (pipe total ignored).",
-    "singleLine": "Ambiguous round total with no split. Provisional: value ≥ 0 → Books & Bonus (Card Points 0); value < 0 → Card Points (Books 0). Needs user confirmation."
+    "singleLine": "A lone number is Card Points with Books & Bonus Points = 0 (including negatives)."
   },
   "ordering": {
     "scoresFile": "oldest-first (user-confirmed)",
     "datesFile": "newest-first (observed)",
-    "pairing": "Reverse dates to oldest-first, then pair by index with scores. When counts differ, only the oldest N dates are used (PROVISIONAL)."
+    "pairing": "Reverse dates to oldest-first. Each game consumes its actual round count as a contiguous date segment. Game playedAt = first date of the segment."
   },
   "flags": [
-    "COUNT MISMATCH: 83 scored games vs 358 dates. Provisional pairing uses the 83 oldest dates only (after reversing the dates file to oldest-first). Confirm before import.",
-    "Dates file is newest-first (top = most recent). Scores file is oldest-first (top = oldest). Pairing reverses the dates list.",
+    "Dates file is newest-first (top = most recent). Scores file is oldest-first (top = oldest). Pairing reverses the dates list, then segments by round count.",
     "Game 1 Calvin total mismatch: computed 5970 vs file 5990.",
     "Game 4 Jenna total mismatch: computed 6035 vs file 5975.",
     "Game 6 Jenna total mismatch: computed 5445 vs file 5435.",
@@ -28,7 +58,9 @@
     "Game 32 Jenna total mismatch: computed 7290 vs file 7390.",
     "Game 39 Calvin total mismatch: computed 6400 vs file 6300.",
     "Game 45 Calvin total mismatch: computed 5755 vs file 6055.",
-    "Game 71 Jenna total mismatch: computed 6595 vs file 6596."
+    "Game 71 Jenna total mismatch: computed 6595 vs file 6596.",
+    "DATE/ROUND DRIFT: 358 dates vs 332 scored rounds (83 games). Difference 26.",
+    "26 leftover dates after assigning every game's rounds (oldest-first cursor at 332). Unassigned (newest) timestamps listed below."
   ],
   "scoresCount": 83,
   "datesCount": 358,
@@ -36,8 +68,15 @@
     {
       "importKey": "hand-and-foot-1:1",
       "playedAt": 1705325700000,
-      "dateLine": "15 Jan 2024, 13:35",
-      "dateProvisional": true,
+      "dateStart": "15 Jan 2024, 13:35",
+      "dateEnd": "26 Jan 2024, 23:57",
+      "roundDates": [
+        "15 Jan 2024, 13:35",
+        "15 Jan 2024, 13:55",
+        "26 Jan 2024, 23:22",
+        "26 Jan 2024, 23:57"
+      ],
+      "dateProvisional": false,
       "entries": [
         {
           "playerName": "Jenna",
@@ -69,9 +108,16 @@
     },
     {
       "importKey": "hand-and-foot-1:2",
-      "playedAt": 1705326900000,
-      "dateLine": "15 Jan 2024, 13:55",
-      "dateProvisional": true,
+      "playedAt": 1706361120000,
+      "dateStart": "27 Jan 2024, 13:12",
+      "dateEnd": "27 Jan 2024, 13:38",
+      "roundDates": [
+        "27 Jan 2024, 13:12",
+        "27 Jan 2024, 13:24",
+        "27 Jan 2024, 13:28",
+        "27 Jan 2024, 13:38"
+      ],
+      "dateProvisional": false,
       "entries": [
         {
           "playerName": "Jenna",
@@ -80,8 +126,8 @@
             "Round 1 Card Points": 625,
             "Round 2 Books & Bonus Points": 1800,
             "Round 2 Card Points": 530,
-            "Round 3 Books & Bonus Points": 355,
-            "Round 3 Card Points": 0,
+            "Round 3 Books & Bonus Points": 0,
+            "Round 3 Card Points": 355,
             "Round 4 Books & Bonus Points": 800,
             "Round 4 Card Points": 425
           }
@@ -103,9 +149,16 @@
     },
     {
       "importKey": "hand-and-foot-1:3",
-      "playedAt": 1706311320000,
-      "dateLine": "26 Jan 2024, 23:22",
-      "dateProvisional": true,
+      "playedAt": 1706363520000,
+      "dateStart": "27 Jan 2024, 13:52",
+      "dateEnd": "19 Feb 2024, 11:22",
+      "roundDates": [
+        "27 Jan 2024, 13:52",
+        "27 Jan 2024, 14:03",
+        "19 Feb 2024, 11:10",
+        "19 Feb 2024, 11:22"
+      ],
+      "dateProvisional": false,
       "entries": [
         {
           "playerName": "Jenna",
@@ -137,9 +190,16 @@
     },
     {
       "importKey": "hand-and-foot-1:4",
-      "playedAt": 1706313420000,
-      "dateLine": "26 Jan 2024, 23:57",
-      "dateProvisional": true,
+      "playedAt": 1708343460000,
+      "dateStart": "19 Feb 2024, 11:51",
+      "dateEnd": "24 Feb 2024, 15:30",
+      "roundDates": [
+        "19 Feb 2024, 11:51",
+        "19 Feb 2024, 12:07",
+        "19 Feb 2024, 16:35",
+        "24 Feb 2024, 15:30"
+      ],
+      "dateProvisional": false,
       "entries": [
         {
           "playerName": "Jenna",
@@ -171,9 +231,16 @@
     },
     {
       "importKey": "hand-and-foot-1:5",
-      "playedAt": 1706361120000,
-      "dateLine": "27 Jan 2024, 13:12",
-      "dateProvisional": true,
+      "playedAt": 1708790820000,
+      "dateStart": "24 Feb 2024, 16:07",
+      "dateEnd": "2 Mar 2024, 22:23",
+      "roundDates": [
+        "24 Feb 2024, 16:07",
+        "24 Feb 2024, 16:36",
+        "2 Mar 2024, 16:36",
+        "2 Mar 2024, 22:23"
+      ],
+      "dateProvisional": false,
       "entries": [
         {
           "playerName": "Jenna",
@@ -184,8 +251,8 @@
             "Round 2 Card Points": 585,
             "Round 3 Books & Bonus Points": 1200,
             "Round 3 Card Points": 425,
-            "Round 4 Books & Bonus Points": 375,
-            "Round 4 Card Points": 0
+            "Round 4 Books & Bonus Points": 0,
+            "Round 4 Card Points": 375
           }
         },
         {
@@ -205,9 +272,16 @@
     },
     {
       "importKey": "hand-and-foot-1:6",
-      "playedAt": 1706361840000,
-      "dateLine": "27 Jan 2024, 13:24",
-      "dateProvisional": true,
+      "playedAt": 1709419680000,
+      "dateStart": "2 Mar 2024, 22:48",
+      "dateEnd": "3 Mar 2024, 16:13",
+      "roundDates": [
+        "2 Mar 2024, 22:48",
+        "3 Mar 2024, 15:52",
+        "3 Mar 2024, 15:57",
+        "3 Mar 2024, 16:13"
+      ],
+      "dateProvisional": false,
       "entries": [
         {
           "playerName": "Jenna",
@@ -227,8 +301,8 @@
           "componentScores": {
             "Round 1 Books & Bonus Points": 1500,
             "Round 1 Card Points": 610,
-            "Round 2 Books & Bonus Points": 260,
-            "Round 2 Card Points": 0,
+            "Round 2 Books & Bonus Points": 0,
+            "Round 2 Card Points": 260,
             "Round 3 Books & Bonus Points": 300,
             "Round 3 Card Points": 410,
             "Round 4 Books & Bonus Points": 1200,
@@ -239,17 +313,24 @@
     },
     {
       "importKey": "hand-and-foot-1:7",
-      "playedAt": 1706362080000,
-      "dateLine": "27 Jan 2024, 13:28",
-      "dateProvisional": true,
+      "playedAt": 1709573520000,
+      "dateStart": "4 Mar 2024, 17:32",
+      "dateEnd": "8 Mar 2024, 17:52",
+      "roundDates": [
+        "4 Mar 2024, 17:32",
+        "8 Mar 2024, 17:34",
+        "8 Mar 2024, 17:40",
+        "8 Mar 2024, 17:52"
+      ],
+      "dateProvisional": false,
       "entries": [
         {
           "playerName": "Jenna",
           "componentScores": {
             "Round 1 Books & Bonus Points": 1500,
             "Round 1 Card Points": 525,
-            "Round 2 Books & Bonus Points": 280,
-            "Round 2 Card Points": 0,
+            "Round 2 Books & Bonus Points": 0,
+            "Round 2 Card Points": 280,
             "Round 3 Books & Bonus Points": 1200,
             "Round 3 Card Points": 470,
             "Round 4 Books & Bonus Points": 300,
@@ -273,9 +354,16 @@
     },
     {
       "importKey": "hand-and-foot-1:8",
-      "playedAt": 1706362680000,
-      "dateLine": "27 Jan 2024, 13:38",
-      "dateProvisional": true,
+      "playedAt": 1709921820000,
+      "dateStart": "8 Mar 2024, 18:17",
+      "dateEnd": "9 Mar 2024, 13:25",
+      "roundDates": [
+        "8 Mar 2024, 18:17",
+        "8 Mar 2024, 21:05",
+        "8 Mar 2024, 21:26",
+        "9 Mar 2024, 13:25"
+      ],
+      "dateProvisional": false,
       "entries": [
         {
           "playerName": "Jenna",
@@ -307,9 +395,16 @@
     },
     {
       "importKey": "hand-and-foot-1:9",
-      "playedAt": 1706363520000,
-      "dateLine": "27 Jan 2024, 13:52",
-      "dateProvisional": true,
+      "playedAt": 1709991420000,
+      "dateStart": "9 Mar 2024, 13:37",
+      "dateEnd": "10 Mar 2024, 20:21",
+      "roundDates": [
+        "9 Mar 2024, 13:37",
+        "9 Mar 2024, 13:48",
+        "9 Mar 2024, 14:01",
+        "10 Mar 2024, 20:21"
+      ],
+      "dateProvisional": false,
       "entries": [
         {
           "playerName": "Jenna",
@@ -341,9 +436,16 @@
     },
     {
       "importKey": "hand-and-foot-1:10",
-      "playedAt": 1706364180000,
-      "dateLine": "27 Jan 2024, 14:03",
-      "dateProvisional": true,
+      "playedAt": 1710103440000,
+      "dateStart": "10 Mar 2024, 20:44",
+      "dateEnd": "14 Mar 2024, 22:47",
+      "roundDates": [
+        "10 Mar 2024, 20:44",
+        "10 Mar 2024, 21:17",
+        "14 Mar 2024, 22:24",
+        "14 Mar 2024, 22:47"
+      ],
+      "dateProvisional": false,
       "entries": [
         {
           "playerName": "Jenna",
@@ -375,9 +477,16 @@
     },
     {
       "importKey": "hand-and-foot-1:11",
-      "playedAt": 1708341000000,
-      "dateLine": "19 Feb 2024, 11:10",
-      "dateProvisional": true,
+      "playedAt": 1710457920000,
+      "dateStart": "14 Mar 2024, 23:12",
+      "dateEnd": "25 Mar 2024, 19:44",
+      "roundDates": [
+        "14 Mar 2024, 23:12",
+        "17 Mar 2024, 22:54",
+        "17 Mar 2024, 23:10",
+        "25 Mar 2024, 19:44"
+      ],
+      "dateProvisional": false,
       "entries": [
         {
           "playerName": "Jenna",
@@ -409,9 +518,16 @@
     },
     {
       "importKey": "hand-and-foot-1:12",
-      "playedAt": 1708341720000,
-      "dateLine": "19 Feb 2024, 11:22",
-      "dateProvisional": true,
+      "playedAt": 1711396320000,
+      "dateStart": "25 Mar 2024, 19:52",
+      "dateEnd": "6 Apr 2024, 13:06",
+      "roundDates": [
+        "25 Mar 2024, 19:52",
+        "25 Mar 2024, 20:04",
+        "25 Mar 2024, 20:24",
+        "6 Apr 2024, 13:06"
+      ],
+      "dateProvisional": false,
       "entries": [
         {
           "playerName": "Jenna",
@@ -420,8 +536,8 @@
             "Round 1 Card Points": 535,
             "Round 2 Books & Bonus Points": 1100,
             "Round 2 Card Points": 535,
-            "Round 3 Books & Bonus Points": 365,
-            "Round 3 Card Points": 0,
+            "Round 3 Books & Bonus Points": 0,
+            "Round 3 Card Points": 365,
             "Round 4 Books & Bonus Points": 1500,
             "Round 4 Card Points": 630
           }
@@ -443,9 +559,16 @@
     },
     {
       "importKey": "hand-and-foot-1:13",
-      "playedAt": 1708343460000,
-      "dateLine": "19 Feb 2024, 11:51",
-      "dateProvisional": true,
+      "playedAt": 1712410020000,
+      "dateStart": "6 Apr 2024, 13:27",
+      "dateEnd": "11 Apr 2024, 21:14",
+      "roundDates": [
+        "6 Apr 2024, 13:27",
+        "11 Apr 2024, 20:49",
+        "11 Apr 2024, 20:58",
+        "11 Apr 2024, 21:14"
+      ],
+      "dateProvisional": false,
       "entries": [
         {
           "playerName": "Jenna",
@@ -477,9 +600,16 @@
     },
     {
       "importKey": "hand-and-foot-1:14",
-      "playedAt": 1708344420000,
-      "dateLine": "19 Feb 2024, 12:07",
-      "dateProvisional": true,
+      "playedAt": 1712870940000,
+      "dateStart": "11 Apr 2024, 21:29",
+      "dateEnd": "13 Apr 2024, 14:03",
+      "roundDates": [
+        "11 Apr 2024, 21:29",
+        "11 Apr 2024, 21:48",
+        "13 Apr 2024, 13:52",
+        "13 Apr 2024, 14:03"
+      ],
+      "dateProvisional": false,
       "entries": [
         {
           "playerName": "Jenna",
@@ -511,9 +641,16 @@
     },
     {
       "importKey": "hand-and-foot-1:15",
-      "playedAt": 1708360500000,
-      "dateLine": "19 Feb 2024, 16:35",
-      "dateProvisional": true,
+      "playedAt": 1713017820000,
+      "dateStart": "13 Apr 2024, 14:17",
+      "dateEnd": "13 Apr 2024, 14:54",
+      "roundDates": [
+        "13 Apr 2024, 14:17",
+        "13 Apr 2024, 14:29",
+        "13 Apr 2024, 14:41",
+        "13 Apr 2024, 14:54"
+      ],
+      "dateProvisional": false,
       "entries": [
         {
           "playerName": "Jenna",
@@ -545,9 +682,16 @@
     },
     {
       "importKey": "hand-and-foot-1:16",
-      "playedAt": 1708788600000,
-      "dateLine": "24 Feb 2024, 15:30",
-      "dateProvisional": true,
+      "playedAt": 1713043980000,
+      "dateStart": "13 Apr 2024, 21:33",
+      "dateEnd": "13 Apr 2024, 22:06",
+      "roundDates": [
+        "13 Apr 2024, 21:33",
+        "13 Apr 2024, 21:44",
+        "13 Apr 2024, 21:48",
+        "13 Apr 2024, 22:06"
+      ],
+      "dateProvisional": false,
       "entries": [
         {
           "playerName": "Jenna",
@@ -579,9 +723,16 @@
     },
     {
       "importKey": "hand-and-foot-1:17",
-      "playedAt": 1708790820000,
-      "dateLine": "24 Feb 2024, 16:07",
-      "dateProvisional": true,
+      "playedAt": 1713117900000,
+      "dateStart": "14 Apr 2024, 18:05",
+      "dateEnd": "14 Apr 2024, 19:13",
+      "roundDates": [
+        "14 Apr 2024, 18:05",
+        "14 Apr 2024, 18:43",
+        "14 Apr 2024, 18:58",
+        "14 Apr 2024, 19:13"
+      ],
+      "dateProvisional": false,
       "entries": [
         {
           "playerName": "Jenna",
@@ -601,8 +752,8 @@
           "componentScores": {
             "Round 1 Books & Bonus Points": 300,
             "Round 1 Card Points": 435,
-            "Round 2 Books & Bonus Points": 330,
-            "Round 2 Card Points": 0,
+            "Round 2 Books & Bonus Points": 0,
+            "Round 2 Card Points": 330,
             "Round 3 Books & Bonus Points": 500,
             "Round 3 Card Points": 400,
             "Round 4 Books & Bonus Points": 1900,
@@ -613,9 +764,16 @@
     },
     {
       "importKey": "hand-and-foot-1:18",
-      "playedAt": 1708792560000,
-      "dateLine": "24 Feb 2024, 16:36",
-      "dateProvisional": true,
+      "playedAt": 1713637440000,
+      "dateStart": "20 Apr 2024, 18:24",
+      "dateEnd": "21 Apr 2024, 14:34",
+      "roundDates": [
+        "20 Apr 2024, 18:24",
+        "20 Apr 2024, 18:39",
+        "21 Apr 2024, 14:19",
+        "21 Apr 2024, 14:34"
+      ],
+      "dateProvisional": false,
       "entries": [
         {
           "playerName": "Jenna",
@@ -647,9 +805,16 @@
     },
     {
       "importKey": "hand-and-foot-1:19",
-      "playedAt": 1709397360000,
-      "dateLine": "2 Mar 2024, 16:36",
-      "dateProvisional": true,
+      "playedAt": 1713711540000,
+      "dateStart": "21 Apr 2024, 14:59",
+      "dateEnd": "26 Apr 2024, 18:18",
+      "roundDates": [
+        "21 Apr 2024, 14:59",
+        "21 Apr 2024, 15:13",
+        "26 Apr 2024, 18:04",
+        "26 Apr 2024, 18:18"
+      ],
+      "dateProvisional": false,
       "entries": [
         {
           "playerName": "Jenna",
@@ -667,12 +832,12 @@
         {
           "playerName": "Calvin",
           "componentScores": {
-            "Round 1 Books & Bonus Points": 195,
-            "Round 1 Card Points": 0,
+            "Round 1 Books & Bonus Points": 0,
+            "Round 1 Card Points": 195,
             "Round 2 Books & Bonus Points": 500,
             "Round 2 Card Points": 435,
-            "Round 3 Books & Bonus Points": 520,
-            "Round 3 Card Points": 0,
+            "Round 3 Books & Bonus Points": 0,
+            "Round 3 Card Points": 520,
             "Round 4 Books & Bonus Points": 1600,
             "Round 4 Card Points": 375
           }
@@ -681,9 +846,16 @@
     },
     {
       "importKey": "hand-and-foot-1:20",
-      "playedAt": 1709418180000,
-      "dateLine": "2 Mar 2024, 22:23",
-      "dateProvisional": true,
+      "playedAt": 1714156740000,
+      "dateStart": "26 Apr 2024, 18:39",
+      "dateEnd": "27 Apr 2024, 15:40",
+      "roundDates": [
+        "26 Apr 2024, 18:39",
+        "27 Apr 2024, 15:06",
+        "27 Apr 2024, 15:20",
+        "27 Apr 2024, 15:40"
+      ],
+      "dateProvisional": false,
       "entries": [
         {
           "playerName": "Jenna",
@@ -715,9 +887,16 @@
     },
     {
       "importKey": "hand-and-foot-1:21",
-      "playedAt": 1709419680000,
-      "dateLine": "2 Mar 2024, 22:48",
-      "dateProvisional": true,
+      "playedAt": 1714344300000,
+      "dateStart": "28 Apr 2024, 22:45",
+      "dateEnd": "28 Apr 2024, 23:22",
+      "roundDates": [
+        "28 Apr 2024, 22:45",
+        "28 Apr 2024, 22:56",
+        "28 Apr 2024, 23:08",
+        "28 Apr 2024, 23:22"
+      ],
+      "dateProvisional": false,
       "entries": [
         {
           "playerName": "Jenna",
@@ -749,9 +928,16 @@
     },
     {
       "importKey": "hand-and-foot-1:22",
-      "playedAt": 1709481120000,
-      "dateLine": "3 Mar 2024, 15:52",
-      "dateProvisional": true,
+      "playedAt": 1714773960000,
+      "dateStart": "3 May 2024, 22:06",
+      "dateEnd": "7 May 2024, 20:16",
+      "roundDates": [
+        "3 May 2024, 22:06",
+        "3 May 2024, 22:23",
+        "3 May 2024, 22:35",
+        "7 May 2024, 20:16"
+      ],
+      "dateProvisional": false,
       "entries": [
         {
           "playerName": "Jenna",
@@ -783,9 +969,16 @@
     },
     {
       "importKey": "hand-and-foot-1:23",
-      "playedAt": 1709481420000,
-      "dateLine": "3 Mar 2024, 15:57",
-      "dateProvisional": true,
+      "playedAt": 1715113800000,
+      "dateStart": "7 May 2024, 20:30",
+      "dateEnd": "13 May 2024, 13:56",
+      "roundDates": [
+        "7 May 2024, 20:30",
+        "7 May 2024, 20:42",
+        "7 May 2024, 20:56",
+        "13 May 2024, 13:56"
+      ],
+      "dateProvisional": false,
       "entries": [
         {
           "playerName": "Jenna",
@@ -817,9 +1010,16 @@
     },
     {
       "importKey": "hand-and-foot-1:24",
-      "playedAt": 1709482380000,
-      "dateLine": "3 Mar 2024, 16:13",
-      "dateProvisional": true,
+      "playedAt": 1715609340000,
+      "dateStart": "13 May 2024, 14:09",
+      "dateEnd": "18 May 2024, 11:07",
+      "roundDates": [
+        "13 May 2024, 14:09",
+        "13 May 2024, 14:13",
+        "18 May 2024, 10:53",
+        "18 May 2024, 11:07"
+      ],
+      "dateProvisional": false,
       "entries": [
         {
           "playerName": "Jenna",
@@ -851,9 +1051,16 @@
     },
     {
       "importKey": "hand-and-foot-1:25",
-      "playedAt": 1709573520000,
-      "dateLine": "4 Mar 2024, 17:32",
-      "dateProvisional": true,
+      "playedAt": 1716031740000,
+      "dateStart": "18 May 2024, 11:29",
+      "dateEnd": "18 May 2024, 12:02",
+      "roundDates": [
+        "18 May 2024, 11:29",
+        "18 May 2024, 11:48",
+        "18 May 2024, 11:58",
+        "18 May 2024, 12:02"
+      ],
+      "dateProvisional": false,
       "entries": [
         {
           "playerName": "Jenna",
@@ -885,9 +1092,16 @@
     },
     {
       "importKey": "hand-and-foot-1:26",
-      "playedAt": 1709919240000,
-      "dateLine": "8 Mar 2024, 17:34",
-      "dateProvisional": true,
+      "playedAt": 1716035760000,
+      "dateStart": "18 May 2024, 12:36",
+      "dateEnd": "18 May 2024, 21:47",
+      "roundDates": [
+        "18 May 2024, 12:36",
+        "18 May 2024, 20:47",
+        "18 May 2024, 21:01",
+        "18 May 2024, 21:47"
+      ],
+      "dateProvisional": false,
       "notes": "ENGAGEMENT + BHAM",
       "entries": [
         {
@@ -906,8 +1120,8 @@
         {
           "playerName": "Calvin",
           "componentScores": {
-            "Round 1 Books & Bonus Points": 415,
-            "Round 1 Card Points": 0,
+            "Round 1 Books & Bonus Points": 0,
+            "Round 1 Card Points": 415,
             "Round 2 Books & Bonus Points": 1600,
             "Round 2 Card Points": 505,
             "Round 3 Books & Bonus Points": 1700,
@@ -920,9 +1134,16 @@
     },
     {
       "importKey": "hand-and-foot-1:27",
-      "playedAt": 1709919600000,
-      "dateLine": "8 Mar 2024, 17:40",
-      "dateProvisional": true,
+      "playedAt": 1716069900000,
+      "dateStart": "18 May 2024, 22:05",
+      "dateEnd": "24 May 2024, 21:21",
+      "roundDates": [
+        "18 May 2024, 22:05",
+        "24 May 2024, 20:30",
+        "24 May 2024, 21:04",
+        "24 May 2024, 21:21"
+      ],
+      "dateProvisional": false,
       "entries": [
         {
           "playerName": "Jenna",
@@ -954,9 +1175,16 @@
     },
     {
       "importKey": "hand-and-foot-1:28",
-      "playedAt": 1709920320000,
-      "dateLine": "8 Mar 2024, 17:52",
-      "dateProvisional": true,
+      "playedAt": 1716586500000,
+      "dateStart": "24 May 2024, 21:35",
+      "dateEnd": "26 May 2024, 06:49",
+      "roundDates": [
+        "24 May 2024, 21:35",
+        "25 May 2024, 20:34",
+        "25 May 2024, 20:54",
+        "26 May 2024, 06:49"
+      ],
+      "dateProvisional": false,
       "entries": [
         {
           "playerName": "Jenna",
@@ -988,9 +1216,16 @@
     },
     {
       "importKey": "hand-and-foot-1:29",
-      "playedAt": 1709921820000,
-      "dateLine": "8 Mar 2024, 18:17",
-      "dateProvisional": true,
+      "playedAt": 1716707280000,
+      "dateStart": "26 May 2024, 07:08",
+      "dateEnd": "27 May 2024, 20:55",
+      "roundDates": [
+        "26 May 2024, 07:08",
+        "27 May 2024, 20:27",
+        "27 May 2024, 20:32",
+        "27 May 2024, 20:55"
+      ],
+      "dateProvisional": false,
       "entries": [
         {
           "playerName": "Jenna",
@@ -1010,8 +1245,8 @@
           "componentScores": {
             "Round 1 Books & Bonus Points": 1800,
             "Round 1 Card Points": 450,
-            "Round 2 Books & Bonus Points": 370,
-            "Round 2 Card Points": 0,
+            "Round 2 Books & Bonus Points": 0,
+            "Round 2 Card Points": 370,
             "Round 3 Books & Bonus Points": 800,
             "Round 3 Card Points": 560,
             "Round 4 Books & Bonus Points": 100,
@@ -1022,9 +1257,16 @@
     },
     {
       "importKey": "hand-and-foot-1:30",
-      "playedAt": 1709931900000,
-      "dateLine": "8 Mar 2024, 21:05",
-      "dateProvisional": true,
+      "playedAt": 1717008840000,
+      "dateStart": "29 May 2024, 18:54",
+      "dateEnd": "8 Jun 2024, 13:56",
+      "roundDates": [
+        "29 May 2024, 18:54",
+        "29 May 2024, 19:12",
+        "8 Jun 2024, 13:34",
+        "8 Jun 2024, 13:56"
+      ],
+      "dateProvisional": false,
       "entries": [
         {
           "playerName": "Jenna",
@@ -1056,9 +1298,16 @@
     },
     {
       "importKey": "hand-and-foot-1:31",
-      "playedAt": 1709933160000,
-      "dateLine": "8 Mar 2024, 21:26",
-      "dateProvisional": true,
+      "playedAt": 1718380920000,
+      "dateStart": "14 Jun 2024, 16:02",
+      "dateEnd": "15 Jun 2024, 15:55",
+      "roundDates": [
+        "14 Jun 2024, 16:02",
+        "14 Jun 2024, 16:18",
+        "14 Jun 2024, 16:32",
+        "15 Jun 2024, 15:55"
+      ],
+      "dateProvisional": false,
       "entries": [
         {
           "playerName": "Jenna",
@@ -1076,8 +1325,8 @@
         {
           "playerName": "Calvin",
           "componentScores": {
-            "Round 1 Books & Bonus Points": 540,
-            "Round 1 Card Points": 0,
+            "Round 1 Books & Bonus Points": 0,
+            "Round 1 Card Points": 540,
             "Round 2 Books & Bonus Points": 600,
             "Round 2 Card Points": 530,
             "Round 3 Books & Bonus Points": 300,
@@ -1090,9 +1339,16 @@
     },
     {
       "importKey": "hand-and-foot-1:32",
-      "playedAt": 1709990700000,
-      "dateLine": "9 Mar 2024, 13:25",
-      "dateProvisional": true,
+      "playedAt": 1718467740000,
+      "dateStart": "15 Jun 2024, 16:09",
+      "dateEnd": "5 Jul 2024, 12:49",
+      "roundDates": [
+        "15 Jun 2024, 16:09",
+        "19 Jun 2024, 18:02",
+        "20 Jun 2024, 23:14",
+        "5 Jul 2024, 12:49"
+      ],
+      "dateProvisional": false,
       "entries": [
         {
           "playerName": "Jenna",
@@ -1124,9 +1380,16 @@
     },
     {
       "importKey": "hand-and-foot-1:33",
-      "playedAt": 1709991420000,
-      "dateLine": "9 Mar 2024, 13:37",
-      "dateProvisional": true,
+      "playedAt": 1720185240000,
+      "dateStart": "5 Jul 2024, 13:14",
+      "dateEnd": "6 Jul 2024, 17:18",
+      "roundDates": [
+        "5 Jul 2024, 13:14",
+        "5 Jul 2024, 13:19",
+        "5 Jul 2024, 13:42",
+        "6 Jul 2024, 17:18"
+      ],
+      "dateProvisional": false,
       "entries": [
         {
           "playerName": "Jenna",
@@ -1146,8 +1409,8 @@
           "componentScores": {
             "Round 1 Books & Bonus Points": 1400,
             "Round 1 Card Points": 500,
-            "Round 2 Books & Bonus Points": 5,
-            "Round 2 Card Points": 0,
+            "Round 2 Books & Bonus Points": 0,
+            "Round 2 Card Points": 5,
             "Round 3 Books & Bonus Points": 1500,
             "Round 3 Card Points": 650,
             "Round 4 Books & Bonus Points": 1000,
@@ -1158,9 +1421,16 @@
     },
     {
       "importKey": "hand-and-foot-1:34",
-      "playedAt": 1709992080000,
-      "dateLine": "9 Mar 2024, 13:48",
-      "dateProvisional": true,
+      "playedAt": 1720823280000,
+      "dateStart": "12 Jul 2024, 22:28",
+      "dateEnd": "13 Jul 2024, 12:49",
+      "roundDates": [
+        "12 Jul 2024, 22:28",
+        "12 Jul 2024, 22:47",
+        "13 Jul 2024, 12:37",
+        "13 Jul 2024, 12:49"
+      ],
+      "dateProvisional": false,
       "entries": [
         {
           "playerName": "Jenna",
@@ -1192,9 +1462,16 @@
     },
     {
       "importKey": "hand-and-foot-1:35",
-      "playedAt": 1709992860000,
-      "dateLine": "9 Mar 2024, 14:01",
-      "dateProvisional": true,
+      "playedAt": 1720875660000,
+      "dateStart": "13 Jul 2024, 13:01",
+      "dateEnd": "18 Jul 2024, 21:20",
+      "roundDates": [
+        "13 Jul 2024, 13:01",
+        "18 Jul 2024, 20:23",
+        "18 Jul 2024, 20:40",
+        "18 Jul 2024, 21:20"
+      ],
+      "dateProvisional": false,
       "entries": [
         {
           "playerName": "Jenna",
@@ -1226,9 +1503,16 @@
     },
     {
       "importKey": "hand-and-foot-1:36",
-      "playedAt": 1710102060000,
-      "dateLine": "10 Mar 2024, 20:21",
-      "dateProvisional": true,
+      "playedAt": 1721513040000,
+      "dateStart": "20 Jul 2024, 22:04",
+      "dateEnd": "23 Jul 2024, 20:01",
+      "roundDates": [
+        "20 Jul 2024, 22:04",
+        "20 Jul 2024, 22:08",
+        "20 Jul 2024, 22:18",
+        "23 Jul 2024, 20:01"
+      ],
+      "dateProvisional": false,
       "entries": [
         {
           "playerName": "Jenna",
@@ -1248,8 +1532,8 @@
           "componentScores": {
             "Round 1 Books & Bonus Points": 500,
             "Round 1 Card Points": 350,
-            "Round 2 Books & Bonus Points": 405,
-            "Round 2 Card Points": 0,
+            "Round 2 Books & Bonus Points": 0,
+            "Round 2 Card Points": 405,
             "Round 3 Books & Bonus Points": 1300,
             "Round 3 Card Points": 575,
             "Round 4 Books & Bonus Points": 800,
@@ -1260,9 +1544,16 @@
     },
     {
       "importKey": "hand-and-foot-1:37",
-      "playedAt": 1710103440000,
-      "dateLine": "10 Mar 2024, 20:44",
-      "dateProvisional": true,
+      "playedAt": 1721766180000,
+      "dateStart": "23 Jul 2024, 20:23",
+      "dateEnd": "24 Jul 2024, 21:14",
+      "roundDates": [
+        "23 Jul 2024, 20:23",
+        "23 Jul 2024, 21:50",
+        "24 Jul 2024, 20:59",
+        "24 Jul 2024, 21:14"
+      ],
+      "dateProvisional": false,
       "entries": [
         {
           "playerName": "Jenna",
@@ -1294,9 +1585,16 @@
     },
     {
       "importKey": "hand-and-foot-1:38",
-      "playedAt": 1710105420000,
-      "dateLine": "10 Mar 2024, 21:17",
-      "dateProvisional": true,
+      "playedAt": 1721856780000,
+      "dateStart": "24 Jul 2024, 21:33",
+      "dateEnd": "27 Jul 2024, 15:47",
+      "roundDates": [
+        "24 Jul 2024, 21:33",
+        "27 Jul 2024, 15:34",
+        "27 Jul 2024, 15:38",
+        "27 Jul 2024, 15:47"
+      ],
+      "dateProvisional": false,
       "entries": [
         {
           "playerName": "Jenna",
@@ -1318,8 +1616,8 @@
             "Round 1 Card Points": 555,
             "Round 2 Books & Bonus Points": 800,
             "Round 2 Card Points": 360,
-            "Round 3 Books & Bonus Points": 25,
-            "Round 3 Card Points": 0,
+            "Round 3 Books & Bonus Points": 0,
+            "Round 3 Card Points": 25,
             "Round 4 Books & Bonus Points": 1600,
             "Round 4 Card Points": 850
           }
@@ -1328,9 +1626,16 @@
     },
     {
       "importKey": "hand-and-foot-1:39",
-      "playedAt": 1710455040000,
-      "dateLine": "14 Mar 2024, 22:24",
-      "dateProvisional": true,
+      "playedAt": 1722095640000,
+      "dateStart": "27 Jul 2024, 15:54",
+      "dateEnd": "2 Aug 2024, 20:20",
+      "roundDates": [
+        "27 Jul 2024, 15:54",
+        "27 Jul 2024, 16:08",
+        "27 Jul 2024, 16:22",
+        "2 Aug 2024, 20:20"
+      ],
+      "dateProvisional": false,
       "entries": [
         {
           "playerName": "Jenna",
@@ -1350,8 +1655,8 @@
           "componentScores": {
             "Round 1 Books & Bonus Points": 1600,
             "Round 1 Card Points": 450,
-            "Round 2 Books & Bonus Points": 325,
-            "Round 2 Card Points": 0,
+            "Round 2 Books & Bonus Points": 0,
+            "Round 2 Card Points": 325,
             "Round 3 Books & Bonus Points": 2500,
             "Round 3 Card Points": 545,
             "Round 4 Books & Bonus Points": 500,
@@ -1362,9 +1667,16 @@
     },
     {
       "importKey": "hand-and-foot-1:40",
-      "playedAt": 1710456420000,
-      "dateLine": "14 Mar 2024, 22:47",
-      "dateProvisional": true,
+      "playedAt": 1722630780000,
+      "dateStart": "2 Aug 2024, 20:33",
+      "dateEnd": "3 Aug 2024, 12:53",
+      "roundDates": [
+        "2 Aug 2024, 20:33",
+        "2 Aug 2024, 20:46",
+        "3 Aug 2024, 12:44",
+        "3 Aug 2024, 12:53"
+      ],
+      "dateProvisional": false,
       "entries": [
         {
           "playerName": "Jenna",
@@ -1396,9 +1708,16 @@
     },
     {
       "importKey": "hand-and-foot-1:41",
-      "playedAt": 1710457920000,
-      "dateLine": "14 Mar 2024, 23:12",
-      "dateProvisional": true,
+      "playedAt": 1722982200000,
+      "dateStart": "6 Aug 2024, 22:10",
+      "dateEnd": "10 Aug 2024, 14:18",
+      "roundDates": [
+        "6 Aug 2024, 22:10",
+        "6 Aug 2024, 22:32",
+        "10 Aug 2024, 14:07",
+        "10 Aug 2024, 14:18"
+      ],
+      "dateProvisional": false,
       "entries": [
         {
           "playerName": "Jenna",
@@ -1430,9 +1749,16 @@
     },
     {
       "importKey": "hand-and-foot-1:42",
-      "playedAt": 1710716040000,
-      "dateLine": "17 Mar 2024, 22:54",
-      "dateProvisional": true,
+      "playedAt": 1723300140000,
+      "dateStart": "10 Aug 2024, 14:29",
+      "dateEnd": "11 Aug 2024, 21:24",
+      "roundDates": [
+        "10 Aug 2024, 14:29",
+        "10 Aug 2024, 14:48",
+        "10 Aug 2024, 15:03",
+        "11 Aug 2024, 21:24"
+      ],
+      "dateProvisional": false,
       "entries": [
         {
           "playerName": "Jenna",
@@ -1464,9 +1790,16 @@
     },
     {
       "importKey": "hand-and-foot-1:43",
-      "playedAt": 1710717000000,
-      "dateLine": "17 Mar 2024, 23:10",
-      "dateProvisional": true,
+      "playedAt": 1723413180000,
+      "dateStart": "11 Aug 2024, 21:53",
+      "dateEnd": "24 Aug 2024, 12:18",
+      "roundDates": [
+        "11 Aug 2024, 21:53",
+        "15 Aug 2024, 21:17",
+        "15 Aug 2024, 21:37",
+        "24 Aug 2024, 12:18"
+      ],
+      "dateProvisional": false,
       "entries": [
         {
           "playerName": "Jenna",
@@ -1498,9 +1831,16 @@
     },
     {
       "importKey": "hand-and-foot-1:44",
-      "playedAt": 1711395840000,
-      "dateLine": "25 Mar 2024, 19:44",
-      "dateProvisional": true,
+      "playedAt": 1724502720000,
+      "dateStart": "24 Aug 2024, 12:32",
+      "dateEnd": "25 Aug 2024, 14:28",
+      "roundDates": [
+        "24 Aug 2024, 12:32",
+        "24 Aug 2024, 12:44",
+        "24 Aug 2024, 13:06",
+        "25 Aug 2024, 14:28"
+      ],
+      "dateProvisional": false,
       "entries": [
         {
           "playerName": "Jenna",
@@ -1532,9 +1872,16 @@
     },
     {
       "importKey": "hand-and-foot-1:45",
-      "playedAt": 1711396320000,
-      "dateLine": "25 Mar 2024, 19:52",
-      "dateProvisional": true,
+      "playedAt": 1724596800000,
+      "dateStart": "25 Aug 2024, 14:40",
+      "dateEnd": "27 Aug 2024, 20:42",
+      "roundDates": [
+        "25 Aug 2024, 14:40",
+        "25 Aug 2024, 15:23",
+        "27 Aug 2024, 20:28",
+        "27 Aug 2024, 20:42"
+      ],
+      "dateProvisional": false,
       "entries": [
         {
           "playerName": "Jenna",
@@ -1566,9 +1913,16 @@
     },
     {
       "importKey": "hand-and-foot-1:46",
-      "playedAt": 1711397040000,
-      "dateLine": "25 Mar 2024, 20:04",
-      "dateProvisional": true,
+      "playedAt": 1724792100000,
+      "dateStart": "27 Aug 2024, 20:55",
+      "dateEnd": "31 Aug 2024, 11:44",
+      "roundDates": [
+        "27 Aug 2024, 20:55",
+        "30 Aug 2024, 15:45",
+        "30 Aug 2024, 15:58",
+        "31 Aug 2024, 11:44"
+      ],
+      "dateProvisional": false,
       "entries": [
         {
           "playerName": "Jenna",
@@ -1590,8 +1944,8 @@
             "Round 1 Card Points": 425,
             "Round 2 Books & Bonus Points": 300,
             "Round 2 Card Points": 310,
-            "Round 3 Books & Bonus Points": 140,
-            "Round 3 Card Points": 0,
+            "Round 3 Books & Bonus Points": 0,
+            "Round 3 Card Points": 140,
             "Round 4 Books & Bonus Points": 1800,
             "Round 4 Card Points": 615
           }
@@ -1600,9 +1954,16 @@
     },
     {
       "importKey": "hand-and-foot-1:47",
-      "playedAt": 1711398240000,
-      "dateLine": "25 Mar 2024, 20:24",
-      "dateProvisional": true,
+      "playedAt": 1725105420000,
+      "dateStart": "31 Aug 2024, 11:57",
+      "dateEnd": "2 Sept 2024, 12:01",
+      "roundDates": [
+        "31 Aug 2024, 11:57",
+        "31 Aug 2024, 12:09",
+        "1 Sept 2024, 22:25",
+        "2 Sept 2024, 12:01"
+      ],
+      "dateProvisional": false,
       "entries": [
         {
           "playerName": "Jenna",
@@ -1622,8 +1983,8 @@
           "componentScores": {
             "Round 1 Books & Bonus Points": 1500,
             "Round 1 Card Points": 675,
-            "Round 2 Books & Bonus Points": 445,
-            "Round 2 Card Points": 0,
+            "Round 2 Books & Bonus Points": 0,
+            "Round 2 Card Points": 445,
             "Round 3 Books & Bonus Points": 900,
             "Round 3 Card Points": 550,
             "Round 4 Books & Bonus Points": 2600,
@@ -1634,9 +1995,16 @@
     },
     {
       "importKey": "hand-and-foot-1:48",
-      "playedAt": 1712408760000,
-      "dateLine": "6 Apr 2024, 13:06",
-      "dateProvisional": true,
+      "playedAt": 1725279420000,
+      "dateStart": "2 Sept 2024, 12:17",
+      "dateEnd": "12 Sept 2024, 16:43",
+      "roundDates": [
+        "2 Sept 2024, 12:17",
+        "2 Sept 2024, 12:29",
+        "2 Sept 2024, 12:46",
+        "12 Sept 2024, 16:43"
+      ],
+      "dateProvisional": false,
       "entries": [
         {
           "playerName": "Jenna",
@@ -1668,9 +2036,16 @@
     },
     {
       "importKey": "hand-and-foot-1:49",
-      "playedAt": 1712410020000,
-      "dateLine": "6 Apr 2024, 13:27",
-      "dateProvisional": true,
+      "playedAt": 1726160040000,
+      "dateStart": "12 Sept 2024, 16:54",
+      "dateEnd": "13 Sept 2024, 22:06",
+      "roundDates": [
+        "12 Sept 2024, 16:54",
+        "12 Sept 2024, 17:10",
+        "13 Sept 2024, 21:47",
+        "13 Sept 2024, 22:06"
+      ],
+      "dateProvisional": false,
       "entries": [
         {
           "playerName": "Jenna",
@@ -1692,8 +2067,8 @@
             "Round 1 Card Points": 565,
             "Round 2 Books & Bonus Points": 1500,
             "Round 2 Card Points": 655,
-            "Round 3 Books & Bonus Points": 280,
-            "Round 3 Card Points": 0,
+            "Round 3 Books & Bonus Points": 0,
+            "Round 3 Card Points": 280,
             "Round 4 Books & Bonus Points": 1900,
             "Round 4 Card Points": 525
           }
@@ -1702,9 +2077,16 @@
     },
     {
       "importKey": "hand-and-foot-1:50",
-      "playedAt": 1712868540000,
-      "dateLine": "11 Apr 2024, 20:49",
-      "dateProvisional": true,
+      "playedAt": 1726266540000,
+      "dateStart": "13 Sept 2024, 22:29",
+      "dateEnd": "14 Sept 2024, 16:03",
+      "roundDates": [
+        "13 Sept 2024, 22:29",
+        "14 Sept 2024, 15:33",
+        "14 Sept 2024, 15:48",
+        "14 Sept 2024, 16:03"
+      ],
+      "dateProvisional": false,
       "entries": [
         {
           "playerName": "Jenna",
@@ -1736,9 +2118,16 @@
     },
     {
       "importKey": "hand-and-foot-1:51",
-      "playedAt": 1712869080000,
-      "dateLine": "11 Apr 2024, 20:58",
-      "dateProvisional": true,
+      "playedAt": 1726681320000,
+      "dateStart": "18 Sept 2024, 17:42",
+      "dateEnd": "20 Sept 2024, 18:42",
+      "roundDates": [
+        "18 Sept 2024, 17:42",
+        "18 Sept 2024, 17:53",
+        "20 Sept 2024, 18:29",
+        "20 Sept 2024, 18:42"
+      ],
+      "dateProvisional": false,
       "entries": [
         {
           "playerName": "Jenna",
@@ -1770,9 +2159,16 @@
     },
     {
       "importKey": "hand-and-foot-1:52",
-      "playedAt": 1712870040000,
-      "dateLine": "11 Apr 2024, 21:14",
-      "dateProvisional": true,
+      "playedAt": 1726858440000,
+      "dateStart": "20 Sept 2024, 18:54",
+      "dateEnd": "20 Sept 2024, 19:37",
+      "roundDates": [
+        "20 Sept 2024, 18:54",
+        "20 Sept 2024, 19:05",
+        "20 Sept 2024, 19:25",
+        "20 Sept 2024, 19:37"
+      ],
+      "dateProvisional": false,
       "entries": [
         {
           "playerName": "Jenna",
@@ -1804,9 +2200,16 @@
     },
     {
       "importKey": "hand-and-foot-1:53",
-      "playedAt": 1712870940000,
-      "dateLine": "11 Apr 2024, 21:29",
-      "dateProvisional": true,
+      "playedAt": 1727174880000,
+      "dateStart": "24 Sept 2024, 10:48",
+      "dateEnd": "26 Sept 2024, 21:29",
+      "roundDates": [
+        "24 Sept 2024, 10:48",
+        "26 Sept 2024, 21:00",
+        "26 Sept 2024, 21:13",
+        "26 Sept 2024, 21:29"
+      ],
+      "dateProvisional": false,
       "entries": [
         {
           "playerName": "Jenna",
@@ -1838,9 +2241,16 @@
     },
     {
       "importKey": "hand-and-foot-1:54",
-      "playedAt": 1712872080000,
-      "dateLine": "11 Apr 2024, 21:48",
-      "dateProvisional": true,
+      "playedAt": 1727473020000,
+      "dateStart": "27 Sept 2024, 21:37",
+      "dateEnd": "27 Sept 2024, 22:32",
+      "roundDates": [
+        "27 Sept 2024, 21:37",
+        "27 Sept 2024, 21:55",
+        "27 Sept 2024, 22:07",
+        "27 Sept 2024, 22:32"
+      ],
+      "dateProvisional": false,
       "entries": [
         {
           "playerName": "Jenna",
@@ -1872,9 +2282,16 @@
     },
     {
       "importKey": "hand-and-foot-1:55",
-      "playedAt": 1713016320000,
-      "dateLine": "13 Apr 2024, 13:52",
-      "dateProvisional": true,
+      "playedAt": 1727538480000,
+      "dateStart": "28 Sept 2024, 15:48",
+      "dateEnd": "28 Sept 2024, 16:25",
+      "roundDates": [
+        "28 Sept 2024, 15:48",
+        "28 Sept 2024, 16:03",
+        "28 Sept 2024, 16:13",
+        "28 Sept 2024, 16:25"
+      ],
+      "dateProvisional": false,
       "entries": [
         {
           "playerName": "Jenna",
@@ -1906,9 +2323,16 @@
     },
     {
       "importKey": "hand-and-foot-1:56",
-      "playedAt": 1713016980000,
-      "dateLine": "13 Apr 2024, 14:03",
-      "dateProvisional": true,
+      "playedAt": 1727556360000,
+      "dateStart": "28 Sept 2024, 20:46",
+      "dateEnd": "28 Sept 2024, 21:30",
+      "roundDates": [
+        "28 Sept 2024, 20:46",
+        "28 Sept 2024, 21:03",
+        "28 Sept 2024, 21:14",
+        "28 Sept 2024, 21:30"
+      ],
+      "dateProvisional": false,
       "entries": [
         {
           "playerName": "Jenna",
@@ -1940,9 +2364,16 @@
     },
     {
       "importKey": "hand-and-foot-1:57",
-      "playedAt": 1713017820000,
-      "dateLine": "13 Apr 2024, 14:17",
-      "dateProvisional": true,
+      "playedAt": 1727817360000,
+      "dateStart": "1 Oct 2024, 21:16",
+      "dateEnd": "1 Oct 2024, 22:00",
+      "roundDates": [
+        "1 Oct 2024, 21:16",
+        "1 Oct 2024, 21:25",
+        "1 Oct 2024, 21:38",
+        "1 Oct 2024, 22:00"
+      ],
+      "dateProvisional": false,
       "entries": [
         {
           "playerName": "Jenna",
@@ -1974,9 +2405,16 @@
     },
     {
       "importKey": "hand-and-foot-1:58",
-      "playedAt": 1713018540000,
-      "dateLine": "13 Apr 2024, 14:29",
-      "dateProvisional": true,
+      "playedAt": 1728309120000,
+      "dateStart": "7 Oct 2024, 13:52",
+      "dateEnd": "7 Oct 2024, 14:26",
+      "roundDates": [
+        "7 Oct 2024, 13:52",
+        "7 Oct 2024, 14:04",
+        "7 Oct 2024, 14:16",
+        "7 Oct 2024, 14:26"
+      ],
+      "dateProvisional": false,
       "entries": [
         {
           "playerName": "Jenna",
@@ -2008,9 +2446,16 @@
     },
     {
       "importKey": "hand-and-foot-1:59",
-      "playedAt": 1713019260000,
-      "dateLine": "13 Apr 2024, 14:41",
-      "dateProvisional": true,
+      "playedAt": 1728311880000,
+      "dateStart": "7 Oct 2024, 14:38",
+      "dateEnd": "11 Oct 2024, 16:17",
+      "roundDates": [
+        "7 Oct 2024, 14:38",
+        "11 Oct 2024, 15:59",
+        "11 Oct 2024, 16:12",
+        "11 Oct 2024, 16:17"
+      ],
+      "dateProvisional": false,
       "entries": [
         {
           "playerName": "Jenna",
@@ -2042,9 +2487,16 @@
     },
     {
       "importKey": "hand-and-foot-1:60",
-      "playedAt": 1713020040000,
-      "dateLine": "13 Apr 2024, 14:54",
-      "dateProvisional": true,
+      "playedAt": 1728664980000,
+      "dateStart": "11 Oct 2024, 16:43",
+      "dateEnd": "27 Oct 2024, 13:06",
+      "roundDates": [
+        "11 Oct 2024, 16:43",
+        "27 Oct 2024, 12:41",
+        "27 Oct 2024, 12:54",
+        "27 Oct 2024, 13:06"
+      ],
+      "dateProvisional": false,
       "entries": [
         {
           "playerName": "Jenna",
@@ -2076,9 +2528,16 @@
     },
     {
       "importKey": "hand-and-foot-1:61",
-      "playedAt": 1713043980000,
-      "dateLine": "13 Apr 2024, 21:33",
-      "dateProvisional": true,
+      "playedAt": 1730479800000,
+      "dateStart": "1 Nov 2024, 16:50",
+      "dateEnd": "2 Nov 2024, 21:39",
+      "roundDates": [
+        "1 Nov 2024, 16:50",
+        "2 Nov 2024, 21:02",
+        "2 Nov 2024, 21:22",
+        "2 Nov 2024, 21:39"
+      ],
+      "dateProvisional": false,
       "entries": [
         {
           "playerName": "Jenna",
@@ -2100,8 +2559,8 @@
             "Round 1 Card Points": 515,
             "Round 2 Books & Bonus Points": 900,
             "Round 2 Card Points": 480,
-            "Round 3 Books & Bonus Points": 445,
-            "Round 3 Card Points": 0,
+            "Round 3 Books & Bonus Points": 0,
+            "Round 3 Card Points": 445,
             "Round 4 Books & Bonus Points": 1400,
             "Round 4 Card Points": 670
           }
@@ -2110,9 +2569,16 @@
     },
     {
       "importKey": "hand-and-foot-1:62",
-      "playedAt": 1713044640000,
-      "dateLine": "13 Apr 2024, 21:44",
-      "dateProvisional": true,
+      "playedAt": 1730584560000,
+      "dateStart": "2 Nov 2024, 21:56",
+      "dateEnd": "8 Nov 2024, 15:13",
+      "roundDates": [
+        "2 Nov 2024, 21:56",
+        "8 Nov 2024, 14:48",
+        "8 Nov 2024, 15:01",
+        "8 Nov 2024, 15:13"
+      ],
+      "dateProvisional": false,
       "entries": [
         {
           "playerName": "Jenna",
@@ -2144,9 +2610,16 @@
     },
     {
       "importKey": "hand-and-foot-1:63",
-      "playedAt": 1713044880000,
-      "dateLine": "13 Apr 2024, 21:48",
-      "dateProvisional": true,
+      "playedAt": 1731424380000,
+      "dateStart": "12 Nov 2024, 15:13",
+      "dateEnd": "16 Nov 2024, 17:52",
+      "roundDates": [
+        "12 Nov 2024, 15:13",
+        "12 Nov 2024, 15:33",
+        "12 Nov 2024, 15:48",
+        "16 Nov 2024, 17:52"
+      ],
+      "dateProvisional": false,
       "entries": [
         {
           "playerName": "Jenna",
@@ -2164,12 +2637,12 @@
         {
           "playerName": "Calvin",
           "componentScores": {
-            "Round 1 Books & Bonus Points": 485,
-            "Round 1 Card Points": 0,
+            "Round 1 Books & Bonus Points": 0,
+            "Round 1 Card Points": 485,
             "Round 2 Books & Bonus Points": 800,
             "Round 2 Card Points": -515,
-            "Round 3 Books & Bonus Points": 420,
-            "Round 3 Card Points": 0,
+            "Round 3 Books & Bonus Points": 0,
+            "Round 3 Card Points": 420,
             "Round 4 Books & Bonus Points": 300,
             "Round 4 Card Points": 365
           }
@@ -2178,9 +2651,16 @@
     },
     {
       "importKey": "hand-and-foot-1:64",
-      "playedAt": 1713045960000,
-      "dateLine": "13 Apr 2024, 22:06",
-      "dateProvisional": true,
+      "playedAt": 1731780300000,
+      "dateStart": "16 Nov 2024, 18:05",
+      "dateEnd": "18 Nov 2024, 18:14",
+      "roundDates": [
+        "16 Nov 2024, 18:05",
+        "16 Nov 2024, 18:21",
+        "16 Nov 2024, 18:34",
+        "18 Nov 2024, 18:14"
+      ],
+      "dateProvisional": false,
       "entries": [
         {
           "playerName": "Jenna",
@@ -2212,9 +2692,16 @@
     },
     {
       "importKey": "hand-and-foot-1:65",
-      "playedAt": 1713117900000,
-      "dateLine": "14 Apr 2024, 18:05",
-      "dateProvisional": true,
+      "playedAt": 1731954540000,
+      "dateStart": "18 Nov 2024, 18:29",
+      "dateEnd": "18 Nov 2024, 19:38",
+      "roundDates": [
+        "18 Nov 2024, 18:29",
+        "18 Nov 2024, 18:34",
+        "18 Nov 2024, 18:50",
+        "18 Nov 2024, 19:38"
+      ],
+      "dateProvisional": false,
       "entries": [
         {
           "playerName": "Jenna",
@@ -2246,9 +2733,16 @@
     },
     {
       "importKey": "hand-and-foot-1:66",
-      "playedAt": 1713120180000,
-      "dateLine": "14 Apr 2024, 18:43",
-      "dateProvisional": true,
+      "playedAt": 1732124520000,
+      "dateStart": "20 Nov 2024, 17:42",
+      "dateEnd": "21 Nov 2024, 19:18",
+      "roundDates": [
+        "20 Nov 2024, 17:42",
+        "20 Nov 2024, 17:59",
+        "20 Nov 2024, 18:04",
+        "21 Nov 2024, 19:18"
+      ],
+      "dateProvisional": false,
       "entries": [
         {
           "playerName": "Jenna",
@@ -2280,9 +2774,16 @@
     },
     {
       "importKey": "hand-and-foot-1:67",
-      "playedAt": 1713121080000,
-      "dateLine": "14 Apr 2024, 18:58",
-      "dateProvisional": true,
+      "playedAt": 1732217280000,
+      "dateStart": "21 Nov 2024, 19:28",
+      "dateEnd": "21 Nov 2024, 20:19",
+      "roundDates": [
+        "21 Nov 2024, 19:28",
+        "21 Nov 2024, 19:51",
+        "21 Nov 2024, 20:06",
+        "21 Nov 2024, 20:19"
+      ],
+      "dateProvisional": false,
       "entries": [
         {
           "playerName": "Jenna",
@@ -2314,9 +2815,16 @@
     },
     {
       "importKey": "hand-and-foot-1:68",
-      "playedAt": 1713121980000,
-      "dateLine": "14 Apr 2024, 19:13",
-      "dateProvisional": true,
+      "playedAt": 1732220940000,
+      "dateStart": "21 Nov 2024, 20:29",
+      "dateEnd": "22 Nov 2024, 14:57",
+      "roundDates": [
+        "21 Nov 2024, 20:29",
+        "21 Nov 2024, 20:38",
+        "22 Nov 2024, 14:40",
+        "22 Nov 2024, 14:57"
+      ],
+      "dateProvisional": false,
       "entries": [
         {
           "playerName": "Jenna",
@@ -2334,12 +2842,12 @@
         {
           "playerName": "Calvin",
           "componentScores": {
-            "Round 1 Books & Bonus Points": 550,
-            "Round 1 Card Points": 0,
+            "Round 1 Books & Bonus Points": 0,
+            "Round 1 Card Points": 550,
             "Round 2 Books & Bonus Points": 600,
             "Round 2 Card Points": 520,
-            "Round 3 Books & Bonus Points": 480,
-            "Round 3 Card Points": 0,
+            "Round 3 Books & Bonus Points": 0,
+            "Round 3 Card Points": 480,
             "Round 4 Books & Bonus Points": 800,
             "Round 4 Card Points": 350
           }
@@ -2348,9 +2856,16 @@
     },
     {
       "importKey": "hand-and-foot-1:69",
-      "playedAt": 1713637440000,
-      "dateLine": "20 Apr 2024, 18:24",
-      "dateProvisional": true,
+      "playedAt": 1733259180000,
+      "dateStart": "3 Dec 2024, 20:53",
+      "dateEnd": "6 Dec 2024, 20:46",
+      "roundDates": [
+        "3 Dec 2024, 20:53",
+        "3 Dec 2024, 21:09",
+        "3 Dec 2024, 21:25",
+        "6 Dec 2024, 20:46"
+      ],
+      "dateProvisional": false,
       "entries": [
         {
           "playerName": "Jenna",
@@ -2382,9 +2897,16 @@
     },
     {
       "importKey": "hand-and-foot-1:70",
-      "playedAt": 1713638340000,
-      "dateLine": "20 Apr 2024, 18:39",
-      "dateProvisional": true,
+      "playedAt": 1733518980000,
+      "dateStart": "6 Dec 2024, 21:03",
+      "dateEnd": "12 Dec 2024, 20:31",
+      "roundDates": [
+        "6 Dec 2024, 21:03",
+        "6 Dec 2024, 21:16",
+        "6 Dec 2024, 21:34",
+        "12 Dec 2024, 20:31"
+      ],
+      "dateProvisional": false,
       "entries": [
         {
           "playerName": "Jenna",
@@ -2404,8 +2926,8 @@
           "componentScores": {
             "Round 1 Books & Bonus Points": 1800,
             "Round 1 Card Points": 720,
-            "Round 2 Books & Bonus Points": 500,
-            "Round 2 Card Points": 0,
+            "Round 2 Books & Bonus Points": 0,
+            "Round 2 Card Points": 500,
             "Round 3 Books & Bonus Points": 300,
             "Round 3 Card Points": 340,
             "Round 4 Books & Bonus Points": 1200,
@@ -2416,9 +2938,16 @@
     },
     {
       "importKey": "hand-and-foot-1:71",
-      "playedAt": 1713709140000,
-      "dateLine": "21 Apr 2024, 14:19",
-      "dateProvisional": true,
+      "playedAt": 1734036300000,
+      "dateStart": "12 Dec 2024, 20:45",
+      "dateEnd": "13 Dec 2024, 16:54",
+      "roundDates": [
+        "12 Dec 2024, 20:45",
+        "12 Dec 2024, 20:55",
+        "12 Dec 2024, 21:11",
+        "13 Dec 2024, 16:54"
+      ],
+      "dateProvisional": false,
       "entries": [
         {
           "playerName": "Jenna",
@@ -2450,9 +2979,16 @@
     },
     {
       "importKey": "hand-and-foot-1:72",
-      "playedAt": 1713710040000,
-      "dateLine": "21 Apr 2024, 14:34",
-      "dateProvisional": true,
+      "playedAt": 1734109740000,
+      "dateStart": "13 Dec 2024, 17:09",
+      "dateEnd": "14 Dec 2024, 18:43",
+      "roundDates": [
+        "13 Dec 2024, 17:09",
+        "13 Dec 2024, 17:22",
+        "14 Dec 2024, 18:31",
+        "14 Dec 2024, 18:43"
+      ],
+      "dateProvisional": false,
       "entries": [
         {
           "playerName": "Jenna",
@@ -2470,8 +3006,8 @@
         {
           "playerName": "Calvin",
           "componentScores": {
-            "Round 1 Books & Bonus Points": 405,
-            "Round 1 Card Points": 0,
+            "Round 1 Books & Bonus Points": 0,
+            "Round 1 Card Points": 405,
             "Round 2 Books & Bonus Points": 600,
             "Round 2 Card Points": 185,
             "Round 3 Books & Bonus Points": 1300,
@@ -2484,9 +3020,16 @@
     },
     {
       "importKey": "hand-and-foot-1:73",
-      "playedAt": 1713711540000,
-      "dateLine": "21 Apr 2024, 14:59",
-      "dateProvisional": true,
+      "playedAt": 1734202620000,
+      "dateStart": "14 Dec 2024, 18:57",
+      "dateEnd": "20 Dec 2024, 18:11",
+      "roundDates": [
+        "14 Dec 2024, 18:57",
+        "20 Dec 2024, 17:37",
+        "20 Dec 2024, 17:53",
+        "20 Dec 2024, 18:11"
+      ],
+      "dateProvisional": false,
       "entries": [
         {
           "playerName": "Jenna",
@@ -2508,8 +3051,8 @@
             "Round 1 Card Points": 570,
             "Round 2 Books & Bonus Points": 900,
             "Round 2 Card Points": 480,
-            "Round 3 Books & Bonus Points": 325,
-            "Round 3 Card Points": 0,
+            "Round 3 Books & Bonus Points": 0,
+            "Round 3 Card Points": 325,
             "Round 4 Books & Bonus Points": 700,
             "Round 4 Card Points": 495
           }
@@ -2518,9 +3061,16 @@
     },
     {
       "importKey": "hand-and-foot-1:74",
-      "playedAt": 1713712380000,
-      "dateLine": "21 Apr 2024, 15:13",
-      "dateProvisional": true,
+      "playedAt": 1734796680000,
+      "dateStart": "21 Dec 2024, 15:58",
+      "dateEnd": "21 Dec 2024, 16:37",
+      "roundDates": [
+        "21 Dec 2024, 15:58",
+        "21 Dec 2024, 16:10",
+        "21 Dec 2024, 16:23",
+        "21 Dec 2024, 16:37"
+      ],
+      "dateProvisional": false,
       "entries": [
         {
           "playerName": "Jenna",
@@ -2542,8 +3092,8 @@
             "Round 1 Card Points": 615,
             "Round 2 Books & Bonus Points": 3000,
             "Round 2 Card Points": 945,
-            "Round 3 Books & Bonus Points": 390,
-            "Round 3 Card Points": 0,
+            "Round 3 Books & Bonus Points": 0,
+            "Round 3 Card Points": 390,
             "Round 4 Books & Bonus Points": 1300,
             "Round 4 Card Points": 550
           }
@@ -2552,9 +3102,16 @@
     },
     {
       "importKey": "hand-and-foot-1:75",
-      "playedAt": 1714154640000,
-      "dateLine": "26 Apr 2024, 18:04",
-      "dateProvisional": true,
+      "playedAt": 1734799860000,
+      "dateStart": "21 Dec 2024, 16:51",
+      "dateEnd": "30 Dec 2024, 20:19",
+      "roundDates": [
+        "21 Dec 2024, 16:51",
+        "24 Dec 2024, 15:46",
+        "24 Dec 2024, 15:56",
+        "30 Dec 2024, 20:19"
+      ],
+      "dateProvisional": false,
       "entries": [
         {
           "playerName": "Jenna",
@@ -2586,9 +3143,16 @@
     },
     {
       "importKey": "hand-and-foot-1:76",
-      "playedAt": 1714155480000,
-      "dateLine": "26 Apr 2024, 18:18",
-      "dateProvisional": true,
+      "playedAt": 1735590780000,
+      "dateStart": "30 Dec 2024, 20:33",
+      "dateEnd": "9 Jan 2025, 21:40",
+      "roundDates": [
+        "30 Dec 2024, 20:33",
+        "9 Jan 2025, 21:00",
+        "9 Jan 2025, 21:19",
+        "9 Jan 2025, 21:40"
+      ],
+      "dateProvisional": false,
       "entries": [
         {
           "playerName": "Jenna",
@@ -2620,9 +3184,16 @@
     },
     {
       "importKey": "hand-and-foot-1:77",
-      "playedAt": 1714156740000,
-      "dateLine": "26 Apr 2024, 18:39",
-      "dateProvisional": true,
+      "playedAt": 1737310560000,
+      "dateStart": "19 Jan 2025, 18:16",
+      "dateEnd": "19 Jan 2025, 19:23",
+      "roundDates": [
+        "19 Jan 2025, 18:16",
+        "19 Jan 2025, 18:27",
+        "19 Jan 2025, 18:41",
+        "19 Jan 2025, 19:23"
+      ],
+      "dateProvisional": false,
       "entries": [
         {
           "playerName": "Jenna",
@@ -2654,9 +3225,16 @@
     },
     {
       "importKey": "hand-and-foot-1:78",
-      "playedAt": 1714230360000,
-      "dateLine": "27 Apr 2024, 15:06",
-      "dateProvisional": true,
+      "playedAt": 1737391080000,
+      "dateStart": "20 Jan 2025, 16:38",
+      "dateEnd": "23 Jan 2025, 21:47",
+      "roundDates": [
+        "20 Jan 2025, 16:38",
+        "20 Jan 2025, 16:50",
+        "23 Jan 2025, 21:30",
+        "23 Jan 2025, 21:47"
+      ],
+      "dateProvisional": false,
       "entries": [
         {
           "playerName": "Jenna",
@@ -2676,8 +3254,8 @@
           "componentScores": {
             "Round 1 Books & Bonus Points": 2900,
             "Round 1 Card Points": 865,
-            "Round 2 Books & Bonus Points": 340,
-            "Round 2 Card Points": 0,
+            "Round 2 Books & Bonus Points": 0,
+            "Round 2 Card Points": 340,
             "Round 3 Books & Bonus Points": 1300,
             "Round 3 Card Points": 545,
             "Round 4 Books & Bonus Points": 1600,
@@ -2688,9 +3266,16 @@
     },
     {
       "importKey": "hand-and-foot-1:79",
-      "playedAt": 1714231200000,
-      "dateLine": "27 Apr 2024, 15:20",
-      "dateProvisional": true,
+      "playedAt": 1737670080000,
+      "dateStart": "23 Jan 2025, 22:08",
+      "dateEnd": "31 Jan 2025, 20:31",
+      "roundDates": [
+        "23 Jan 2025, 22:08",
+        "24 Jan 2025, 21:33",
+        "24 Jan 2025, 21:44",
+        "31 Jan 2025, 20:31"
+      ],
+      "dateProvisional": false,
       "entries": [
         {
           "playerName": "Jenna",
@@ -2722,9 +3307,16 @@
     },
     {
       "importKey": "hand-and-foot-1:80",
-      "playedAt": 1714232400000,
-      "dateLine": "27 Apr 2024, 15:40",
-      "dateProvisional": true,
+      "playedAt": 1738356120000,
+      "dateStart": "31 Jan 2025, 20:42",
+      "dateEnd": "2 Feb 2025, 14:07",
+      "roundDates": [
+        "31 Jan 2025, 20:42",
+        "2 Feb 2025, 13:36",
+        "2 Feb 2025, 13:52",
+        "2 Feb 2025, 14:07"
+      ],
+      "dateProvisional": false,
       "entries": [
         {
           "playerName": "Jenna",
@@ -2756,9 +3348,16 @@
     },
     {
       "importKey": "hand-and-foot-1:81",
-      "playedAt": 1714344300000,
-      "dateLine": "28 Apr 2024, 22:45",
-      "dateProvisional": true,
+      "playedAt": 1740568380000,
+      "dateStart": "26 Feb 2025, 11:13",
+      "dateEnd": "6 Mar 2025, 17:22",
+      "roundDates": [
+        "26 Feb 2025, 11:13",
+        "26 Feb 2025, 11:28",
+        "6 Mar 2025, 17:11",
+        "6 Mar 2025, 17:22"
+      ],
+      "dateProvisional": false,
       "entries": [
         {
           "playerName": "Jenna",
@@ -2790,9 +3389,16 @@
     },
     {
       "importKey": "hand-and-foot-1:82",
-      "playedAt": 1714344960000,
-      "dateLine": "28 Apr 2024, 22:56",
-      "dateProvisional": true,
+      "playedAt": 1741282740000,
+      "dateStart": "6 Mar 2025, 17:39",
+      "dateEnd": "13 Mar 2025, 20:54",
+      "roundDates": [
+        "6 Mar 2025, 17:39",
+        "6 Mar 2025, 17:51",
+        "13 Mar 2025, 20:33",
+        "13 Mar 2025, 20:54"
+      ],
+      "dateProvisional": false,
       "entries": [
         {
           "playerName": "Jenna",
@@ -2814,8 +3420,8 @@
             "Round 1 Card Points": 160,
             "Round 2 Books & Bonus Points": 500,
             "Round 2 Card Points": 385,
-            "Round 3 Books & Bonus Points": 390,
-            "Round 3 Card Points": 0,
+            "Round 3 Books & Bonus Points": 0,
+            "Round 3 Card Points": 390,
             "Round 4 Books & Bonus Points": 1400,
             "Round 4 Card Points": 565
           }
@@ -2824,9 +3430,16 @@
     },
     {
       "importKey": "hand-and-foot-1:83",
-      "playedAt": 1714345680000,
-      "dateLine": "28 Apr 2024, 23:08",
-      "dateProvisional": true,
+      "playedAt": 1744390680000,
+      "dateStart": "11 Apr 2025, 16:58",
+      "dateEnd": "13 Apr 2025, 15:06",
+      "roundDates": [
+        "11 Apr 2025, 16:58",
+        "13 Apr 2025, 14:25",
+        "13 Apr 2025, 14:45",
+        "13 Apr 2025, 15:06"
+      ],
+      "dateProvisional": false,
       "entries": [
         {
           "playerName": "Jenna",

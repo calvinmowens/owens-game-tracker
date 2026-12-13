@@ -182,52 +182,54 @@ function roundToComponents(round, roundIndex) {
     return {
       [booksKey]: round.books,
       [cardsKey]: round.cards,
-      ambiguous: false,
+      single: false,
       mapping: "split",
     };
   }
   if (round.kind === "single") {
-    // Provisional: negatives → Card Points (books aren't negative);
-    // non-negative → Books & Bonus (same as legacy Round N → Books).
+    // User: a lone number means no book points — Card Points only (may be negative).
     const v = round.raw;
-    if (v < 0) {
-      return {
-        [booksKey]: 0,
-        [cardsKey]: v,
-        ambiguous: true,
-        mapping: "single→cards (negative)",
-      };
-    }
     return {
-      [booksKey]: v,
-      [cardsKey]: 0,
-      ambiguous: true,
-      mapping: "single→books (provisional)",
+      [booksKey]: 0,
+      [cardsKey]: v,
+      single: true,
+      mapping: "single→card points (books 0)",
     };
   }
   return {
     [booksKey]: 0,
     [cardsKey]: 0,
-    ambiguous: true,
+    single: false,
     mapping: `unparsed:${round.raw}`,
+    unparsed: true,
   };
 }
 
 function playerEntry(pdata) {
   const componentScores = {};
-  const flags = [];
+  const singles = [];
+  const unparsed = [];
   for (let i = 0; i < pdata.rounds.length; i++) {
     const mapped = roundToComponents(pdata.rounds[i], i);
     for (const [k, v] of Object.entries(mapped)) {
-      if (k === "ambiguous" || k === "mapping") continue;
+      if (
+        k === "single" ||
+        k === "mapping" ||
+        k === "unparsed"
+      ) {
+        continue;
+      }
       componentScores[k] = v;
     }
-    if (mapped.ambiguous) {
-      flags.push({
+    if (mapped.single) {
+      singles.push({
         round: i + 1,
-        raw: pdata.rounds[i],
+        raw: pdata.rounds[i].raw,
         mapping: mapped.mapping,
       });
+    }
+    if (mapped.unparsed) {
+      unparsed.push({ round: i + 1, raw: pdata.rounds[i].raw });
     }
   }
   const computed = Object.values(componentScores).reduce((a, b) => a + b, 0);
@@ -235,7 +237,8 @@ function playerEntry(pdata) {
     componentScores,
     computedTotal: computed,
     fileFinal: pdata.final,
-    ambiguousRounds: flags,
+    singleRounds: singles,
+    unparsedRounds: unparsed,
     roundCount: pdata.rounds.length,
   };
 }
@@ -258,42 +261,57 @@ const datesOldestFirst = dates.every(
 );
 
 // Scores: oldest at TOP (user-confirmed). Dates file observed newest-first.
-// Pairing hypothesis: reverse dates → oldest-first, take first N = game count
-// (the N oldest dates). Flagged when counts differ.
+// Dates are one timestamp per ROUND. Reverse dates, then consume each game's
+// actual round count (max of the two players) as a contiguous segment.
 const datesOldest = datesNewestFirst ? [...dates].reverse() : [...dates];
 const dateLinesOldest = datesNewestFirst
   ? [...dateLines].reverse()
   : [...dateLines];
 
-const countMismatch = games.length !== dates.length;
 const flags = [];
-if (countMismatch) {
-  flags.push(
-    `COUNT MISMATCH: ${games.length} scored games vs ${dates.length} dates. Provisional pairing uses the ${games.length} oldest dates only (after reversing the dates file to oldest-first). Confirm before import.`,
-  );
-}
 if (!datesNewestFirst && !datesOldestFirst) {
   flags.push("Dates file is not monotonic — ordering is ambiguous.");
 } else if (datesNewestFirst) {
   flags.push(
-    "Dates file is newest-first (top = most recent). Scores file is oldest-first (top = oldest). Pairing reverses the dates list.",
+    "Dates file is newest-first (top = most recent). Scores file is oldest-first (top = oldest). Pairing reverses the dates list, then segments by round count.",
   );
 }
 
-const rows = games.map((g, idx) => {
+let dateCursor = 0;
+const rows = [];
+
+for (let idx = 0; idx < games.length; idx++) {
+  const g = games[idx];
   const jenna = playerEntry(g.players.Jenna ?? { rounds: [], final: null });
   const calvin = playerEntry(g.players.Calvin ?? { rounds: [], final: null });
-  const dateLine = dateLinesOldest[idx] ?? null;
-  const dateObj = datesOldest[idx] ?? null;
-  const playedAt = dateObj ? dateObj.getTime() : null;
+  const roundCount = Math.max(jenna.roundCount, calvin.roundCount);
   const importKey = `${importBatch}:${idx + 1}`;
 
-  if (jenna.roundCount !== 4) {
-    flags.push(`Game ${idx + 1} Jenna has ${jenna.roundCount} rounds (expected 4).`);
+  if (jenna.roundCount !== calvin.roundCount) {
+    flags.push(
+      `Game ${idx + 1} Jenna has ${jenna.roundCount} rounds, Calvin has ${calvin.roundCount}; using ${roundCount} dates.`,
+    );
   }
-  if (calvin.roundCount !== 4) {
-    flags.push(`Game ${idx + 1} Calvin has ${calvin.roundCount} rounds (expected 4).`);
+
+  const segmentLines = dateLinesOldest.slice(dateCursor, dateCursor + roundCount);
+  const segmentDates = datesOldest.slice(dateCursor, dateCursor + roundCount);
+  const incomplete = segmentDates.length < roundCount;
+  if (incomplete) {
+    flags.push(
+      `Game ${idx + 1} needs ${roundCount} dates but only ${segmentDates.length} remain at index ${dateCursor}.`,
+    );
   }
+  dateCursor += roundCount;
+
+  const start = segmentLines[0] ?? null;
+  const end = segmentLines[segmentLines.length - 1] ?? null;
+  const startObj = segmentDates[0] ?? null;
+  const endObj = segmentDates[segmentDates.length - 1] ?? null;
+  const spansDays =
+    startObj &&
+    endObj &&
+    startObj.toDateString() !== endObj.toDateString();
+
   if (
     jenna.fileFinal != null &&
     jenna.computedTotal !== jenna.fileFinal
@@ -310,28 +328,59 @@ const rows = games.map((g, idx) => {
       `Game ${idx + 1} Calvin total mismatch: computed ${calvin.computedTotal} vs file ${calvin.fileFinal}.`,
     );
   }
+  for (const u of [...jenna.unparsedRounds, ...calvin.unparsedRounds]) {
+    flags.push(`Game ${idx + 1} unparsed round ${u.round}: ${u.raw}`);
+  }
 
-  return {
+  rows.push({
     gameNumber: idx + 1,
     importKey,
     note: g.note,
-    dateLine,
-    playedAt,
-    dateProvisional: countMismatch,
+    roundCount,
+    dateIndex: dateCursor - roundCount,
+    dateStart: start,
+    dateEnd: end,
+    roundDates: segmentLines,
+    playedAt: startObj ? startObj.getTime() : null,
+    dateProvisional: incomplete,
+    spansDays,
     jenna,
     calvin,
-  };
-});
+  });
+}
+
+const leftoverLines = dateLinesOldest.slice(dateCursor);
+const leftoverCount = leftoverLines.length;
+const expectedDates = rows.reduce((n, r) => n + r.roundCount, 0);
+const pairingReconciles =
+  dates.length === expectedDates && leftoverCount === 0 &&
+  rows.every((r) => !r.dateProvisional);
+
+if (dates.length !== expectedDates) {
+  flags.push(
+    `DATE/ROUND DRIFT: ${dates.length} dates vs ${expectedDates} scored rounds (${games.length} games). Difference ${dates.length - expectedDates}.`,
+  );
+}
+if (leftoverCount > 0) {
+  flags.push(
+    `${leftoverCount} leftover dates after assigning every game's rounds (oldest-first cursor at ${dateCursor}). Unassigned (newest) timestamps listed below.`,
+  );
+}
 
 const payload = {
   gameName,
   importBatch,
   players: ["Calvin", "Jenna"],
   status: "completed",
+  pairingReconciles,
+  expectedRoundDates: expectedDates,
+  leftoverDateCount: leftoverCount,
+  leftoverDates: leftoverLines,
   componentMapping: {
-    splitLine: "`books + cards | total` → Round N Books & Bonus Points = books, Round N Card Points = cards (pipe total ignored).",
+    splitLine:
+      "`books + cards | total` → Round N Books & Bonus Points = books, Round N Card Points = cards (pipe total ignored).",
     singleLine:
-      "Ambiguous round total with no split. Provisional: value ≥ 0 → Books & Bonus (Card Points 0); value < 0 → Card Points (Books 0). Needs user confirmation.",
+      "A lone number is Card Points with Books & Bonus Points = 0 (including negatives).",
   },
   ordering: {
     scoresFile: "oldest-first (user-confirmed)",
@@ -341,7 +390,7 @@ const payload = {
         ? "oldest-first (observed)"
         : "non-monotonic",
     pairing:
-      "Reverse dates to oldest-first, then pair by index with scores. When counts differ, only the oldest N dates are used (PROVISIONAL).",
+      "Reverse dates to oldest-first. Each game consumes its actual round count as a contiguous date segment. Game playedAt = first date of the segment.",
   },
   flags,
   scoresCount: games.length,
@@ -349,7 +398,9 @@ const payload = {
   games: rows.map((r) => ({
     importKey: r.importKey,
     playedAt: r.playedAt,
-    dateLine: r.dateLine,
+    dateStart: r.dateStart,
+    dateEnd: r.dateEnd,
+    roundDates: r.roundDates,
     dateProvisional: r.dateProvisional,
     notes: r.note ?? undefined,
     entries: [
@@ -382,21 +433,27 @@ md.push("# Hand & Foot historical import verification");
 md.push("");
 md.push("## Ordering");
 md.push("");
-md.push(`- **Scores file** (\`handandfoot1_scores.rtf\`): **oldest at top** (user-confirmed).`);
 md.push(
-  `- **Dates file** (\`dates_filtered.txt\`): **${datesNewestFirst ? "newest at top" : datesOldestFirst ? "oldest at top" : "not monotonic"}** (observed: first \`${dateLines[0]}\`, last \`${dateLines[dateLines.length - 1]}\`).`,
+  `- **Scores file** (\`handandfoot1_scores.rtf\`): **oldest at top** (user-confirmed).`,
 );
 md.push(
-  `- **Pairing**: reverse dates → oldest-first, then index-align with scores.`,
+  `- **Dates file** (\`dates_filtered.txt\`): **${datesNewestFirst ? "newest at top" : datesOldestFirst ? "oldest at top" : "not monotonic"}** (observed: first \`${dateLines[0]}\`, last \`${dateLines[dateLines.length - 1]}\`). One timestamp **per round**, not per game.`,
+);
+md.push(
+  `- **Pairing**: reverse dates → oldest-first. Game *n* consumes its actual round count as a contiguous segment. \`playedAt\` = first date of that segment.`,
 );
 md.push("");
 md.push("## Counts & flags");
 md.push("");
 md.push(`- Scored games: **${games.length}**`);
 md.push(`- Dates: **${dates.length}**`);
-if (countMismatch) {
+md.push(`- Scored rounds (segment sizes): **${expectedDates}**`);
+md.push(
+  `- Pairing reconciles: **${pairingReconciles ? "yes" : "no"}**`,
+);
+if (!pairingReconciles) {
   md.push(
-    `- **COUNT MISMATCH** — provisional table uses the **${games.length} oldest** dates only. Do not import until you confirm which dates belong to this scores file.`,
+    `- **DRIFT** of **${dates.length - expectedDates}** (dates − rounds). Each of the ${games.length} games still received a ${rows[0]?.roundCount ?? 4}-date segment from the oldest dates; leftover timestamps are unassigned.`,
   );
 }
 md.push("");
@@ -408,64 +465,94 @@ md.push(
   "- Typical line `900 + 500 | 1,400` → **Books & Bonus Points = 900**, **Card Points = 500** (pipe total ignored; app recalculates).",
 );
 md.push(
-  "- Single number (※) with no `+`: **ambiguous**. Provisional: ≥0 → Books & Bonus (Cards 0); <0 → Card Points (Books 0). **Needs your decision before import.**",
+  "- Single number (※) with no `+`: **Books & Bonus Points = 0**, **Card Points = that number** (including negatives). Confirmed by user.",
 );
 md.push("- Line 5 / final total per player is ignored.");
 md.push("");
-md.push("## Verification table");
+md.push("## Game → date segments");
 md.push("");
 md.push(
-  "| # | Date (provisional) | Jenna R1–R4 (books+cards) | Jenna Σ / file | Calvin R1–R4 | Calvin Σ / file | Notes |",
+  "| # | Rounds | Date index | Start | End | Spans days | Notes |",
 );
+md.push("|---:|---:|---:|---|---|---|---|");
+for (const r of rows) {
+  const noteBits = [];
+  if (r.note) noteBits.push(r.note);
+  if (r.dateProvisional) noteBits.push("INCOMPLETE SEGMENT");
+  md.push(
+    `| ${r.gameNumber} | ${r.roundCount} | ${r.dateIndex} | ${r.dateStart ?? "MISSING"} | ${r.dateEnd ?? "MISSING"} | ${r.spansDays ? "yes" : ""} | ${noteBits.join("; ") || ""} |`,
+  );
+}
+
+if (leftoverCount > 0) {
+  md.push("");
+  md.push(`## Leftover dates (${leftoverCount}, unassigned)`);
+  md.push("");
+  for (const line of leftoverLines) md.push(`- ${line}`);
+}
+
+md.push("");
+md.push("## Scores table");
+md.push("");
 md.push(
-  "|---:|---|---|---|---|---|---|",
+  "| # | playedAt (segment start) | Jenna R1–R4 (books+cards) | Jenna Σ / file | Calvin R1–R4 | Calvin Σ / file | Notes |",
 );
+md.push("|---:|---|---|---|---|---|---|");
 
 for (const r of rows) {
   const j = r.jenna;
   const c = r.calvin;
+  const g = games[r.gameNumber - 1];
   const jRounds = [0, 1, 2, 3]
-    .map((i) => fmtRound(games[r.gameNumber - 1].players.Jenna, i))
+    .map((i) => fmtRound(g.players.Jenna, i))
     .join(" · ");
   const cRounds = [0, 1, 2, 3]
-    .map((i) => fmtRound(games[r.gameNumber - 1].players.Calvin, i))
+    .map((i) => fmtRound(g.players.Calvin, i))
     .join(" · ");
   const jTot = `${j.computedTotal}${j.fileFinal != null && j.fileFinal !== j.computedTotal ? ` ≠ ${j.fileFinal}` : j.fileFinal != null ? ` = ${j.fileFinal}` : ""}`;
   const cTot = `${c.computedTotal}${c.fileFinal != null && c.fileFinal !== c.computedTotal ? ` ≠ ${c.fileFinal}` : c.fileFinal != null ? ` = ${c.fileFinal}` : ""}`;
   const noteBits = [];
   if (r.note) noteBits.push(r.note);
-  if (j.ambiguousRounds.length || c.ambiguousRounds.length) {
+  if (j.singleRounds.length || c.singleRounds.length) {
     noteBits.push("has ※ singles");
   }
-  if (r.dateProvisional) noteBits.push("date provisional");
+  if (r.spansDays) noteBits.push("spans days");
+  if (r.dateProvisional) noteBits.push("incomplete dates");
   md.push(
-    `| ${r.gameNumber} | ${r.dateLine ?? "MISSING"} | ${jRounds} | ${jTot} | ${cRounds} | ${cTot} | ${noteBits.join("; ") || ""} |`,
+    `| ${r.gameNumber} | ${r.dateStart ?? "MISSING"} | ${jRounds} | ${jTot} | ${cRounds} | ${cTot} | ${noteBits.join("; ") || ""} |`,
   );
 }
 
 md.push("");
-md.push("## Ambiguous single-number rounds (※)");
+md.push("## Single-number rounds (※) — Card Points only");
 md.push("");
-md.push("| Game # | Player | Round | Raw | Provisional mapping |");
+md.push("| Game # | Player | Round | Raw | Mapping |");
 md.push("|---:|---|---:|---:|---|");
 for (const r of rows) {
   for (const who of ["jenna", "calvin"]) {
     const label = who === "jenna" ? "Jenna" : "Calvin";
-    for (const a of r[who].ambiguousRounds) {
+    for (const a of r[who].singleRounds) {
       md.push(
-        `| ${r.gameNumber} | ${label} | ${a.round} | ${a.raw.raw ?? a.raw.total} | ${a.mapping} |`,
+        `| ${r.gameNumber} | ${label} | ${a.round} | ${a.raw} | Books 0, Card Points ${a.raw} |`,
       );
     }
   }
 }
 
 md.push("");
-md.push("## Decisions needed before import");
+md.push("## Import readiness");
 md.push("");
-md.push("1. **Date pairing**: confirm whether the 83 oldest dates (after reversing the dates file) are correct, or provide the right 83 dates / a corrected dates file.");
-md.push("2. **Single-number rounds (※)**: confirm Books vs Card Points mapping (or provide splits).");
+if (pairingReconciles) {
+  md.push(
+    "Date/round counts match. Single-number mapping is confirmed. Ready for `--prod` import after an explicit go-ahead.",
+  );
+} else {
+  md.push(
+    `Not a clean reconcile: **${dates.length} dates vs ${expectedDates} rounds**. The 83 games are dated from the oldest ${expectedDates} timestamps; **${leftoverCount} newest dates are leftover**. Confirm whether those leftover timestamps are extra games not in this RTF (safe to ignore) or extra round stamps that should be absorbed into some games before import.`,
+  );
+}
 md.push("");
-md.push(`Generated JSON: \`${outJson}\` (dates marked provisional when counts mismatch).`);
+md.push(`Generated JSON: \`${outJson}\`.`);
 md.push("");
 
 fs.mkdirSync(path.dirname(outVerify), { recursive: true });
@@ -475,6 +562,9 @@ console.log(
     {
       games: games.length,
       dates: dates.length,
+      expectedDates,
+      leftoverCount,
+      pairingReconciles,
       outJson,
       outVerify,
       flagCount: flags.length,

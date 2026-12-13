@@ -24,10 +24,17 @@ const prod = process.argv.includes("--prod");
 const allowProvisional = process.argv.includes("--allow-provisional-dates");
 
 const raw = JSON.parse(fs.readFileSync(jsonPath, "utf8"));
+if (raw.pairingReconciles === false && !allowProvisional) {
+  console.error(
+    `Date/round pairing does not reconcile (${raw.datesCount} dates vs ${raw.expectedRoundDates} rounds, leftover ${raw.leftoverDateCount}). ` +
+      `Confirm leftover dates in the verification doc, or pass --allow-provisional-dates to import anyway.`,
+  );
+  process.exit(2);
+}
 const provisional = (raw.games ?? []).filter((g) => g.dateProvisional);
 if (provisional.length > 0 && !allowProvisional) {
   console.error(
-    `${provisional.length} games have provisional dates (count mismatch). ` +
+    `${provisional.length} games have incomplete date segments. ` +
       `Confirm dates in the verification doc, then re-run the parser or pass ` +
       `--allow-provisional-dates to force.`,
   );

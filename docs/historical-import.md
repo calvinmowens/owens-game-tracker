@@ -28,9 +28,9 @@ Each imported score stores an `importKey` (e.g. `hand-and-foot-1:42`). Rerunning
      --out-verify /cursor/stores/self/docs/handandfoot-import-verification.md
    ```
 
-2. **Review** the verification doc: ordering, count mismatches, ※ single-number rounds, total mismatches.
+2. **Review** the verification doc: date/round reconciliation, leftover timestamps, ※ singles, total mismatches.
 
-3. **Confirm** date pairing and single-round mapping with the user. Re-parse or edit the JSON if needed.
+3. **Confirm** leftover dates (if any) with the user. Re-parse or edit the JSON if needed.
 
 4. **Deploy** schema/functions (includes `importKey` + `importHistorical`):
 
@@ -51,8 +51,10 @@ Each imported score stores an `importKey` (e.g. `hand-and-foot-1:42`). Rerunning
 | Source line | Books & Bonus Points | Card Points |
 |---|---|---|
 | `900 + 500 \| 1,400` | `900` | `500` |
-| `355` (single, ≥0) | `355` provisional | `0` |
-| `-335` (single, &lt;0) | `0` | `-335` provisional |
+| `355` (single number) | `0` | `355` |
+| `-335` (single number) | `0` | `-335` |
+
+Dates are one timestamp per **round**. The parser reverses a newest-first dates file, then assigns each game a contiguous segment whose length is that game's round count. `playedAt` is the first timestamp in the segment.
 
 Pipe totals and the per-player final line are ignored; Convex recalculates totals from components.
 
