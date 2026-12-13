@@ -11,6 +11,7 @@ scripts/historical/
   hand-and-foot.json        # Batch 1 (83 games)
   hand-and-foot-2.json      # Batch 2 (7 games)
   fruit-boss.json           # Fruit Boss batch 1
+  jaipur.json               # Jaipur batch 1
 convex/importHistorical.ts  # Idempotent mutation (keyed by importKey)
 ```
 
@@ -77,6 +78,24 @@ node scripts/historical/parse-scores-rtf.mjs \
 ```
 
 Each addend is **Round 1–4**. The `=` total is ignored. Dates still consume one timestamp per round (~20 minutes); `playedAt` is the first timestamp of the segment.
+
+## Jaipur workflow
+
+Same parser. Jaipur is **three rounds**; pass `--max-rounds 3` so a 4-addend line keeps Round 1–3 and flags the extra. Fully yearless date files infer `--year` (default: current calendar year).
+
+```bash
+node scripts/historical/parse-scores-rtf.mjs \
+  --scores /path/to/jaipur_scores.rtf \
+  --dates /path/to/dates4_filtered.txt \
+  --game "Jaipur" \
+  --batch jaipur-1 \
+  --max-rounds 3 \
+  --year 2026 \
+  --out-json scripts/historical/jaipur.json \
+  --out-verify docs/jaipur-import-verification.md
+```
+
+Date segments are **3 timestamps per game**. Leftovers ignored with `--allow-provisional-dates`.
 
 ## Reusing for another game
 

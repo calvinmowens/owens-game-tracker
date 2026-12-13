@@ -11,6 +11,7 @@ import {
   parseRound,
   rtfToLines,
   scoresFromPlayerRounds,
+  scoresFromPlusChain,
 } from "./historicalParse";
 
 function seedComponents(gameName: string): string[] {
@@ -81,6 +82,36 @@ describe("RTF / text score parsing", () => {
     expect(single[keys[0]!]).toBe(0);
     expect(single[keys[1]!]).toBe(-335);
   });
+
+  it("parses plus-chain lines for round-total games", () => {
+    const chain = parseRound("78 + 83 + 75 = 236");
+    expect(chain.kind).toBe("plus-chain");
+    if (chain.kind !== "plus-chain") return;
+    expect(chain.parts).toEqual([78, 83, 75]);
+    expect(chain.fileFinal).toBe(236);
+  });
+
+  it("maps Jaipur plus-chains onto Round 1–3 and flags a 4th addend", () => {
+    const components = seedComponents("Jaipur");
+    const three = scoresFromPlayerRounds(
+      [parseRound("78 + 83 + 75 = 236")],
+      components,
+    );
+    expect(three).toEqual({ "Round 1": 78, "Round 2": 83, "Round 3": 75 });
+    expect(computeTotal(three, components)).toBe(236);
+
+    const { componentScores, extra } = scoresFromPlusChain(
+      [80, 66, 60, 77],
+      components,
+    );
+    expect(componentScores).toEqual({
+      "Round 1": 80,
+      "Round 2": 66,
+      "Round 3": 60,
+    });
+    expect(extra).toEqual([77]);
+    expect(computeTotal(componentScores, components)).toBe(206);
+  });
 });
 
 describe("date pairing", () => {
@@ -94,6 +125,18 @@ describe("date pairing", () => {
     expect(dates[0]?.getMonth()).toBe(11);
     expect(dates[1]?.getFullYear()).toBe(2026);
     expect(dates[1]?.getMonth()).toBe(0);
+  });
+
+  it("infers a year for a fully yearless newest-first file", () => {
+    const { dates, newestFirst, yearInferred } = parseDatesFromLines(
+      ["4 Oct, 18:01", "4 Oct, 17:46", "29 Aug, 20:19"],
+      2026,
+    );
+    expect(newestFirst).toBe(true);
+    expect(yearInferred).toBe(true);
+    expect(dates[0]?.getFullYear()).toBe(2026);
+    expect(dates[0]?.getMonth()).toBe(7);
+    expect(dates[dates.length - 1]?.getMonth()).toBe(9);
   });
 
   it("treats a newest-first dates file as oldest-first after reverse", () => {

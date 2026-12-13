@@ -43,6 +43,9 @@ const outVerify = arg(
 );
 const importBatch = arg("--batch", "hand-and-foot-1");
 const layoutArg = arg("--layout", "auto");
+const maxRoundsArg = arg("--max-rounds", "");
+const maxRounds = maxRoundsArg ? Number(maxRoundsArg) : null;
+const fallbackYear = Number(arg("--year", String(new Date().getFullYear())));
 
 function parseNum(tok) {
   return Number.parseInt(String(tok).replace(/,/g, "").replace(/\s/g, ""), 10);
@@ -225,7 +228,7 @@ function parseDateLineParts(s, defaultYear = null) {
  * order so yearless rows inherit the prior year and roll forward when month
  * goes backward (e.g. Dec 2025 → Jan → 2026).
  */
-function parseDateLinesOldestFirst(dateLines) {
+function parseDateLinesOldestFirst(dateLines, yearFallback = null) {
   const dates = [];
   let carryYear = null;
   let prevMonth = null;
@@ -238,7 +241,10 @@ function parseDateLinesOldestFirst(dateLines) {
       const p = parseDateLineParts(line);
       year = p.year;
     } else if (year === null) {
-      throw new Error(`Yearless date before any dated line: ${line}`);
+      if (yearFallback === null) {
+        throw new Error(`Yearless date before any dated line: ${line}`);
+      }
+      year = yearFallback;
     } else if (prevMonth !== null) {
       const monthTok = line.trim().replace(/\bSept\b/, "Sep").split(/\s+/)[1];
       const monthName = monthTok?.replace(/,$/, "") ?? "";
@@ -256,8 +262,12 @@ function parseDateLinesOldestFirst(dateLines) {
 }
 
 function roundToComponents(round, roundIndex, layout) {
-  if (layout === "fruit-boss" || round.kind === "plus-chain") {
-    const parts = round.kind === "plus-chain" ? round.parts : [round.raw ?? round.total];
+  if (layout === "fruit-boss" || layout === "plus-chain" || round.kind === "plus-chain") {
+    const rawParts =
+      round.kind === "plus-chain" ? round.parts : [round.raw ?? round.total];
+    const cap = maxRounds && maxRounds > 0 ? maxRounds : rawParts.length;
+    const parts = rawParts.slice(0, cap);
+    const extra = rawParts.slice(cap);
     const componentScores = {};
     for (let i = 0; i < parts.length; i++) {
       componentScores[`Round ${i + 1}`] = parts[i];
@@ -269,6 +279,7 @@ function roundToComponents(round, roundIndex, layout) {
       plusChain: true,
       fileFinal: round.fileFinal ?? null,
       partCount: parts.length,
+      extra,
     };
   }
   const n = roundIndex + 1;
@@ -307,12 +318,14 @@ const META_KEYS = new Set([
   "plusChain",
   "fileFinal",
   "partCount",
+  "extra",
 ]);
 
 function playerEntry(pdata, layout) {
   const componentScores = {};
   const singles = [];
   const unparsed = [];
+  const extras = [];
   let roundCount = 0;
   let plusFinal = pdata.final;
   for (let i = 0; i < pdata.rounds.length; i++) {
@@ -324,6 +337,9 @@ function playerEntry(pdata, layout) {
     if (mapped.plusChain) {
       roundCount += mapped.partCount ?? 0;
       if (mapped.fileFinal != null) plusFinal = mapped.fileFinal;
+      if (mapped.extra?.length) {
+        extras.push({ round: i + 1, extra: mapped.extra });
+      }
     } else {
       roundCount += 1;
     }
@@ -345,6 +361,7 @@ function playerEntry(pdata, layout) {
     fileFinal: plusFinal,
     singleRounds: singles,
     unparsedRounds: unparsed,
+    extraAddends: extras,
     roundCount,
   };
 }
@@ -360,7 +377,7 @@ const hasPlusChain = games.some((g) =>
 const layout =
   layoutArg === "auto"
     ? hasPlusChain
-      ? "fruit-boss"
+      ? "plus-chain"
       : "hand-and-foot"
     : layoutArg;
 const dateLines = fs
@@ -368,9 +385,9 @@ const dateLines = fs
   .trim()
   .split(/\r?\n/)
   .filter(Boolean);
-function tryParseDatesOldestFirst(linesOldestFirst) {
+function tryParseDatesOldestFirst(linesOldestFirst, yearFallback = null) {
   try {
-    const parsed = parseDateLinesOldestFirst(linesOldestFirst);
+    const parsed = parseDateLinesOldestFirst(linesOldestFirst, yearFallback);
     const monotonic = parsed.every(
       (d, i) => i === 0 || parsed[i - 1].getTime() <= d.getTime(),
     );
@@ -382,15 +399,26 @@ function tryParseDatesOldestFirst(linesOldestFirst) {
 
 // Prefer newest-first in file (common export); fall back to oldest-first.
 let datesNewestFirst = false;
+let yearInferred = false;
 let dates = tryParseDatesOldestFirst([...dateLines].reverse());
 if (dates) {
   datesNewestFirst = true;
 } else {
-  dates = tryParseDatesOldestFirst([...dateLines]);
-  if (!dates) {
-    throw new Error(
-      "Could not parse dates (ordering or yearless rows ambiguous).",
-    );
+  dates = tryParseDatesOldestFirst([...dateLines].reverse(), fallbackYear);
+  if (dates) {
+    datesNewestFirst = true;
+    yearInferred = true;
+  } else {
+    dates = tryParseDatesOldestFirst([...dateLines]);
+    if (!dates) {
+      dates = tryParseDatesOldestFirst([...dateLines], fallbackYear);
+      yearInferred = Boolean(dates);
+    }
+    if (!dates) {
+      throw new Error(
+        "Could not parse dates (ordering or yearless rows ambiguous).",
+      );
+    }
   }
 }
 
@@ -403,6 +431,16 @@ const flags = [];
 if (datesNewestFirst) {
   flags.push(
     "Dates file is newest-first (top = most recent). Scores file is oldest-first (top = oldest). Pairing reverses the dates list, then segments by round count.",
+  );
+}
+if (yearInferred) {
+  flags.push(
+    `Dates file has no years; inferred calendar year ${fallbackYear} (oldest-first rollover still applies).`,
+  );
+}
+if (maxRounds) {
+  flags.push(
+    `Capping plus-chain games at ${maxRounds} rounds (extra addends flagged, not stored). Date segments use ${maxRounds} timestamps per game.`,
   );
 }
 
@@ -428,12 +466,20 @@ for (let idx = 0; idx < games.length; idx++) {
     );
   }
   if (
-    layout === "fruit-boss" &&
-    (jenna.roundCount !== 4 || calvin.roundCount !== 4)
+    (layout === "fruit-boss" || layout === "plus-chain") &&
+    (jenna.roundCount !== (maxRounds || 4) ||
+      calvin.roundCount !== (maxRounds || 4))
   ) {
     flags.push(
-      `Game ${idx + 1} is incomplete (Jenna ${jenna.roundCount} rounds, Calvin ${calvin.roundCount}; expected 4).`,
+      `Game ${idx + 1} is incomplete (Jenna ${jenna.roundCount} rounds, Calvin ${calvin.roundCount}; expected ${maxRounds || 4}).`,
     );
+  }
+  for (const who of [jenna, calvin]) {
+    for (const ex of who.extraAddends ?? []) {
+      flags.push(
+        `Game ${idx + 1} extra addend(s) beyond Round ${who.roundCount}: ${ex.extra.join(", ")}.`,
+      );
+    }
   }
 
   const segmentLines = dateLinesOldest.slice(dateCursor, dateCursor + roundCount);
@@ -521,10 +567,11 @@ const payload = {
   leftoverDates: leftoverLines,
   layout,
   componentMapping:
-    layout === "fruit-boss"
+    layout === "fruit-boss" || layout === "plus-chain"
       ? {
-          plusChain:
-            "`r1 + r2 + r3 + r4 = total` → Round 1–4; the `=` total is ignored.",
+          plusChain: maxRounds
+            ? `\`r1 + r2 + … = total\` → Round 1–${maxRounds}; extra addends flagged; the \`=\` total is ignored.`
+            : "`r1 + r2 + r3 + r4 = total` → Round 1–4; the `=` total is ignored.",
         }
       : {
           splitLine:
@@ -628,9 +675,11 @@ for (const f of flags) md.push(`- ⚠ ${f}`);
 md.push("");
 md.push("## Component mapping");
 md.push("");
-if (layout === "fruit-boss") {
+if (layout === "fruit-boss" || layout === "plus-chain") {
   md.push(
-    "- Typical line `61 + 89 + 59 + 76 = 285` → **Round 1–4** = the four addends. The `=` total is ignored; app sums the rounds.",
+    maxRounds
+      ? `- Plus-chain line → **Round 1–${maxRounds}**. Extra addends are flagged and not stored. The \`=\` total is ignored.`
+      : "- Typical line `61 + 89 + 59 + 76 = 285` → **Round 1–4** = the four addends. The `=` total is ignored; app sums the rounds.",
   );
   md.push(
     "- Incomplete trailing `+` (missing later rounds) is kept and flagged; missing rounds are omitted (not stored as 0).",
@@ -671,8 +720,8 @@ md.push("");
 md.push("## Scores table");
 md.push("");
 md.push(
-  layout === "fruit-boss"
-    ? "| # | playedAt (segment start) | Jenna R1–R4 | Jenna Σ / file | Calvin R1–R4 | Calvin Σ / file | Notes |"
+  layout === "fruit-boss" || layout === "plus-chain"
+    ? "| # | playedAt (segment start) | Jenna rounds | Jenna Σ / file | Calvin rounds | Calvin Σ / file | Notes |"
     : "| # | playedAt (segment start) | Jenna R1–R4 (books+cards) | Jenna Σ / file | Calvin R1–R4 | Calvin Σ / file | Notes |",
 );
 md.push("|---:|---|---|---|---|---|---|");
@@ -693,10 +742,17 @@ for (const r of rows) {
   if (r.spansDays) noteBits.push("spans days");
   if (r.dateProvisional) noteBits.push("incomplete dates");
   if (
-    layout === "fruit-boss" &&
-    (j.roundCount !== 4 || c.roundCount !== 4)
+    (layout === "fruit-boss" || layout === "plus-chain") &&
+    (j.roundCount !== (maxRounds || 4) ||
+      c.roundCount !== (maxRounds || 4) ||
+      (j.extraAddends?.length ?? 0) > 0 ||
+      (c.extraAddends?.length ?? 0) > 0)
   ) {
-    noteBits.push("incomplete rounds");
+    noteBits.push(
+      (j.extraAddends?.length || c.extraAddends?.length)
+        ? "extra addend(s)"
+        : "incomplete rounds",
+    );
   }
   md.push(
     `| ${r.gameNumber} | ${r.dateStart ?? "MISSING"} | ${jRounds} | ${jTot} | ${cRounds} | ${cTot} | ${noteBits.join("; ") || ""} |`,
@@ -705,7 +761,7 @@ for (const r of rows) {
 
 md.push("");
 md.push(
-  layout === "fruit-boss"
+  layout === "fruit-boss" || layout === "plus-chain"
     ? "## Incomplete / odd rounds"
     : "## Single-number rounds (※) — Card points only",
 );
@@ -713,11 +769,23 @@ md.push("");
 md.push("| Game # | Player | Round | Raw | Mapping |");
 md.push("|---:|---|---:|---:|---|");
 for (const r of rows) {
-  if (layout === "fruit-boss") {
-    if (r.jenna.roundCount !== 4 || r.calvin.roundCount !== 4) {
+  if (layout === "fruit-boss" || layout === "plus-chain") {
+    const expectN = maxRounds || 4;
+    if (
+      r.jenna.roundCount !== expectN ||
+      r.calvin.roundCount !== expectN
+    ) {
       md.push(
-        `| ${r.gameNumber} | both | ${r.jenna.roundCount}/${r.calvin.roundCount} | plus-chain | expected 4 rounds each |`,
+        `| ${r.gameNumber} | both | ${r.jenna.roundCount}/${r.calvin.roundCount} | plus-chain | expected ${expectN} rounds each |`,
       );
+    }
+    for (const who of ["jenna", "calvin"]) {
+      const label = who === "jenna" ? "Jenna" : "Calvin";
+      for (const a of r[who].extraAddends ?? []) {
+        md.push(
+          `| ${r.gameNumber} | ${label} | extra | ${a.extra.join(", ")} | not stored (cap ${expectN}) |`,
+        );
+      }
     }
     continue;
   }

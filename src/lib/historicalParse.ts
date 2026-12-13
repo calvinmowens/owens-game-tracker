@@ -9,6 +9,12 @@ export type ParsedRound =
   | { kind: "split"; books: number; cards: number; total: number }
   | { kind: "pipe-only"; books: number; cards: number; total: number }
   | { kind: "single"; books: null; cards: null; total: number; raw: number }
+  | {
+      kind: "plus-chain";
+      parts: number[];
+      fileFinal: number | null;
+      raw: string;
+    }
   | { kind: "unparsed"; raw: string };
 
 export type ParsedPlayer = {
@@ -61,7 +67,36 @@ export function parseRound(line: string): ParsedRound {
     const raw = parseNum(m[1]!);
     return { kind: "single", books: null, cards: null, total: raw, raw };
   }
+  const plus = parsePlusChain(s);
+  if (plus) return plus;
   return { kind: "unparsed", raw: s };
+}
+
+/** `78 + 83 + 75 = 236` or incomplete `61 + 82 +`. */
+export function parsePlusChain(s: string): Extract<
+  ParsedRound,
+  { kind: "plus-chain" }
+> | null {
+  const cleaned = s.replace(/\u00a0/g, " ").trim();
+  if (!cleaned.includes("+")) return null;
+  const eq = cleaned.split("=");
+  const left = eq[0] ?? "";
+  const right = eq[1];
+  const fileFinal =
+    right != null && right.trim() !== "" ? parseNum(right) : null;
+  const tokens = left
+    .split("+")
+    .map((t) => t.trim())
+    .filter((t) => t !== "");
+  if (tokens.length < 2) return null;
+  const parts = tokens.map(parseNum);
+  if (parts.some((n) => Number.isNaN(n))) return null;
+  return {
+    kind: "plus-chain",
+    parts,
+    fileFinal: fileFinal != null && Number.isNaN(fileFinal) ? null : fileFinal,
+    raw: cleaned,
+  };
 }
 
 /** Strip RTF control words and return score-sheet lines starting at JENNA. */
@@ -200,7 +235,10 @@ export function parseDateLineParts(
  * order so yearless rows inherit the prior year and roll forward when month
  * goes backward (e.g. Dec 2025 → Jan → 2026).
  */
-export function parseDateLinesOldestFirst(dateLines: string[]): Date[] {
+export function parseDateLinesOldestFirst(
+  dateLines: string[],
+  fallbackYear: number | null = null,
+): Date[] {
   const dates: Date[] = [];
   let carryYear: number | null = null;
   let prevMonth: number | null = null;
@@ -213,7 +251,10 @@ export function parseDateLinesOldestFirst(dateLines: string[]): Date[] {
       const p = parseDateLineParts(line);
       year = p.year;
     } else if (year === null) {
-      throw new Error(`Yearless date before any dated line: ${line}`);
+      if (fallbackYear === null) {
+        throw new Error(`Yearless date before any dated line: ${line}`);
+      }
+      year = fallbackYear;
     } else if (prevMonth !== null) {
       const monthTok = line.trim().replace(/\bSept\b/, "Sep").split(/\s+/)[1];
       const monthName = monthTok?.replace(/,$/, "") ?? "";
@@ -230,9 +271,15 @@ export function parseDateLinesOldestFirst(dateLines: string[]): Date[] {
   return dates;
 }
 
-function tryParseDatesOldestFirst(linesOldestFirst: string[]): Date[] | null {
+function tryParseDatesOldestFirst(
+  linesOldestFirst: string[],
+  fallbackYear: number | null = null,
+): Date[] | null {
   try {
-    const parsed = parseDateLinesOldestFirst(linesOldestFirst);
+    const parsed = parseDateLinesOldestFirst(
+      linesOldestFirst,
+      fallbackYear,
+    );
     const monotonic = parsed.every(
       (d, i) => i === 0 || parsed[i - 1]!.getTime() <= d.getTime(),
     );
@@ -244,23 +291,42 @@ function tryParseDatesOldestFirst(linesOldestFirst: string[]): Date[] | null {
 
 /**
  * Prefer newest-first in the file (common export); fall back to oldest-first.
- * Returned dates are always oldest-first.
+ * Returned dates are always oldest-first. Fully yearless files use
+ * `fallbackYear` (default: current calendar year).
  */
-export function parseDatesFromLines(dateLines: string[]): {
+export function parseDatesFromLines(
+  dateLines: string[],
+  fallbackYear: number = new Date().getFullYear(),
+): {
   dates: Date[];
   newestFirst: boolean;
+  yearInferred: boolean;
 } {
   const reversed = tryParseDatesOldestFirst([...dateLines].reverse());
   if (reversed) {
-    return { dates: reversed, newestFirst: true };
+    return { dates: reversed, newestFirst: true, yearInferred: false };
+  }
+  const reverseInferred = tryParseDatesOldestFirst(
+    [...dateLines].reverse(),
+    fallbackYear,
+  );
+  if (reverseInferred) {
+    return { dates: reverseInferred, newestFirst: true, yearInferred: true };
   }
   const forward = tryParseDatesOldestFirst([...dateLines]);
-  if (!forward) {
+  if (forward) {
+    return { dates: forward, newestFirst: false, yearInferred: false };
+  }
+  const forwardInferred = tryParseDatesOldestFirst(
+    [...dateLines],
+    fallbackYear,
+  );
+  if (!forwardInferred) {
     throw new Error(
       "Could not parse dates (ordering or yearless rows ambiguous).",
     );
   }
-  return { dates: forward, newestFirst: false };
+  return { dates: forwardInferred, newestFirst: false, yearInferred: true };
 }
 
 /** Scoring-line keys for one round, taken from the catalog (not hard-coded names). */
@@ -309,10 +375,46 @@ export function mapRoundToScores(
   return Object.fromEntries(keys.map((k) => [k, 0]));
 }
 
+/** How many round slots this catalog uses (Hand & Foot: 4 headings; Jaipur: 3). */
+export function catalogRoundCount(components: string[]): number {
+  const groups = groupScoreComponents(components);
+  const grouped = groups.filter((g) => g.heading);
+  if (grouped.length > 0) return grouped.length;
+  return components.length;
+}
+
+/**
+ * Map plus-chain addends onto sequential catalog rounds. Extra addends are
+ * returned (not stored) so Jaipur's 3-round sheet can flag a 4th number.
+ */
+export function scoresFromPlusChain(
+  parts: number[],
+  components: string[],
+): { componentScores: Record<string, number>; extra: number[] } {
+  const slots = catalogRoundCount(components);
+  const used = parts.slice(0, slots);
+  const extra = parts.slice(slots);
+  const componentScores: Record<string, number> = {};
+  for (let i = 0; i < used.length; i += 1) {
+    Object.assign(
+      componentScores,
+      mapRoundToScores(
+        { kind: "single", books: null, cards: null, total: used[i]!, raw: used[i]! },
+        i,
+        components,
+      ),
+    );
+  }
+  return { componentScores, extra };
+}
+
 export function scoresFromPlayerRounds(
   rounds: ParsedRound[],
   components: string[],
 ): Record<string, number> {
+  if (rounds.length === 1 && rounds[0]?.kind === "plus-chain") {
+    return scoresFromPlusChain(rounds[0].parts, components).componentScores;
+  }
   const componentScores: Record<string, number> = {};
   for (let i = 0; i < rounds.length; i += 1) {
     Object.assign(
