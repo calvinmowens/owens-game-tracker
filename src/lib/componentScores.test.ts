@@ -118,12 +118,14 @@ describe("Hand & Foot component split", () => {
 describe("Doomlings component split", () => {
   const components = SEED_GAMES.find((g) => g.name === "Doomlings")!.components;
 
-  it("uses the four official score lines with exact casing", () => {
+  it("uses the six official score lines with exact casing", () => {
     expect(components).toEqual([
       "Trait score",
-      "Trinket score",
+      "Variable trait score (+)",
       "Drop of Life score",
-      "World's End effect",
+      "Trinket score",
+      "World's End effects",
+      "Negative opponent effects",
     ]);
   });
 
@@ -140,6 +142,27 @@ describe("Doomlings component split", () => {
       components,
     );
     expect(result.entries[0]?.total).toBe(42);
+  });
+
+  it("sums negatives from Negative opponent effects into the total", () => {
+    const result = finalizeScore(
+      [
+        {
+          playerId: "a",
+          componentScores: {
+            "Trait score": 40,
+            "Variable trait score (+)": 5,
+            "Drop of Life score": 3,
+            "Trinket score": 2,
+            "World's End effects": 4,
+            "Negative opponent effects": -6,
+          },
+        },
+      ],
+      "highest",
+      components,
+    );
+    expect(result.entries[0]?.total).toBe(48);
   });
 });
 

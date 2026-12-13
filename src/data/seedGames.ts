@@ -115,15 +115,17 @@ export const SEED_GAMES: GameInput[] = (
       imageUrl: gameArtPath("Doomlings"),
       components: [
         "Trait score",
-        "Trinket score",
+        "Variable trait score (+)",
         "Drop of Life score",
-        "World's End effect",
+        "Trinket score",
+        "World's End effects",
+        "Negative opponent effects",
       ],
       minPlayers: 2,
       maxPlayers: 6,
       winnerRule: "highest",
       notes:
-        "Sum trait faces, trinkets, Drop of Life, and World’s End effects. Higher total wins.",
+        "Sum all six lines; enter Negative opponent effects as a negative (use +/−). Highest total wins.",
     },
     {
       name: "Five Crowns",

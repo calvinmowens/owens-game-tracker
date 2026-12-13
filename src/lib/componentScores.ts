@@ -71,9 +71,7 @@ export function normalizeComponentScores(
   // Doomlings: legacy single Final score → Trait score (other lines stay 0).
   if (
     components.includes("Trait score") &&
-    components.includes("Trinket score") &&
-    components.includes("Drop of Life score") &&
-    components.includes("World's End effect")
+    components.includes("Negative opponent effects")
   ) {
     copyIfMissing(next, "Final score", "Trait score");
   }
