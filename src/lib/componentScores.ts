@@ -68,6 +68,14 @@ export function normalizeComponentScores(
     return next;
   }
 
+  // Doomlings: legacy single Final score → Trait score (other lines stay 0).
+  if (
+    components.includes("Trait score") &&
+    components.includes("Negative opponent effects")
+  ) {
+    copyIfMissing(next, "Final score", "Trait score");
+  }
+
   // Desperate Oasis: legacy flat totals → Round 1 lines (newer rounds stay 0).
   if (
     components.includes("Round 1 oasis cards") &&

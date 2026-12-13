@@ -45,6 +45,17 @@ describe("SEED_GAMES catalog integrity", () => {
     ]);
   });
 
+  it("splits Doomlings into six score lines", () => {
+    expect(SEED_GAMES.find((g) => g.name === "Doomlings")!.components).toEqual([
+      "Trait score",
+      "Variable trait score (+)",
+      "Drop of Life score",
+      "Trinket score",
+      "World's End effects",
+      "Negative opponent effects",
+    ]);
+  });
+
   it("gives every game at least one scoring component", () => {
     for (const game of SEED_GAMES) {
       expect(game.components.length, game.name).toBeGreaterThan(0);

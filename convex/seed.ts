@@ -84,12 +84,19 @@ const GAMES = [
     imageUrl: "/games/doomlings.png",
     accentColor: "#9d0e1b",
     avgPlayMinutes: 45,
-    components: ["Final score"],
+    components: [
+      "Trait score",
+      "Variable trait score (+)",
+      "Drop of Life score",
+      "Trinket score",
+      "World's End effects",
+      "Negative opponent effects",
+    ],
     minPlayers: 2,
     maxPlayers: 6,
     winnerRule: "highest" as const,
     notes:
-      "Enter the combined final score (catastrophe gold + trait faces + bonuses).",
+      "Sum all six lines; enter Negative opponent effects as a negative (use +/−). Highest total wins.",
   },
   {
     name: "Five Crowns",

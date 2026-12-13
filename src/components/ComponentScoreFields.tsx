@@ -32,18 +32,27 @@ export function ComponentScoreFields({
             <h3 className="component-group__title">{group.heading}</h3>
           )}
           <div className="component-grid">
-            {group.fields.map(({ key, label }) => (
-              <label key={key} className="field">
-                <span>{label}</span>
-                <ScoreNumberInput
-                  value={values[key]}
-                  onValueChange={(n) => onChange(key, n)}
-                  onFocus={() => onFocusCell?.(key)}
-                  onBlur={() => onBlurCell?.()}
-                  highlighted={isHighlighted?.(key) ?? false}
-                />
-              </label>
-            ))}
+            {group.fields.map(({ key, label }) => {
+              const negativeHint = key === "Negative opponent effects";
+              return (
+                <label key={key} className="field">
+                  <span>
+                    {label}
+                    {negativeHint ? (
+                      <span className="field-hint"> (enter as negative)</span>
+                    ) : null}
+                  </span>
+                  <ScoreNumberInput
+                    value={values[key]}
+                    onValueChange={(n) => onChange(key, n)}
+                    allowNegative
+                    onFocus={() => onFocusCell?.(key)}
+                    onBlur={() => onBlurCell?.()}
+                    highlighted={isHighlighted?.(key) ?? false}
+                  />
+                </label>
+              );
+            })}
           </div>
         </div>
       ))}
