@@ -34,6 +34,8 @@ src/
   components/           Shared UI (nav, art, avatars)
   data/                 Shared types, seed games, local demo store
   lib/                  Pure helpers + `*.test.ts` unit tests
+    scoreStandardize.ts Per-game z-scores for the Score trend chart
+    componentStats.ts   Avg / high per scoring line when one game is filtered
 docs/how-it-works.md    This file
 ```
 
@@ -116,7 +118,7 @@ Official box art: see `docs/art-credits.md`. Toggle pixelation with `USE_PIXELAT
 4. UI shows **running totals** and current winner via `finalizeScore`.
 5. **Submit** (blue button) → `createScore` → stores entries + totals + `winnerIds`.
 6. **History** lists plays; edit recalculates; delete asks for confirm.
-7. **Analytics** filters by date/game, then computes wins, win rate, averages, trends, head-to-head.
+7. **Analytics** filters by date/game (completed plays only), then computes wins, win rate, streaks, head-to-head, and a **Score trend** of per-game z-scores (each total vs that game’s own mean and population SD over all players in the filter; 0 = typical). Filtering to one game still plots z-scores so the axis stays “standard deviations from game average”; the tooltip shows both the SD phrase and the raw score. A **Score by component** card (average and high per scoring line plus game total) appears only when a single game is selected.
 
 ## Deployment: Vercel + Convex
 
@@ -153,6 +155,8 @@ GitHub also runs `npm test` on every push (see `.github/workflows/test.yml`) so 
 | **Winners and ties** | Highest or lowest score wins; a tie lists both players; instant victories (like 7 Wonders Duel) beat points. |
 | **Win streaks** | Current streak and high streak, including when you filter to one game or a date range. |
 | **Analytics** | Picking a game or a date range changes which plays count toward wins, win rate, and head-to-head. |
+| **Score trend (z-scores)** | Each game’s player totals get a mean and population SD; a point is `(score − mean) / SD`. Fewer than two plays of a game, or zero SD, maps to 0. Mixing Catan with Hand & Foot should not blow the axis. |
+| **Score by component** | When Analytics is filtered to one game, average and high per scoring line (and game total) for the two compared players. Missing lines count as 0. |
 | **Player colors** | Chart colors (`resolvePlayerColor`) and making a neon swatch dark enough to read as text (`readableInkColor`). |
 | **Dates** | How play dates show up in History and on in-progress Log cards. |
 | **Historical import** | Old score sheets: unique `importKey` so a rerun does not duplicate a game; dates paired to rounds; RTF/text lines parsed with small sample sheets. JSON files in `scripts/historical` must have dates, scores for every player, unique keys, and totals that add up. |
