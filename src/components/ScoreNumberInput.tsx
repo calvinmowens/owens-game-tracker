@@ -12,6 +12,10 @@ type Props = {
   onValueChange: (next: number) => void;
   /** When true, show a +/- control for mobile keyboards without a minus key. */
   allowNegative?: boolean;
+  onFocus?: () => void;
+  onBlur?: () => void;
+  /** Brief highlight when another device updated this cell. */
+  highlighted?: boolean;
 };
 
 /** Digits only, optional leading minus. Empty / lone "-" → 0 for totals. */
@@ -44,13 +48,16 @@ export function ScoreNumberInput({
   value,
   onValueChange,
   allowNegative = true,
+  onFocus,
+  onBlur,
+  highlighted = false,
 }: Props) {
   const [text, setText] = useState(() =>
     value === undefined || value === 0 ? "" : String(value),
   );
   const focusedRef = useRef(false);
 
-  // Sync from parent when not focused (resume hydrate / legacy key remap).
+  // Sync from parent when not focused (resume hydrate / live remote updates).
   // Skip while focused so typing "-" / partial input is not wiped.
   useEffect(() => {
     if (focusedRef.current) return;
@@ -87,7 +94,11 @@ export function ScoreNumberInput({
   }
 
   return (
-    <div className="score-number">
+    <div
+      className={
+        highlighted ? "score-number score-number--flash" : "score-number"
+      }
+    >
       <input
         id={id}
         className="score-number__input"
@@ -100,10 +111,12 @@ export function ScoreNumberInput({
         onPaste={onPaste}
         onFocus={() => {
           focusedRef.current = true;
+          onFocus?.();
         }}
         onBlur={() => {
           focusedRef.current = false;
           setText(value === undefined || value === 0 ? "" : String(value));
+          onBlur?.();
         }}
         onWheel={(e) => e.currentTarget.blur()}
         autoComplete="off"

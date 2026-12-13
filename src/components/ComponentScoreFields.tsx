@@ -5,6 +5,9 @@ type Props = {
   components: string[];
   values: Record<string, number | undefined>;
   onChange: (component: string, value: number) => void;
+  onFocusCell?: (component: string) => void;
+  onBlurCell?: () => void;
+  isHighlighted?: (component: string) => boolean;
 };
 
 /** Score inputs for a player — groups Hand & Foot rounds under headings. */
@@ -12,6 +15,9 @@ export function ComponentScoreFields({
   components,
   values,
   onChange,
+  onFocusCell,
+  onBlurCell,
+  isHighlighted,
 }: Props) {
   const groups = groupScoreComponents(components);
 
@@ -32,6 +38,9 @@ export function ComponentScoreFields({
                 <ScoreNumberInput
                   value={values[key]}
                   onValueChange={(n) => onChange(key, n)}
+                  onFocus={() => onFocusCell?.(key)}
+                  onBlur={() => onBlurCell?.()}
+                  highlighted={isHighlighted?.(key) ?? false}
                 />
               </label>
             ))}

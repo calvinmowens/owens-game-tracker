@@ -6,7 +6,7 @@ import { IconButton } from "../components/IconButton";
 import { InstantVictoryBadge } from "../components/InstantVictoryBadge";
 import { PlayerAvatar } from "../components/PlayerAvatar";
 import { useData } from "../data/DataProvider";
-import { useDraftAutosave } from "../hooks/useDraftAutosave";
+import { useLiveScoreCells } from "../hooks/useLiveScoreCells";
 import {
   ensureDraftCreate,
   releaseDraftCreate,
@@ -16,8 +16,19 @@ import { finalizeScore } from "../lib/scoring";
 export function NewScoreScreen() {
   const { gameId } = useParams();
   const navigate = useNavigate();
-  const { games, players, createScore, updateScore, deleteScore, addPlayer } =
-    useData();
+  const {
+    games,
+    players,
+    getScore,
+    createScore,
+    deleteScore,
+    addPlayer,
+    setScoreComponent,
+    setScoreInstantVictory,
+    setScorePlayedAt,
+    setScoreStatus,
+    setScorePlayers,
+  } = useData();
   const game = games.find((g) => g._id === gameId);
 
   const defaults = useMemo(() => {
@@ -34,12 +45,6 @@ export function NewScoreScreen() {
   const [playedAt, setPlayedAt] = useState(
     () => new Date().toISOString().slice(0, 10),
   );
-  const [values, setValues] = useState<
-    Record<string, Record<string, number | undefined>>
-  >({});
-  const [instantByPlayer, setInstantByPlayer] = useState<
-    Record<string, string | null>
-  >({});
   const [draftId, setDraftId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [newPlayerName, setNewPlayerName] = useState("");
@@ -48,57 +53,82 @@ export function NewScoreScreen() {
     setSelected(defaults);
   }, [defaults]);
 
+  const sessionKey = `new:${gameId ?? "unknown"}`;
+  const score = draftId ? getScore(draftId) : undefined;
+  const selectedKey = selected.join(",");
+
+  // Create one in-progress draft up front so both phones can open the same
+  // History/Log resume link; later edits are per-cell.
+  useEffect(() => {
+    if (!game || selected.length === 0 || draftId) return;
+    const playedAtTs = new Date(playedAt + "T12:00:00").getTime();
+    const entries = selected.map((playerId) => ({
+      playerId,
+      componentScores: Object.fromEntries(
+        game.components.map((c) => [c, 0]),
+      ),
+      instantVictory: null as string | null,
+    }));
+    let cancelled = false;
+    void ensureDraftCreate(sessionKey, () =>
+      createScore({
+        gameId: game._id,
+        playedAt: playedAtTs,
+        entries,
+        status: "in_progress",
+      }),
+    ).then((id) => {
+      if (!cancelled) setDraftId(id);
+    });
+    return () => {
+      cancelled = true;
+    };
+    // selectedKey: recreate only if roster changes before the draft id exists.
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional
+  }, [game?._id, draftId, selectedKey, sessionKey]);
+
+  const {
+    displayValues,
+    instantByPlayer,
+    setComponent,
+    focusCell,
+    blurCell,
+    isHighlighted,
+    flushCells,
+  } = useLiveScoreCells({
+    score,
+    components: game?.components ?? [],
+    enabled: Boolean(draftId && score && game),
+    setScoreComponent,
+  });
+
+  // Keep roster in sync without whole-document score RMW from the client.
+  useEffect(() => {
+    if (!draftId || !score) return;
+    const current = score.entries.map((e) => e.playerId);
+    if (
+      current.length === selected.length &&
+      current.every((id, i) => id === selected[i])
+    ) {
+      return;
+    }
+    void setScorePlayers(draftId, selected);
+  }, [draftId, score, selected, setScorePlayers]);
+
   const draft = useMemo(() => {
-    if (!game) return null;
+    if (!game || selected.length === 0) return null;
     return finalizeScore(
       selected.map((playerId) => ({
         playerId,
         componentScores: Object.fromEntries(
-          game.components.map((c) => [c, values[playerId]?.[c] ?? 0]),
+          game.components.map((c) => [c, displayValues[playerId]?.[c] ?? 0]),
         ),
         instantVictory: instantByPlayer[playerId] ?? null,
       })),
       game.winnerRule,
       game.components,
     );
-  }, [game, selected, values, instantByPlayer]);
-
-  const payload = useMemo(() => {
-    if (!game || !draft) {
-      return {
-        gameId: gameId ?? "",
-        playedAt: 0,
-        entries: [] as Array<{
-          playerId: string;
-          componentScores: Record<string, number>;
-          instantVictory: string | null;
-        }>,
-      };
-    }
-    return {
-      gameId: game._id,
-      playedAt: new Date(playedAt + "T12:00:00").getTime(),
-      entries: draft.entries.map(
-        ({ playerId, componentScores, instantVictory }) => ({
-          playerId,
-          componentScores,
-          instantVictory: instantVictory ?? null,
-        }),
-      ),
-    };
-  }, [game, gameId, playedAt, draft]);
-
-  const sessionKey = `new:${gameId ?? "unknown"}`;
-
-  const saveHint = useDraftAutosave({
-    enabled: Boolean(game) && selected.length > 0,
-    sessionKey,
-    draftId,
-    payload,
-    createScore,
-    updateScore,
-    onDraftId: setDraftId,
-  });
+  }, [game, selected, displayValues, instantByPlayer]);
 
   if (!game || !draft) {
     return (
@@ -122,41 +152,25 @@ export function NewScoreScreen() {
     });
   }
 
-  function setComponent(playerId: string, component: string, num: number) {
-    setValues((prev) => ({
-      ...prev,
-      [playerId]: {
-        ...(prev[playerId] ?? {}),
-        [component]: num,
-      },
-    }));
+  async function onPlayedAtChange(next: string) {
+    setPlayedAt(next);
+    if (!draftId) return;
+    const ts = new Date(next + "T12:00:00").getTime();
+    await setScorePlayedAt(draftId, ts);
   }
 
-  function setInstantVictory(playerId: string, label: string, on: boolean) {
-    setInstantByPlayer((prev) => {
-      const next: Record<string, string | null> = { ...prev };
-      if (!on) {
-        if (next[playerId] === label) next[playerId] = null;
-        return next;
-      }
-      // Only one player may hold an instant victory at a time.
-      for (const id of Object.keys(next)) next[id] = null;
-      next[playerId] = label;
-      return next;
-    });
+  async function setInstantVictory(playerId: string, label: string, on: boolean) {
+    if (!draftId) return;
+    await setScoreInstantVictory(draftId, playerId, on ? label : null);
   }
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
+    if (!draftId) return;
     setBusy(true);
     try {
-      const id =
-        draftId ??
-        (await ensureDraftCreate(sessionKey, () =>
-          createScore({ ...payload, status: "in_progress" }),
-        ));
-      if (!draftId) setDraftId(id);
-      await updateScore(id, { ...payload, status: "completed" });
+      await flushCells();
+      await setScoreStatus(draftId, "completed");
       releaseDraftCreate(sessionKey);
       navigate("/history");
     } finally {
@@ -165,15 +179,11 @@ export function NewScoreScreen() {
   }
 
   async function onSaveAndExit() {
+    if (!draftId) return;
     setBusy(true);
     try {
-      const id =
-        draftId ??
-        (await ensureDraftCreate(sessionKey, () =>
-          createScore({ ...payload, status: "in_progress" }),
-        ));
-      if (!draftId) setDraftId(id);
-      await updateScore(id, { ...payload, status: "in_progress" });
+      await flushCells();
+      await setScoreStatus(draftId, "in_progress");
       releaseDraftCreate(sessionKey);
       navigate("/");
     } finally {
@@ -205,7 +215,11 @@ export function NewScoreScreen() {
             <ArrowLeft size={16} aria-hidden /> Games
           </Link>
           <h1>{game.name}</h1>
-          {saveHint && <p className="muted tight">{saveHint} · draft</p>}
+          <p className="muted tight">
+            {draftId
+              ? "Live · both phones can edit this draft"
+              : "Starting draft…"}
+          </p>
         </div>
         {draftId && (
           <IconButton
@@ -224,7 +238,7 @@ export function NewScoreScreen() {
           <input
             type="date"
             value={playedAt}
-            onChange={(e) => setPlayedAt(e.target.value)}
+            onChange={(e) => void onPlayedAtChange(e.target.value)}
             required
           />
         </label>
@@ -290,7 +304,11 @@ export function NewScoreScreen() {
                         type="checkbox"
                         checked={instantByPlayer[playerId] === label}
                         onChange={(e) =>
-                          setInstantVictory(playerId, label, e.target.checked)
+                          void setInstantVictory(
+                            playerId,
+                            label,
+                            e.target.checked,
+                          )
                         }
                       />
                       {label}
@@ -300,23 +318,32 @@ export function NewScoreScreen() {
               )}
               <ComponentScoreFields
                 components={game.components}
-                values={values[playerId] ?? {}}
+                values={displayValues[playerId] ?? {}}
                 onChange={(component, n) =>
                   setComponent(playerId, component, n)
+                }
+                onFocusCell={(component) => focusCell(playerId, component)}
+                onBlurCell={blurCell}
+                isHighlighted={(component) =>
+                  isHighlighted(playerId, component)
                 }
               />
             </section>
           );
         })}
 
-        <button type="submit" className="btn-primary" disabled={busy}>
+        <button
+          type="submit"
+          className="btn-primary"
+          disabled={busy || !draftId}
+        >
           {busy ? "Saving…" : "Submit score"}
         </button>
         <button
           type="button"
           className="btn-secondary icon-inline"
-          disabled={busy}
-          onClick={onSaveAndExit}
+          disabled={busy || !draftId}
+          onClick={() => void onSaveAndExit()}
         >
           <Check size={16} aria-hidden /> Save and exit
         </button>
