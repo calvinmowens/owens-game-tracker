@@ -1,0 +1,344 @@
+/**
+ * Pure historical-import helpers (RTF/text parsing, date pairing, import keys).
+ * Mirrors scripts/historical/parse-scores-rtf.mjs without I/O or Convex.
+ */
+
+import { groupScoreComponents } from "./componentScores";
+
+export type ParsedRound =
+  | { kind: "split"; books: number; cards: number; total: number }
+  | { kind: "pipe-only"; books: number; cards: number; total: number }
+  | { kind: "single"; books: null; cards: null; total: number; raw: number }
+  | { kind: "unparsed"; raw: string };
+
+export type ParsedPlayer = {
+  rounds: ParsedRound[];
+  final: number | null;
+};
+
+export type ParsedGame = {
+  note: string | null;
+  players: Record<string, ParsedPlayer>;
+};
+
+const MONTHS: Record<string, number> = {
+  Jan: 0,
+  Feb: 1,
+  Mar: 2,
+  Apr: 3,
+  May: 4,
+  Jun: 5,
+  Jul: 6,
+  Aug: 7,
+  Sep: 8,
+  Sept: 8,
+  Oct: 9,
+  Nov: 10,
+  Dec: 11,
+};
+
+export function parseNum(tok: string): number {
+  return Number.parseInt(String(tok).replace(/,/g, "").replace(/\s/g, ""), 10);
+}
+
+export function parseRound(line: string): ParsedRound {
+  const s = line.trim();
+  let m = /^(-?[\d,]+)\s*\+\s*(-?[\d,]+)\s*(?:\|\s*(-?[\d,]+))?\s*$/.exec(s);
+  if (m) {
+    const books = parseNum(m[1]!);
+    const cards = parseNum(m[2]!);
+    const total = m[3] ? parseNum(m[3]) : books + cards;
+    return { kind: "split", books, cards, total };
+  }
+  m = /^(-?[\d,]+)\s*\|\s*(-?[\d,]+)\s*$/.exec(s);
+  if (m) {
+    const cards = parseNum(m[1]!);
+    const total = parseNum(m[2]!);
+    return { kind: "pipe-only", books: 0, cards, total };
+  }
+  m = /^(-?[\d,]+)\s*$/.exec(s);
+  if (m) {
+    const raw = parseNum(m[1]!);
+    return { kind: "single", books: null, cards: null, total: raw, raw };
+  }
+  return { kind: "unparsed", raw: s };
+}
+
+/** Strip RTF control words and return score-sheet lines starting at JENNA. */
+export function rtfToLines(raw: string): string[] {
+  const text = raw.replace(/\\'([0-9a-fA-F]{2})/g, (_, h: string) =>
+    String.fromCharCode(Number.parseInt(h, 16)),
+  );
+  const out: string[] = [];
+  for (const line of text.split(/\r?\n/)) {
+    let s = line.replace(/\\[a-zA-Z]+-?\d* ?/g, "");
+    s = s.replace(/[{}]/g, "").replace(/\u00a0/g, " ").trim();
+    s = s.replace(/\s+/g, " ");
+    if (s && s !== "\\") out.push(s);
+  }
+  const start = out.findIndex((l) => l.toUpperCase().startsWith("JENNA"));
+  return start >= 0 ? out.slice(start) : out;
+}
+
+export function parseGames(lines: string[]): ParsedGame[] {
+  const games: ParsedGame[] = [];
+  let i = 0;
+  let curNote: string | null = null;
+  while (i < lines.length) {
+    const l = lines[i]!;
+    if (/^_+$/.test(l) || l.startsWith("___")) {
+      i += 1;
+      continue;
+    }
+    const up = l.toUpperCase().trim();
+    if (up.startsWith("JENNA") || up.startsWith("CALVIN")) {
+      const game: ParsedGame = { note: curNote, players: {} };
+      curNote = null;
+      while (
+        i < lines.length &&
+        !/^_+$/.test(lines[i]!) &&
+        !lines[i]!.startsWith("___")
+      ) {
+        const name = lines[i]!.toUpperCase().trim();
+        if (name.startsWith("JENNA") || name.startsWith("CALVIN")) {
+          const who = name.startsWith("JENNA") ? "Jenna" : "Calvin";
+          i += 1;
+          const rounds: ParsedRound[] = [];
+          while (
+            i < lines.length &&
+            !/^_+$/.test(lines[i]!) &&
+            !lines[i]!.startsWith("___") &&
+            !lines[i]!.toUpperCase().startsWith("JENNA") &&
+            !lines[i]!.toUpperCase().startsWith("CALVIN")
+          ) {
+            if (/\d/.test(lines[i]!) || lines[i]!.trim().startsWith("-")) {
+              rounds.push(parseRound(lines[i]!));
+              i += 1;
+            } else break;
+          }
+          let body = rounds;
+          let final: number | null = null;
+          if (
+            rounds.length >= 2 &&
+            rounds[rounds.length - 1]!.kind === "single"
+          ) {
+            body = rounds.slice(0, -1);
+            const last = rounds[rounds.length - 1]!;
+            final = last.kind === "single" ? last.raw : null;
+          }
+          game.players[who] = { rounds: body, final };
+        } else break;
+      }
+      games.push(game);
+    } else {
+      curNote = l;
+      i += 1;
+    }
+  }
+  return games;
+}
+
+export type DateParts = {
+  day: number;
+  month: number;
+  year: number;
+  hour: number;
+  minute: number;
+};
+
+export function dateFromParts(parts: DateParts): Date {
+  return new Date(
+    parts.year,
+    parts.month,
+    parts.day,
+    parts.hour,
+    parts.minute,
+    0,
+    0,
+  );
+}
+
+/** Parse one timestamp line; year optional when `defaultYear` is set. */
+export function parseDateLineParts(
+  s: string,
+  defaultYear: number | null = null,
+): DateParts {
+  const cleaned = s.trim().replace(/\bSept\b/, "Sep");
+  let m =
+    /^(\d{1,2})\s+([A-Za-z]+)\s+(\d{4}),\s+(\d{1,2}):(\d{2})$/.exec(cleaned);
+  if (m) {
+    const month = MONTHS[m[2]!];
+    if (month === undefined) throw new Error(`Bad month in date: ${s}`);
+    return {
+      day: Number(m[1]),
+      month,
+      year: Number(m[3]),
+      hour: Number(m[4]),
+      minute: Number(m[5]),
+    };
+  }
+  m = /^(\d{1,2})\s+([A-Za-z]+),\s+(\d{1,2}):(\d{2})$/.exec(cleaned);
+  if (m) {
+    const month = MONTHS[m[2]!];
+    if (month === undefined) throw new Error(`Bad month in date: ${s}`);
+    if (defaultYear === null) {
+      throw new Error(`Bad date (missing year): ${s}`);
+    }
+    return {
+      day: Number(m[1]),
+      month,
+      year: defaultYear,
+      hour: Number(m[3]),
+      minute: Number(m[4]),
+    };
+  }
+  throw new Error(`Bad date: ${s}`);
+}
+
+/**
+ * Parse date lines with optional year rollover. Pass lines in oldest-first
+ * order so yearless rows inherit the prior year and roll forward when month
+ * goes backward (e.g. Dec 2025 → Jan → 2026).
+ */
+export function parseDateLinesOldestFirst(dateLines: string[]): Date[] {
+  const dates: Date[] = [];
+  let carryYear: number | null = null;
+  let prevMonth: number | null = null;
+  for (const line of dateLines) {
+    const withYear = /^(\d{1,2})\s+([A-Za-z]+)\s+(\d{4}),/.test(
+      line.trim().replace(/\bSept\b/, "Sep"),
+    );
+    let year = carryYear;
+    if (withYear) {
+      const p = parseDateLineParts(line);
+      year = p.year;
+    } else if (year === null) {
+      throw new Error(`Yearless date before any dated line: ${line}`);
+    } else if (prevMonth !== null) {
+      const monthTok = line.trim().replace(/\bSept\b/, "Sep").split(/\s+/)[1];
+      const monthName = monthTok?.replace(/,$/, "") ?? "";
+      const month = MONTHS[monthName];
+      if (month !== undefined && month < prevMonth) {
+        year += 1;
+      }
+    }
+    const p = parseDateLineParts(line, year);
+    dates.push(dateFromParts(p));
+    carryYear = p.year;
+    prevMonth = p.month;
+  }
+  return dates;
+}
+
+function tryParseDatesOldestFirst(linesOldestFirst: string[]): Date[] | null {
+  try {
+    const parsed = parseDateLinesOldestFirst(linesOldestFirst);
+    const monotonic = parsed.every(
+      (d, i) => i === 0 || parsed[i - 1]!.getTime() <= d.getTime(),
+    );
+    return monotonic ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Prefer newest-first in the file (common export); fall back to oldest-first.
+ * Returned dates are always oldest-first.
+ */
+export function parseDatesFromLines(dateLines: string[]): {
+  dates: Date[];
+  newestFirst: boolean;
+} {
+  const reversed = tryParseDatesOldestFirst([...dateLines].reverse());
+  if (reversed) {
+    return { dates: reversed, newestFirst: true };
+  }
+  const forward = tryParseDatesOldestFirst([...dateLines]);
+  if (!forward) {
+    throw new Error(
+      "Could not parse dates (ordering or yearless rows ambiguous).",
+    );
+  }
+  return { dates: forward, newestFirst: false };
+}
+
+/** Scoring-line keys for one round, taken from the catalog (not hard-coded names). */
+export function componentKeysForRound(
+  components: string[],
+  roundIndex: number,
+): string[] {
+  const groups = groupScoreComponents(components);
+  const grouped = groups.filter((g) => g.heading);
+  if (grouped.length > 0) {
+    return grouped[roundIndex]?.fields.map((f) => f.key) ?? [];
+  }
+  const key = components[roundIndex];
+  return key ? [key] : [];
+}
+
+/**
+ * Map one parsed score line onto this game's component keys.
+ * Split/pipe: first key = books, second = cards.
+ * Lone number: last key gets the value, earlier keys 0 (books-empty / cards-only).
+ */
+export function mapRoundToScores(
+  round: ParsedRound,
+  roundIndex: number,
+  components: string[],
+): Record<string, number> {
+  const keys = componentKeysForRound(components, roundIndex);
+  if (keys.length === 0) return {};
+
+  if (round.kind === "split" || round.kind === "pipe-only") {
+    if (keys.length === 1) {
+      return { [keys[0]!]: round.total };
+    }
+    return {
+      [keys[0]!]: round.books,
+      [keys[1]!]: round.cards,
+    };
+  }
+  if (round.kind === "single") {
+    const out: Record<string, number> = {};
+    for (let i = 0; i < keys.length; i += 1) {
+      out[keys[i]!] = i === keys.length - 1 ? round.raw : 0;
+    }
+    return out;
+  }
+  return Object.fromEntries(keys.map((k) => [k, 0]));
+}
+
+export function scoresFromPlayerRounds(
+  rounds: ParsedRound[],
+  components: string[],
+): Record<string, number> {
+  const componentScores: Record<string, number> = {};
+  for (let i = 0; i < rounds.length; i += 1) {
+    Object.assign(
+      componentScores,
+      mapRoundToScores(rounds[i]!, i, components),
+    );
+  }
+  return componentScores;
+}
+
+export function makeImportKey(batch: string, gameNumber1Based: number): string {
+  return `${batch}:${gameNumber1Based}`;
+}
+
+export function pairRoundCountsWithDates<T>(
+  datesOldestFirst: T[],
+  roundCounts: number[],
+): {
+  segments: Array<{ dates: T[]; incomplete: boolean }>;
+  leftover: T[];
+} {
+  let cursor = 0;
+  const segments = roundCounts.map((count) => {
+    const dates = datesOldestFirst.slice(cursor, cursor + count);
+    cursor += count;
+    return { dates, incomplete: dates.length < count };
+  });
+  return { segments, leftover: datesOldestFirst.slice(cursor) };
+}

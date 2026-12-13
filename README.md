@@ -54,7 +54,7 @@ If `VITE_APP_PASSWORD` is set, the app shows a couple photo + password form befo
 
 ```bash
 npm run build      # typecheck + production build
-npm test           # unit tests
+npm test           # unit tests (run this before deploying)
 npm run preview    # serve dist/
 ```
 

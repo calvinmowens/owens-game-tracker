@@ -9,6 +9,7 @@ import { PlayerAvatar } from "../components/PlayerAvatar";
 import { useData } from "../data/DataProvider";
 import { isInProgress } from "../data/types";
 import { filterScores, type DateRangeKey } from "../lib/analytics";
+import { formatHistoryDate } from "../lib/dates";
 
 const PAGE_SIZE = 40;
 
@@ -102,15 +103,7 @@ export function HistoryScreen() {
                               In progress
                             </span>
                           ) : (
-                            new Date(score.playedAt).toLocaleDateString(
-                              undefined,
-                              {
-                                weekday: "short",
-                                month: "short",
-                                day: "numeric",
-                                year: "numeric",
-                              },
-                            )
+                            formatHistoryDate(score.playedAt)
                           )}
                         </div>
                       </div>

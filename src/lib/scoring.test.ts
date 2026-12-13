@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { SEED_GAMES } from "../data/seedGames";
 import {
   computeTotal,
   computeWinners,
@@ -92,46 +93,36 @@ describe("computeWinners", () => {
 });
 
 describe("finalizeScore", () => {
-  it("fills totals and winners for Hand & Foot style rounds", () => {
-    const components = [
-      "Round 1 Books & bonus points",
-      "Round 1 Card points",
-      "Round 2 Books & bonus points",
-      "Round 2 Card points",
-      "Round 3 Books & bonus points",
-      "Round 3 Card points",
-      "Round 4 Books & bonus points",
-      "Round 4 Card points",
-    ];
-    // Legacy single-round keys still total correctly via normalize.
-    const result = finalizeScore(
-      [
-        {
-          playerId: "calvin",
-          componentScores: {
-            "Round 1": 500,
-            "Round 2": 600,
-            "Round 3": 400,
-            "Round 4": 700,
-          },
-        },
-        {
-          playerId: "jenna",
-          componentScores: {
-            "Round 1": 450,
-            "Round 2": 650,
-            "Round 3": 500,
-            "Round 4": 800,
-          },
-        },
-      ],
-      "highest",
-      components,
-    );
-
-    expect(result.entries[0].total).toBe(2200);
-    expect(result.entries[1].total).toBe(2400);
-    expect(result.winnerIds).toEqual(["jenna"]);
+  it("sums every seed game's components (names read from the catalog)", () => {
+    for (const game of SEED_GAMES) {
+      const calvinScores = Object.fromEntries(
+        game.components.map((name, i) => [name, (i + 1) * 10]),
+      );
+      const jennaScores = Object.fromEntries(
+        game.components.map((name, i) => [name, (i + 1) * 11]),
+      );
+      const calvinTotal = game.components.reduce(
+        (sum, _, i) => sum + (i + 1) * 10,
+        0,
+      );
+      const jennaTotal = game.components.reduce(
+        (sum, _, i) => sum + (i + 1) * 11,
+        0,
+      );
+      const result = finalizeScore(
+        [
+          { playerId: "calvin", componentScores: calvinScores },
+          { playerId: "jenna", componentScores: jennaScores },
+        ],
+        game.winnerRule,
+        game.components,
+      );
+      expect(result.entries[0]?.total, game.name).toBe(calvinTotal);
+      expect(result.entries[1]?.total, game.name).toBe(jennaTotal);
+      expect(result.winnerIds, game.name).toEqual(
+        game.winnerRule === "lowest" ? ["calvin"] : ["jenna"],
+      );
+    }
   });
 
   it("works with withTotals helper", () => {
