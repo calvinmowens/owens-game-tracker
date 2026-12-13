@@ -29,6 +29,7 @@ export const SEED_AVG_PLAY_MINUTES: Record<string, number> = {
   Catan: 75,
   "Desperate Oasis": 25,
   Doomlings: 45,
+  "Five Crowns": 30,
   "Fruit Boss": 30,
   "Hand & Foot": 90,
   Jaipur: 30,
@@ -95,12 +96,19 @@ export const SEED_GAMES: GameInput[] = (
     {
       name: "Desperate Oasis",
       imageUrl: gameArtPath("Desperate Oasis"),
-      components: ["Oasis cards", "Palm tokens"],
+      components: [
+        "Round 1 oasis cards",
+        "Round 1 palm tokens",
+        "Round 2 oasis cards",
+        "Round 2 palm tokens",
+        "Round 3 oasis cards",
+        "Round 3 palm tokens",
+      ],
       minPlayers: 2,
       maxPlayers: 2,
       winnerRule: "highest",
       notes:
-        "After 3 rounds: sum claimed oasis card values + 1 VP per palm token. VERIFY with your rulebook if you prefer per-round lines.",
+        "Three rounds. Each round: oasis card values + 1 VP per palm token.",
     },
     {
       name: "Doomlings",
@@ -111,6 +119,28 @@ export const SEED_GAMES: GameInput[] = (
       winnerRule: "highest",
       notes:
         "Enter the combined final score (catastrophe gold + trait faces + bonuses).",
+    },
+    {
+      name: "Five Crowns",
+      imageUrl: gameArtPath("Five Crowns"),
+      components: [
+        "Round 1",
+        "Round 2",
+        "Round 3",
+        "Round 4",
+        "Round 5",
+        "Round 6",
+        "Round 7",
+        "Round 8",
+        "Round 9",
+        "Round 10",
+        "Round 11",
+      ],
+      minPlayers: 2,
+      maxPlayers: 2,
+      winnerRule: "lowest",
+      notes:
+        "Eleven rounds (3s through Kings). Enter each round’s points; lowest total wins.",
     },
     {
       name: "Fruit Boss",

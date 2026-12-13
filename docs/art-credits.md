@@ -15,6 +15,7 @@ Cover PNGs remain in the repo for `GAME_ICON_STYLE = 'cover'`:
 | Catan | [English Wikipedia](https://en.wikipedia.org/wiki/Catan) (`Catan-2015-boxart.jpg`) | Catan Studio / Kosmos |
 | Desperate Oasis | [Weast Coast product photos](https://weastcoast.games/products/desperate-oasis) (Shopify CDN `Oasis_Ecomm_2.jpg`) | Box front cropped from product shot |
 | Doomlings | [Doomlings Base Game Remastered](https://www.doomlings.com/products/base-game) (Shopify CDN `Doomlings_2026Remastered_Box0.jpg`) | Official remastered box |
+| Five Crowns | — (initials icon) | Royal navy accent `#1e3a8a`; no cover crop in repo yet |
 | Fruit Boss | [Weast Coast product photos](https://weastcoast.games/products/fruit-boss) (Shopify CDN `FruitBoss_Web_8_hero.jpg`) | Box front cropped from hero shot |
 | Hand & Foot | [Gray Dog Games](https://www.graydoggames.com/products/hand-foot-remastered-game) (Shopify CDN packaging PNG) | Hand & Foot Remastered packaging |
 | Jaipur | — (initials icon) | Saffron accent `#c45a12` (classic box); no cover crop in repo yet |

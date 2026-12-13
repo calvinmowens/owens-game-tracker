@@ -68,6 +68,15 @@ export function normalizeComponentScores(
     return next;
   }
 
+  // Desperate Oasis: legacy flat totals → Round 1 lines (newer rounds stay 0).
+  if (
+    components.includes("Round 1 oasis cards") &&
+    components.includes("Round 1 palm tokens")
+  ) {
+    copyIfMissing(next, "Oasis cards", "Round 1 oasis cards");
+    copyIfMissing(next, "Palm tokens", "Round 1 palm tokens");
+  }
+
   if (!isHandFootSplitComponents(components)) return next;
 
   for (const round of HAND_FOOT_ROUNDS) {

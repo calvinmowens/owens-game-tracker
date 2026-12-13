@@ -22,6 +22,7 @@ describe("game initials icons", () => {
     expect(gameInitials("Lost Cities")).toBe("LC");
     expect(gameInitials("Catan")).toBe("CAT");
     expect(gameInitials("Jaipur")).toBe("JAI");
+    expect(gameInitials("Five Crowns")).toBe("5C");
   });
 
   it("keeps initials to at most 3 characters", () => {
