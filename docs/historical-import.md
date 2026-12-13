@@ -44,7 +44,9 @@ Each imported score stores an `importKey` (e.g. `hand-and-foot-1:42`). Rerunning
    node scripts/historical/run-import.mjs scripts/historical/hand-and-foot.json --prod
    ```
 
-   The runner refuses provisional dates unless you pass `--allow-provisional-dates`.
+   The runner refuses when date/round counts do not reconcile unless you pass `--allow-provisional-dates` (Calvin approved ignoring **26 leftover** timestamps for batch `hand-and-foot-1`).
+
+   Stored **totals** always come from summing `componentScores` on the server at import time — never from the RTF’s per-player final line.
 
 ## Component mapping (Hand & Foot)
 
