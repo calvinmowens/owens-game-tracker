@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { readableInkColor } from "../data/artConfig";
 import {
   defaultPlayerColor,
   normalizeHexColor,
@@ -21,5 +22,14 @@ describe("playerColor", () => {
     expect(normalizeHexColor("#abc")).toBe("#aabbcc");
     expect(normalizeHexColor("A1B2C3")).toBe("#a1b2c3");
     expect(normalizeHexColor("bad")).toBeNull();
+  });
+
+  it("darkens light resolved colors so ink stays readable", () => {
+    const ink = readableInkColor(resolvePlayerColor("#facc15", 0));
+    expect(ink.toLowerCase()).toMatch(/^#[0-9a-f]{6}$/);
+    expect(ink.toLowerCase()).not.toBe("#facc15");
+    expect(readableInkColor(resolvePlayerColor("#1a1a1a")).toLowerCase()).toBe(
+      "#1a1a1a",
+    );
   });
 });

@@ -42,9 +42,11 @@ export function filterScores(
     gameIds: string[] | null;
     /** When true, in-progress drafts are included (History tab). */
     includeDrafts?: boolean;
+    /** Injected clock for tests; defaults to now. */
+    now?: number;
   },
 ): Score[] {
-  const start = rangeStart(opts.range);
+  const start = rangeStart(opts.range, opts.now);
   return scores.filter((s) => {
     if (!opts.includeDrafts && !isCompleted(s)) return false;
     if (start !== null && s.playedAt < start) return false;

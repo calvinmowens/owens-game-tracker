@@ -11,6 +11,7 @@ import {
   type Game,
   type Score,
 } from "../data/types";
+import { formatDraftStarted } from "../lib/dates";
 
 export function LogScreen() {
   const { games, scores, players, mode, deleteScore } = useData();
@@ -41,7 +42,7 @@ export function LogScreen() {
       .map((e) => players.find((p) => p._id === e.playerId)?.name)
       .filter(Boolean)
       .join(", ");
-    const when = formatDraftTime(score.playedAt);
+    const when = formatDraftStarted(score.playedAt);
     return [names || "No players", when].filter(Boolean).join(" · ");
   }
 
@@ -212,12 +213,4 @@ export function LogScreen() {
       )}
     </div>
   );
-}
-
-function formatDraftTime(ts: number): string {
-  const d = new Date(ts);
-  return `Started ${d.toLocaleDateString(undefined, {
-    month: "short",
-    day: "numeric",
-  })}`;
 }

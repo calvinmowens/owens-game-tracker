@@ -33,8 +33,7 @@ src/
   screens/              One file per screen
   components/           Shared UI (nav, art, avatars)
   data/                 Shared types, seed games, local demo store
-  lib/scoring.ts        Pure total/winner math (unit tested)
-  lib/analytics.ts      Filters + head-to-head helpers
+  lib/                  Pure helpers + `*.test.ts` unit tests
 docs/how-it-works.md    This file
 ```
 
@@ -132,7 +131,41 @@ No server routes are required on Vercel for this app; it’s a static SPA talkin
 
 ## Tests
 
-`src/lib/scoring.test.ts` covers totals, highest/lowest winners, and ties. Run `npm test`.
+These are **unit tests**: tiny automatic checks that run on your computer in a few seconds. They do **not** open the website, talk to Convex, or use the internet. Think of them as a calculator double-check for the app’s rules — so a layout tweak doesn’t accidentally change who won, or import the same old game twice.
+
+### How to run them
+
+```bash
+npm test
+```
+
+That is the command to run **before deploying** (Vercel or Convex). It should finish in a few seconds and print that every test passed.
+
+While you are editing, `npm run test:watch` re-runs the checks each time you save.
+
+GitHub also runs `npm test` on every push (see `.github/workflows/test.yml`) so a broken rule is caught before it ships.
+
+### What each group protects
+
+| Group | What it watches for |
+|------|---------------------|
+| **Score totals** | Each scoring line (and each round) adds up to the game total. |
+| **Winners and ties** | Highest or lowest score wins; a tie lists both players; instant victories (like 7 Wonders Duel) beat points. |
+| **Win streaks** | Current streak and high streak, including when you filter to one game or a date range. |
+| **Analytics** | Picking a game or a date range changes which plays count toward wins, win rate, and head-to-head. |
+| **Player colors** | Chart colors (`resolvePlayerColor`) and making a neon swatch dark enough to read as text (`readableInkColor`). |
+| **Dates** | How play dates show up in History and on in-progress Log cards. |
+| **Historical import** | Old score sheets: unique `importKey` so a rerun does not duplicate a game; dates paired to rounds; RTF/text lines parsed with small sample sheets. JSON files in `scripts/historical` must have dates, scores for every player, unique keys, and totals that add up. |
+| **Game catalog** | Every seeded game has a unique name, at least one scoring line, and no duplicated scoring-line names. Tests **read those line names from the seed** instead of hard-coding them, so renaming a component does not force a test rewrite. |
+
+### How to add a new test
+
+1. Open the `*.test.ts` file next to the code (for example `src/lib/scoring.test.ts`), or add a new file named `something.test.ts` under `src/`.
+2. Copy an existing `it("does a thing", () => { … })` block and change the names and numbers.
+3. Run `npm test`. If something fails, either the code or the test is wrong — fix it and run `npm test` again.
+4. Run `npm test` once more before you deploy.
+
+You do not need to click through the app for this safety net. `npm test` is enough.
 
 ## What you still do by hand
 

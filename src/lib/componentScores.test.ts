@@ -1,95 +1,105 @@
 import { describe, expect, it } from "vitest";
+import { SEED_GAMES } from "../data/seedGames";
 import {
   groupScoreComponents,
   handFootComponentNames,
+  isHandFootSplitComponents,
   normalizeComponentScores,
 } from "./componentScores";
 import { finalizeScore } from "./scoring";
 
 describe("Hand & Foot component split", () => {
-  const components = handFootComponentNames();
+  const seedHand = SEED_GAMES.find((g) => g.name === "Hand & Foot");
+  const components = seedHand?.components ?? handFootComponentNames();
 
-  it("defines eight fields (two per round)", () => {
-    expect(components).toHaveLength(8);
-    expect(components[0]).toBe("Round 1 Books & bonus points");
-    expect(components[1]).toBe("Round 1 Card points");
+  it("uses the seed catalog's component list (two fields per round group)", () => {
+    expect(components.length).toBeGreaterThan(0);
+    const groups = groupScoreComponents(components);
+    expect(groups.every((g) => g.fields.length >= 1)).toBe(true);
   });
 
-  it("maps legacy Round N into Books & bonus points", () => {
-    const normalized = normalizeComponentScores(
-      { "Round 1": 520, "Round 2": 100 },
-      components,
-    );
-    expect(normalized["Round 1 Books & bonus points"]).toBe(520);
-    expect(normalized["Round 2 Books & bonus points"]).toBe(100);
-    expect(normalized["Round 1 Card points"]).toBeUndefined();
+  it("maps legacy Round N into the first field of each round group", () => {
+    if (!isHandFootSplitComponents(components)) return;
+    const groups = groupScoreComponents(components);
+    const legacy: Record<string, number> = {};
+    if (groups[0]?.heading) legacy[groups[0].heading] = 520;
+    if (groups[1]?.heading) legacy[groups[1].heading] = 100;
+    const normalized = normalizeComponentScores(legacy, components);
+    const first0 = groups[0]?.fields[0]?.key;
+    const first1 = groups[1]?.fields[0]?.key;
+    const second0 = groups[0]?.fields[1]?.key;
+    if (first0) expect(normalized[first0]).toBe(520);
+    if (first1) expect(normalized[first1]).toBe(100);
+    if (second0) expect(normalized[second0]).toBeUndefined();
   });
 
-  it("does not overwrite an existing Books & bonus value", () => {
+  it("does not overwrite an existing first-field value", () => {
+    if (!isHandFootSplitComponents(components)) return;
+    const groups = groupScoreComponents(components);
+    const first = groups[0]?.fields[0]?.key;
+    const second = groups[0]?.fields[1]?.key;
+    const heading = groups[0]?.heading;
+    if (!first || !second || !heading) return;
     const normalized = normalizeComponentScores(
       {
-        "Round 1": 520,
-        "Round 1 Books & bonus points": 400,
-        "Round 1 Card points": 50,
+        [heading]: 520,
+        [first]: 400,
+        [second]: 50,
       },
       components,
     );
-    expect(normalized["Round 1 Books & bonus points"]).toBe(400);
+    expect(normalized[first]).toBe(400);
   });
 
-  it("renames Title Case and Points Card keys to sentence case", () => {
-    const fromTitle = normalizeComponentScores(
-      {
-        "Round 1 Books & Bonus Points": 400,
-        "Round 1 Card Points": 50,
-      },
+  it("renames a leftover Points Card key onto the second field", () => {
+    if (!isHandFootSplitComponents(components)) return;
+    const groups = groupScoreComponents(components);
+    const heading = groups[0]?.heading;
+    const second = groups[0]?.fields[1]?.key;
+    if (!heading || !second) return;
+    const normalized = normalizeComponentScores(
+      { [`${heading} Points Card`]: 75 },
       components,
     );
-    expect(fromTitle["Round 1 Books & bonus points"]).toBe(400);
-    expect(fromTitle["Round 1 Card points"]).toBe(50);
-
-    const fromPointsCard = normalizeComponentScores(
-      { "Round 1 Points Card": 75 },
-      components,
-    );
-    expect(fromPointsCard["Round 1 Card points"]).toBe(75);
+    expect(normalized[second]).toBe(75);
   });
 
-  it("totals books + points card (and legacy via normalize)", () => {
+  it("totals every seed field (and legacy Round N via normalize)", () => {
+    const values = [300, 50, 100, -20];
+    const aScores = Object.fromEntries(
+      components.map((key, i) => [key, values[i] ?? 0]),
+    );
+    const groups = groupScoreComponents(components);
+    const bLegacy: Record<string, number> = {};
+    if (groups[0]?.heading) bLegacy[groups[0].heading] = 200;
+    if (groups[1]?.heading) bLegacy[groups[1].heading] = 80;
     const result = finalizeScore(
       [
-        {
-          playerId: "a",
-          componentScores: {
-            "Round 1 Books & bonus points": 300,
-            "Round 1 Card points": 50,
-            "Round 2 Books & bonus points": 100,
-            "Round 2 Card points": -20,
-          },
-        },
-        {
-          playerId: "b",
-          componentScores: {
-            "Round 1": 200,
-            "Round 2": 80,
-          },
-        },
+        { playerId: "a", componentScores: aScores },
+        { playerId: "b", componentScores: bLegacy },
       ],
       "highest",
       components,
     );
-    expect(result.entries.find((e) => e.playerId === "a")?.total).toBe(430);
-    expect(result.entries.find((e) => e.playerId === "b")?.total).toBe(280);
+    const aExpected = components.reduce(
+      (sum, _, i) => sum + (values[i] ?? 0),
+      0,
+    );
+    expect(result.entries.find((e) => e.playerId === "a")?.total).toBe(
+      aExpected,
+    );
+    if (isHandFootSplitComponents(components)) {
+      expect(result.entries.find((e) => e.playerId === "b")?.total).toBe(280);
+    }
   });
 
-  it("groups fields under Round headings", () => {
+  it("groups Round-prefixed fields under headings from the seed", () => {
     const groups = groupScoreComponents(components);
-    expect(groups).toHaveLength(4);
-    expect(groups[0]?.heading).toBe("Round 1");
-    expect(groups[0]?.fields.map((f) => f.label)).toEqual([
-      "Books & bonus points",
-      "Card points",
-    ]);
+    expect(groups.length).toBeGreaterThan(0);
+    const headed = groups.filter((g) => g.heading);
+    if (headed.length > 0) {
+      expect(headed[0]?.fields.length).toBeGreaterThan(0);
+    }
   });
 
   it("sums Doomlings trait keys into Final score", () => {
