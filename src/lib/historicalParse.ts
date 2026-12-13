@@ -436,6 +436,56 @@ export function makeImportKey(batch: string, gameNumber1Based: number): string {
   return `${batch}:${gameNumber1Based}`;
 }
 
+/**
+ * Paper score-card row order (not the seed array order — wonders sits
+ * above progress tokens on the card).
+ */
+export const DUEL_CARD_ROW_COMPONENTS = [
+  "Blue cards",
+  "Green cards",
+  "Yellow cards",
+  "Purple cards",
+  "Wonders",
+  "Progress tokens",
+  "Coins (VP)",
+  "Military",
+] as const;
+
+export function duelCardToComponentScores(
+  values: number[],
+): Record<string, number> {
+  if (values.length !== DUEL_CARD_ROW_COMPONENTS.length) {
+    throw new Error(
+      `Expected ${DUEL_CARD_ROW_COMPONENTS.length} Duel rows, got ${values.length}`,
+    );
+  }
+  const out: Record<string, number> = {};
+  for (let i = 0; i < DUEL_CARD_ROW_COMPONENTS.length; i += 1) {
+    out[DUEL_CARD_ROW_COMPONENTS[i]!] = values[i]!;
+  }
+  return out;
+}
+
+/** First game of a day at 19:00; later same-day games +30 minutes each. */
+export function duelPlayedAt(
+  isoDate: string,
+  indexOnThatDay: number,
+): number {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate);
+  if (!m) throw new Error(`Bad card date: ${isoDate}`);
+  const hour = 19;
+  const minute = indexOnThatDay * 30;
+  return new Date(
+    Number(m[1]),
+    Number(m[2]) - 1,
+    Number(m[3]),
+    hour + Math.floor(minute / 60),
+    minute % 60,
+    0,
+    0,
+  ).getTime();
+}
+
 export function pairRoundCountsWithDates<T>(
   datesOldestFirst: T[],
   roundCounts: number[],

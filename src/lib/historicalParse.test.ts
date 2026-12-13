@@ -12,6 +12,9 @@ import {
   rtfToLines,
   scoresFromPlayerRounds,
   scoresFromPlusChain,
+  duelCardToComponentScores,
+  duelPlayedAt,
+  DUEL_CARD_ROW_COMPONENTS,
 } from "./historicalParse";
 
 function seedComponents(gameName: string): string[] {
@@ -225,5 +228,26 @@ ________`;
     expect(segments[0]?.dates[0]?.getHours()).toBe(12);
     expect(leftover).toHaveLength(1);
     expect(makeImportKey("fixture-batch", 1)).toBe("fixture-batch:1");
+  });
+});
+
+describe("7 Wonders Duel paper cards", () => {
+  it("maps card rows by meaning (wonders before progress tokens)", () => {
+    const components = seedComponents("7 Wonders Duel");
+    for (const name of DUEL_CARD_ROW_COMPONENTS) {
+      expect(components).toContain(name);
+    }
+    const scores = duelCardToComponentScores([31, 5, 6, 16, 9, 0, 13, 5]);
+    expect(scores["Wonders"]).toBe(9);
+    expect(scores["Progress tokens"]).toBe(0);
+    expect(computeTotal(scores, components)).toBe(85);
+  });
+
+  it("staggers same-day games by 30 minutes after 19:00", () => {
+    const a = duelPlayedAt("2026-11-30", 0);
+    const b = duelPlayedAt("2026-11-30", 1);
+    expect(b - a).toBe(30 * 60 * 1000);
+    expect(new Date(a).getHours()).toBe(19);
+    expect(new Date(b).getMinutes()).toBe(30);
   });
 });

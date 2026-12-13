@@ -12,6 +12,7 @@ scripts/historical/
   hand-and-foot-2.json      # Batch 2 (7 games)
   fruit-boss.json           # Fruit Boss batch 1
   jaipur.json               # Jaipur batch 1
+  7-wonders-duel.json       # 7 Wonders Duel batch 1
 convex/importHistorical.ts  # Idempotent mutation (keyed by importKey)
 ```
 
@@ -96,6 +97,19 @@ node scripts/historical/parse-scores-rtf.mjs \
 ```
 
 Date segments are **4 timestamps per game**. Missing later rounds are stored as **0**. Leftovers ignored with `--allow-provisional-dates`.
+
+## 7 Wonders Duel workflow
+
+Paper score cards (no dates file). Build from a transcription JSON:
+
+```bash
+node scripts/historical/build-7-wonders-duel.mjs \
+  /path/to/7-wonders-duel-scores.json \
+  scripts/historical/7-wonders-duel.json \
+  docs/7-wonders-duel-import-verification.md
+```
+
+`playedAt` is the date on the card at **19:00**, plus **30 minutes** for a later game the same day. Eight card rows map onto the seed components **by meaning** (wonders before progress tokens on the card). Instant victories use `instantVictory: "Military victory"` when noted.
 
 ## Reusing for another game
 
