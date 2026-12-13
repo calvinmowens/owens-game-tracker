@@ -118,7 +118,7 @@ export function LogScreen() {
           <p className="banner">
             No games yet
             {mode === "convex"
-              ? " — from the repo root run `npx convex run seed:seedAll --prod`, then refresh."
+              ? " — seed is still loading; refresh in a moment if this sticks."
               : "."}{" "}
             Or add one under Manage games.
           </p>
