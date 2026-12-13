@@ -13,6 +13,15 @@ describe("SEED_GAMES catalog integrity", () => {
     expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b)));
   });
 
+  it("gives Jaipur four round lines like Fruit Boss", () => {
+    expect(SEED_GAMES.find((g) => g.name === "Jaipur")!.components).toEqual([
+      "Round 1",
+      "Round 2",
+      "Round 3",
+      "Round 4",
+    ]);
+  });
+
   it("gives every game at least one scoring component", () => {
     for (const game of SEED_GAMES) {
       expect(game.components.length, game.name).toBeGreaterThan(0);

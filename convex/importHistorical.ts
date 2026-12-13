@@ -140,3 +140,25 @@ export const importBatch = mutation({
     };
   },
 });
+
+/**
+ * Delete scores whose importKey starts with `prefix` (e.g. "jaipur-1:").
+ * For correcting a historical batch. Never called from seed:seedAll.
+ */
+export const removeByImportPrefix = mutation({
+  args: { prefix: v.string() },
+  handler: async (ctx, { prefix }) => {
+    if (!prefix.includes(":")) {
+      throw new Error('prefix must look like "jaipur-1:"');
+    }
+    const scores = await ctx.db.query("scores").collect();
+    let removed = 0;
+    for (const score of scores) {
+      if (score.importKey && score.importKey.startsWith(prefix)) {
+        await ctx.db.delete(score._id);
+        removed += 1;
+      }
+    }
+    return { ok: true, prefix, removed };
+  },
+});

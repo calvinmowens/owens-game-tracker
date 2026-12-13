@@ -121,12 +121,11 @@ const GAMES = [
     imageUrl: "/games/jaipur.png",
     accentColor: "#c45a12",
     avgPlayMinutes: 30,
-    components: ["Round 1", "Round 2", "Round 3"],
+    components: ["Round 1", "Round 2", "Round 3", "Round 4"],
     minPlayers: 2,
     maxPlayers: 2,
     winnerRule: "highest" as const,
-    notes:
-      "Best of three rounds. Enter each round’s rupees; higher combined total wins.",
+    notes: "Four-round game. Enter each round’s rupees; higher total wins.",
   },
   {
     name: "Lost Cities",

@@ -375,7 +375,7 @@ export function mapRoundToScores(
   return Object.fromEntries(keys.map((k) => [k, 0]));
 }
 
-/** How many round slots this catalog uses (Hand & Foot: 4 headings; Jaipur: 3). */
+/** How many round slots this catalog uses (Hand & Foot: 4 headings; Jaipur: 4). */
 export function catalogRoundCount(components: string[]): number {
   const groups = groupScoreComponents(components);
   const grouped = groups.filter((g) => g.heading);
@@ -384,8 +384,8 @@ export function catalogRoundCount(components: string[]): number {
 }
 
 /**
- * Map plus-chain addends onto sequential catalog rounds. Extra addends are
- * returned (not stored) so Jaipur's 3-round sheet can flag a 4th number.
+ * Map plus-chain addends onto sequential catalog rounds. Extra addends
+ * beyond the catalog are returned (not stored).
  */
 export function scoresFromPlusChain(
   parts: number[],

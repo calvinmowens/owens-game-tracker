@@ -91,8 +91,9 @@ describe("RTF / text score parsing", () => {
     expect(chain.fileFinal).toBe(236);
   });
 
-  it("maps Jaipur plus-chains onto Round 1–3 and flags a 4th addend", () => {
+  it("maps Jaipur plus-chains onto Round 1–4", () => {
     const components = seedComponents("Jaipur");
+    expect(components).toEqual(["Round 1", "Round 2", "Round 3", "Round 4"]);
     const three = scoresFromPlayerRounds(
       [parseRound("78 + 83 + 75 = 236")],
       components,
@@ -108,9 +109,10 @@ describe("RTF / text score parsing", () => {
       "Round 1": 80,
       "Round 2": 66,
       "Round 3": 60,
+      "Round 4": 77,
     });
-    expect(extra).toEqual([77]);
-    expect(computeTotal(componentScores, components)).toBe(206);
+    expect(extra).toEqual([]);
+    expect(computeTotal(componentScores, components)).toBe(283);
   });
 });
 

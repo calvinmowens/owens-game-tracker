@@ -81,7 +81,7 @@ Each addend is **Round 1–4**. The `=` total is ignored. Dates still consume on
 
 ## Jaipur workflow
 
-Same parser. Jaipur is **three rounds**; pass `--max-rounds 3` so a 4-addend line keeps Round 1–3 and flags the extra. Fully yearless date files infer `--year` (default: current calendar year).
+Same parser as Fruit Boss (four round totals). Fully yearless date files infer `--year` (default: current calendar year).
 
 ```bash
 node scripts/historical/parse-scores-rtf.mjs \
@@ -89,13 +89,13 @@ node scripts/historical/parse-scores-rtf.mjs \
   --dates /path/to/dates4_filtered.txt \
   --game "Jaipur" \
   --batch jaipur-1 \
-  --max-rounds 3 \
+  --max-rounds 4 \
   --year 2026 \
   --out-json scripts/historical/jaipur.json \
   --out-verify docs/jaipur-import-verification.md
 ```
 
-Date segments are **3 timestamps per game**. Leftovers ignored with `--allow-provisional-dates`.
+Date segments follow each game’s round count (typically **4**). Leftovers ignored with `--allow-provisional-dates`.
 
 ## Reusing for another game
 
