@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Bar,
   BarChart,
@@ -34,10 +34,14 @@ import {
 import { resolvePlayerColor } from "../lib/playerColor";
 import {
   distributionsByGame,
+  evenlySpacedPicks,
   formatZScorePhrase,
   mergeStandardizedTrends,
   standardizedTrendPoints,
-  type MergedTrendRow,
+  TREND_ROLLING_WINDOW,
+  TREND_Z_CLAMP,
+  withTrendDisplay,
+  type TrendChartRow,
 } from "../lib/scoreStandardize";
 
 export function AnalyticsScreen() {
@@ -71,12 +75,18 @@ export function AnalyticsScreen() {
 
   const chartData = useMemo(() => {
     const distributions = distributionsByGame(filtered);
-    return mergeStandardizedTrends(
-      standardizedTrendPoints(filtered, aId, games, distributions),
-      standardizedTrendPoints(filtered, bId, games, distributions),
+    return withTrendDisplay(
+      mergeStandardizedTrends(
+        standardizedTrendPoints(filtered, aId, games, distributions),
+        standardizedTrendPoints(filtered, bId, games, distributions),
+      ),
     );
   }, [filtered, aId, bId, games]);
   const yScale = useMemo(() => sdAxisScale(chartData), [chartData]);
+  const xTicks = useMemo(
+    () => evenlySpacedPicks(chartData.map((row) => row.i), 5),
+    [chartData],
+  );
 
   const componentRows = useMemo(() => {
     if (!selectedGame) return [];
@@ -110,6 +120,13 @@ export function AnalyticsScreen() {
     bPlayer?.color,
     players.findIndex((p) => p._id === bId),
   );
+  const aLineWidth = trendStrokeWidth(aColor);
+  const bLineWidth = trendStrokeWidth(bColor);
+  const [pickedTrend, setPickedTrend] = useState<TrendChartRow | null>(null);
+
+  useEffect(() => {
+    setPickedTrend(null);
+  }, [filtered, aId, bId]);
 
   return (
     <div className="page">
@@ -246,56 +263,115 @@ export function AnalyticsScreen() {
       <section className="panel" aria-label="Score trend">
         <h2>Score trend</h2>
         <p className="lede tight">
-          Standard deviations from game average. 0 is typical for that game
-          {selectedGame ? ` (${selectedGame.name})` : ""}; +1 is one standard
-          deviation above. Hover a point for the raw score.
+          Standard deviations from game average. Dots are individual games; the
+          line is a rolling average of the last {TREND_ROLLING_WINDOW} games.
+          Tap a point for the date, game, and raw score.
         </p>
         {chartData.length === 0 ? (
           <p className="muted">Log some scores to see trends.</p>
         ) : (
-          <div className="chart-wrap">
-            <ResponsiveContainer width="100%" height={220}>
+          <div className="chart-wrap chart-wrap--trend">
+            <ResponsiveContainer width="100%" height={300}>
               <LineChart
                 data={chartData}
-                margin={{ top: 8, right: 8, left: 4, bottom: 8 }}
+                margin={{ top: 8, right: 8, left: 2, bottom: 4 }}
+                onMouseMove={(state) => {
+                  const index = Number(state.activeLabel);
+                  const row = Number.isInteger(index)
+                    ? chartData[index]
+                    : undefined;
+                  if (row) setPickedTrend(row);
+                }}
+                onClick={(state) => {
+                  const index = Number(state.activeLabel);
+                  const row = Number.isInteger(index)
+                    ? chartData[index]
+                    : undefined;
+                  if (row) setPickedTrend(row);
+                }}
               >
-                <CartesianGrid stroke="#e8e8e8" vertical={false} />
-                <XAxis dataKey="date" tick={{ fontSize: 11 }} />
+                <CartesianGrid stroke="#f0f0ec" vertical={false} />
+                <XAxis
+                  dataKey="i"
+                  type="number"
+                  domain={[0, Math.max(0, chartData.length - 1)]}
+                  ticks={xTicks}
+                  interval={0}
+                  padding={{ left: 10, right: 14 }}
+                  tick={{ fontSize: 12 }}
+                  tickFormatter={(index: number) =>
+                    chartData[index]?.date ?? ""
+                  }
+                  minTickGap={28}
+                />
                 <YAxis
-                  tick={{ fontSize: 11 }}
-                  width={32}
+                  tick={{ fontSize: 12 }}
+                  width={36}
                   ticks={yScale.ticks}
                   domain={yScale.domain}
                   interval={0}
                   tickFormatter={formatSdTick}
                 />
-                <ReferenceLine y={0} stroke="#c8c8c4" strokeDasharray="4 4" />
+                <ReferenceLine y={0} stroke="#c5c5c0" strokeWidth={1.25} />
                 <Tooltip
-                  content={<ScoreTrendTooltip />}
-                  wrapperStyle={{ outline: "none", zIndex: 2 }}
-                  offset={8}
+                  content={() => null}
+                  cursor={{ stroke: "#c8c8c4", strokeWidth: 1 }}
+                  wrapperStyle={{ display: "none" }}
                 />
-                <Legend />
+                <Legend wrapperStyle={{ fontSize: 13, paddingTop: 4 }} />
                 <Line
                   type="linear"
-                  dataKey="a"
+                  dataKey="aPlot"
                   name={aPlayer?.name ?? "A"}
-                  stroke={aColor}
-                  strokeWidth={2}
-                  dot={{ r: 3 }}
-                  activeDot={{ r: 5 }}
+                  legendType="none"
+                  stroke="none"
+                  isAnimationActive={false}
+                  dot={faintDot(aColor)}
+                  activeDot={touchDot(aColor)}
                 />
                 <Line
                   type="linear"
-                  dataKey="b"
+                  dataKey="bPlot"
                   name={bPlayer?.name ?? "B"}
-                  stroke={bColor}
-                  strokeWidth={2}
-                  dot={{ r: 3 }}
-                  activeDot={{ r: 5 }}
+                  legendType="none"
+                  stroke="none"
+                  isAnimationActive={false}
+                  dot={faintDot(bColor)}
+                  activeDot={touchDot(bColor)}
+                />
+                <Line
+                  type="monotone"
+                  dataKey="aAvgPlot"
+                  name={aPlayer?.name ?? "A"}
+                  stroke={trendStrokeColor(aColor)}
+                  strokeWidth={aLineWidth}
+                  strokeLinecap="round"
+                  isAnimationActive={false}
+                  dot={false}
+                  activeDot={false}
+                  connectNulls
+                />
+                <Line
+                  type="monotone"
+                  dataKey="bAvgPlot"
+                  name={bPlayer?.name ?? "B"}
+                  stroke={trendStrokeColor(bColor)}
+                  strokeWidth={bLineWidth}
+                  strokeLinecap="round"
+                  isAnimationActive={false}
+                  dot={false}
+                  activeDot={false}
+                  connectNulls
                 />
               </LineChart>
             </ResponsiveContainer>
+            <TrendReadout
+              row={pickedTrend}
+              aName={aPlayer?.name ?? "A"}
+              bName={bPlayer?.name ?? "B"}
+              aColor={aColor}
+              bColor={bColor}
+            />
           </div>
         )}
       </section>
@@ -437,71 +513,136 @@ function StatCard({
 
 function formatSdTick(value: number): string {
   if (!Number.isFinite(value)) return "";
+  if (value === 0) return "Avg";
   return Number.isInteger(value) ? String(value) : value.toFixed(1);
 }
 
-/** Symmetric SD axis with ticks that always include 0 (typical). */
-function sdAxisScale(rows: MergedTrendRow[]): {
+/** Integer SD axis, at least ±1, at most ±clamp, fitted to the plotted values. */
+function sdAxisScale(rows: TrendChartRow[]): {
   domain: [number, number];
   ticks: number[];
 } {
   const values = rows
-    .flatMap((row) => [row.a, row.b])
+    .flatMap((row) => [row.aPlot, row.bPlot, row.aAvgPlot, row.bAvgPlot])
     .filter(
       (value): value is number =>
         typeof value === "number" && Number.isFinite(value),
     );
-  const maxAbs = Math.max(1, ...values.map((value) => Math.abs(value)));
-  const step = maxAbs <= 1.5 ? 0.5 : 1;
-  const edge = Math.ceil(maxAbs / step) * step;
+  const dataMax = values.length
+    ? Math.max(...values.map((value) => Math.abs(value)))
+    : 1;
+  const edge = Math.min(
+    TREND_Z_CLAMP,
+    Math.max(1.5, Math.ceil(dataMax * 2) / 2),
+  );
+  const tickMax = Math.floor(edge);
   const ticks: number[] = [];
-  for (let value = -edge; value <= edge + 1e-9; value += step) {
-    ticks.push(Number(value.toFixed(1)));
+  for (let value = -tickMax; value <= tickMax; value += 1) {
+    ticks.push(value);
   }
   return { domain: [-edge, edge], ticks };
 }
 
-function ScoreTrendTooltip({
-  active,
-  payload,
-  label,
+function isLightPlayerColor(color: string): boolean {
+  return readableInkColor(color).toLowerCase() !== color.trim().toLowerCase();
+}
+
+function faintDot(color: string) {
+  const light = isLightPlayerColor(color);
+  return {
+    r: light ? 2.5 : 2,
+    fill: color,
+    fillOpacity: light ? 0.75 : 0.42,
+    stroke: "none",
+  };
+}
+
+function touchDot(color: string) {
+  return {
+    r: 7,
+    fill: color,
+    fillOpacity: 0.95,
+    stroke: "#fff",
+    strokeWidth: 1.5,
+  };
+}
+
+/** Pale swatches (chartreuse/lime) get a thicker rolling-average line. */
+function trendStrokeWidth(color: string): number {
+  return isLightPlayerColor(color) ? 3.7 : 3.1;
+}
+
+/** Darken a neon swatch so the trend line and legend stay readable. */
+function trendStrokeColor(color: string): string {
+  return isLightPlayerColor(color) ? readableInkColor(color) : color;
+}
+
+function formatTrendDate(ts: number): string {
+  return new Date(ts).toLocaleDateString(undefined, {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+}
+
+function TrendReadout({
+  row,
+  aName,
+  bName,
+  aColor,
+  bColor,
 }: {
-  active?: boolean;
-  payload?: Array<{
-    dataKey?: string | number;
-    name?: string;
-    value?: number;
-    color?: string;
-    payload?: MergedTrendRow;
-  }>;
-  label?: string;
+  row: TrendChartRow | null;
+  aName: string;
+  bName: string;
+  aColor: string;
+  bColor: string;
 }) {
-  if (!active || !payload?.length) return null;
-  const row = payload[0]?.payload;
-  if (!row) return null;
+  if (!row) {
+    return (
+      <p className="trend-readout muted">
+        Tap a game for date, raw score, and z-score.
+      </p>
+    );
+  }
+
+  const players = [
+    {
+      key: "a" as const,
+      name: aName,
+      color: readableInkColor(aColor),
+      z: row.a,
+      raw: row.aRaw,
+      game: row.aGame,
+    },
+    {
+      key: "b" as const,
+      name: bName,
+      color: readableInkColor(bColor),
+      z: row.b,
+      raw: row.bRaw,
+      game: row.bGame,
+    },
+  ].filter((player) => player.z !== undefined);
 
   return (
-    <div className="chart-tooltip">
-      <p className="chart-tooltip__date">{label}</p>
-      {payload.map((item) => {
-        const isA = item.dataKey === "a";
-        const raw = isA ? row.aRaw : row.bRaw;
-        const game = isA ? row.aGame : row.bGame;
-        const z = typeof item.value === "number" ? item.value : 0;
-        return (
-          <p
-            key={String(item.dataKey)}
-            className="chart-tooltip__row"
-            style={{ color: item.color }}
-          >
-            <strong>{item.name}</strong>
-            {game ? ` · ${game}` : null}
-            <br />
-            {formatZScorePhrase(z)}
-            {raw !== undefined ? ` · scored ${formatScoreStat(raw)}` : null}
-          </p>
-        );
-      })}
+    <div className="trend-readout" aria-live="polite">
+      <p className="trend-readout__date">{formatTrendDate(row.ts)}</p>
+      {players.map((player) => (
+        <p
+          key={player.key}
+          className="trend-readout__row"
+          style={{ color: player.color }}
+        >
+          <strong>{player.name}</strong>
+          {player.game ? ` · ${player.game}` : null}
+          <br />
+          {player.raw !== undefined
+            ? `Scored ${formatScoreStat(player.raw)}`
+            : null}
+          {player.z !== undefined ? ` · ${formatZScorePhrase(player.z)}` : null}
+        </p>
+      ))}
     </div>
   );
 }

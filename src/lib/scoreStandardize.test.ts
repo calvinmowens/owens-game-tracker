@@ -2,10 +2,14 @@ import { describe, expect, it } from "vitest";
 import type { Game, Score } from "../data/types";
 import {
   distributionsByGame,
+  evenlySpacedPicks,
   formatZScorePhrase,
   mergeStandardizedTrends,
+  pinZ,
   populationStdev,
+  rollingAverage,
   standardizedTrendPoints,
+  withTrendDisplay,
   zScore,
 } from "./scoreStandardize";
 
@@ -220,5 +224,60 @@ describe("formatZScorePhrase", () => {
     expect(formatZScorePhrase(0.001)).toBe("typical (0 SD)");
     expect(formatZScorePhrase(1.2)).toBe("1.20 SD above typical");
     expect(formatZScorePhrase(-0.5)).toBe("0.50 SD below typical");
+  });
+});
+
+describe("rollingAverage", () => {
+  it("uses an expanding then trailing window", () => {
+    expect(rollingAverage([1, 3, 5, 7], 2)).toEqual([1, 2, 4, 6]);
+  });
+
+  it("skips holes so a missed game does not count as 0", () => {
+    expect(rollingAverage([2, undefined, 6], 2)).toEqual([2, undefined, 4]);
+  });
+
+  it("returns undefined for empty / non-finite slots", () => {
+    expect(rollingAverage([], 8)).toEqual([]);
+    expect(rollingAverage([undefined, Number.NaN], 8)).toEqual([
+      undefined,
+      undefined,
+    ]);
+  });
+});
+
+describe("pinZ / withTrendDisplay", () => {
+  it("pins values beyond ±3", () => {
+    expect(pinZ(4)).toBe(3);
+    expect(pinZ(-5)).toBe(-3);
+    expect(pinZ(1.2)).toBe(1.2);
+    expect(pinZ(undefined)).toBeUndefined();
+  });
+
+  it("adds rolling averages and pinned plot values on the merged rows", () => {
+    const rows = [
+      { date: "A", ts: 1, a: 1, b: 5 },
+      { date: "B", ts: 2, a: 3, b: undefined },
+      { date: "C", ts: 3, a: 5, b: 1 },
+    ];
+    const out = withTrendDisplay(rows, 2, 3);
+    expect(out[0]?.aAvg).toBe(1);
+    expect(out[1]?.aAvg).toBe(2);
+    expect(out[2]?.aAvg).toBe(4);
+    expect(out[1]?.bAvg).toBeUndefined();
+    expect(out[2]?.bAvg).toBe(3);
+    expect(out[2]?.i).toBe(2);
+    expect(withTrendDisplay([{ date: "x", ts: 1, a: 9 }], 8, 3)[0]?.aPlot).toBe(
+      3,
+    );
+  });
+});
+
+describe("evenlySpacedPicks", () => {
+  it("keeps the ends and spaces the middle", () => {
+    expect(evenlySpacedPicks([0, 1, 2, 3, 4, 5, 6, 7, 8, 9], 5)).toEqual([
+      0, 2, 5, 7, 9,
+    ]);
+    expect(evenlySpacedPicks(["a", "b"], 5)).toEqual(["a", "b"]);
+    expect(evenlySpacedPicks([], 4)).toEqual([]);
   });
 });

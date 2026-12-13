@@ -155,3 +155,95 @@ export function formatZScorePhrase(z: number): string {
   const abs = Math.abs(z).toFixed(2);
   return z > 0 ? `${abs} SD above typical` : `${abs} SD below typical`;
 }
+
+/** Trailing window for the Score trend rolling-average line. */
+export const TREND_ROLLING_WINDOW = 8;
+
+/** Plot z-scores outside this range are pinned to the edge. */
+export const TREND_Z_CLAMP = 3;
+
+/** Clamp a z-score into ±clamp. `undefined` stays undefined (gaps in the series). */
+export function pinZ(
+  z: number | undefined,
+  clamp: number = TREND_Z_CLAMP,
+): number | undefined {
+  if (z === undefined || !Number.isFinite(z)) return undefined;
+  if (z > clamp) return clamp;
+  if (z < -clamp) return -clamp;
+  return z;
+}
+
+/**
+ * Trailing mean of the last `window` defined values, per index.
+ * Undefined inputs stay undefined (player didn't play that slot).
+ * The first points use whatever history exists (expanding window).
+ */
+export function rollingAverage(
+  values: ReadonlyArray<number | undefined>,
+  window: number,
+): Array<number | undefined> {
+  const size = Math.max(1, Math.floor(window));
+  const defined: number[] = [];
+  return values.map((value) => {
+    if (value === undefined || !Number.isFinite(value)) return undefined;
+    defined.push(value);
+    const slice = defined.slice(-size);
+    return slice.reduce((sum, item) => sum + item, 0) / slice.length;
+  });
+}
+
+export type TrendChartRow = MergedTrendRow & {
+  i: number;
+  aAvg?: number;
+  bAvg?: number;
+  aPlot?: number;
+  bPlot?: number;
+  aAvgPlot?: number;
+  bAvgPlot?: number;
+};
+
+/** Attach trailing rolling averages and pinned plot values for Recharts. */
+export function withTrendDisplay(
+  rows: MergedTrendRow[],
+  window: number = TREND_ROLLING_WINDOW,
+  clamp: number = TREND_Z_CLAMP,
+): TrendChartRow[] {
+  const aAvg = rollingAverage(
+    rows.map((row) => row.a),
+    window,
+  );
+  const bAvg = rollingAverage(
+    rows.map((row) => row.b),
+    window,
+  );
+  return rows.map((row, i) => {
+    const aRoll = aAvg[i];
+    const bRoll = bAvg[i];
+    return {
+      ...row,
+      i,
+      ...(aRoll !== undefined ? { aAvg: aRoll, aAvgPlot: pinZ(aRoll, clamp) } : {}),
+      ...(bRoll !== undefined ? { bAvg: bRoll, bAvgPlot: pinZ(bRoll, clamp) } : {}),
+      ...(row.a !== undefined ? { aPlot: pinZ(row.a, clamp) } : {}),
+      ...(row.b !== undefined ? { bPlot: pinZ(row.b, clamp) } : {}),
+    };
+  });
+}
+
+/** Indexes (or values) spaced across a series, always including the ends. */
+export function evenlySpacedPicks<T>(
+  items: readonly T[],
+  maxTicks: number,
+): T[] {
+  if (items.length === 0 || maxTicks < 1) return [];
+  if (items.length <= maxTicks) return [...items];
+  const out: T[] = [];
+  const seen = new Set<number>();
+  for (let i = 0; i < maxTicks; i++) {
+    const idx = Math.round((i * (items.length - 1)) / (maxTicks - 1));
+    if (seen.has(idx)) continue;
+    seen.add(idx);
+    out.push(items[idx]!);
+  }
+  return out;
+}
