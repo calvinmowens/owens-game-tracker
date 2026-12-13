@@ -95,13 +95,13 @@ describe("finalizeScore", () => {
   it("fills totals and winners for Hand & Foot style rounds", () => {
     const components = [
       "Round 1 Books & Bonus Points",
-      "Round 1 Points Card",
+      "Round 1 Card Points",
       "Round 2 Books & Bonus Points",
-      "Round 2 Points Card",
+      "Round 2 Card Points",
       "Round 3 Books & Bonus Points",
-      "Round 3 Points Card",
+      "Round 3 Card Points",
       "Round 4 Books & Bonus Points",
-      "Round 4 Points Card",
+      "Round 4 Card Points",
     ];
     // Legacy single-round keys still total correctly via normalize.
     const result = finalizeScore(

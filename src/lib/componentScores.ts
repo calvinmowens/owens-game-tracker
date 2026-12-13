@@ -1,6 +1,6 @@
 /**
  * Helpers for game component keys — especially Hand & Foot's move from a
- * single "Round N" line to Books & Bonus + Points Card per round.
+ * single "Round N" line to Books & Bonus + Card Points per round.
  */
 
 export const HAND_FOOT_ROUNDS = [
@@ -13,7 +13,7 @@ export const HAND_FOOT_ROUNDS = [
 export function handFootComponentNames(): string[] {
   return HAND_FOOT_ROUNDS.flatMap((round) => [
     `${round} Books & Bonus Points`,
-    `${round} Points Card`,
+    `${round} Card Points`,
   ]);
 }
 
@@ -21,7 +21,7 @@ export function handFootComponentNames(): string[] {
 export function isHandFootSplitComponents(components: string[]): boolean {
   return (
     components.includes("Round 1 Books & Bonus Points") &&
-    components.includes("Round 1 Points Card")
+    components.includes("Round 1 Card Points")
   );
 }
 
@@ -38,10 +38,21 @@ export function normalizeComponentScores(
 
   for (const round of HAND_FOOT_ROUNDS) {
     const booksKey = `${round} Books & Bonus Points`;
+    const cardKey = `${round} Card Points`;
+    const oldCardKey = `${round} Points Card`;
     const hasBooks = Object.prototype.hasOwnProperty.call(next, booksKey);
+    const hasCard = Object.prototype.hasOwnProperty.call(next, cardKey);
     const legacy = next[round];
     if (legacy !== undefined && !hasBooks) {
       next[booksKey] = legacy;
+    }
+    // Rename prior "Points Card" key if present.
+    if (
+      !hasCard &&
+      Object.prototype.hasOwnProperty.call(next, oldCardKey) &&
+      next[oldCardKey] !== undefined
+    ) {
+      next[cardKey] = next[oldCardKey]!;
     }
   }
   return next;

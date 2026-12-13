@@ -10,17 +10,26 @@ function normalizeComponentScores(
   const next: Record<string, number> = { ...componentScores };
   if (
     !components.includes("Round 1 Books & Bonus Points") ||
-    !components.includes("Round 1 Points Card")
+    !components.includes("Round 1 Card Points")
   ) {
     return next;
   }
   for (const round of ["Round 1", "Round 2", "Round 3", "Round 4"]) {
     const booksKey = `${round} Books & Bonus Points`;
+    const cardKey = `${round} Card Points`;
+    const oldCardKey = `${round} Points Card`;
     if (
       next[round] !== undefined &&
       !Object.prototype.hasOwnProperty.call(next, booksKey)
     ) {
       next[booksKey] = next[round]!;
+    }
+    if (
+      !Object.prototype.hasOwnProperty.call(next, cardKey) &&
+      Object.prototype.hasOwnProperty.call(next, oldCardKey) &&
+      next[oldCardKey] !== undefined
+    ) {
+      next[cardKey] = next[oldCardKey]!;
     }
   }
   return next;

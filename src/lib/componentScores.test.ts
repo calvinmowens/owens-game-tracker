@@ -12,7 +12,7 @@ describe("Hand & Foot component split", () => {
   it("defines eight fields (two per round)", () => {
     expect(components).toHaveLength(8);
     expect(components[0]).toBe("Round 1 Books & Bonus Points");
-    expect(components[1]).toBe("Round 1 Points Card");
+    expect(components[1]).toBe("Round 1 Card Points");
   });
 
   it("maps legacy Round N into Books & Bonus Points", () => {
@@ -22,7 +22,7 @@ describe("Hand & Foot component split", () => {
     );
     expect(normalized["Round 1 Books & Bonus Points"]).toBe(520);
     expect(normalized["Round 2 Books & Bonus Points"]).toBe(100);
-    expect(normalized["Round 1 Points Card"]).toBeUndefined();
+    expect(normalized["Round 1 Card Points"]).toBeUndefined();
   });
 
   it("does not overwrite an existing Books & Bonus value", () => {
@@ -30,11 +30,19 @@ describe("Hand & Foot component split", () => {
       {
         "Round 1": 520,
         "Round 1 Books & Bonus Points": 400,
-        "Round 1 Points Card": 50,
+        "Round 1 Card Points": 50,
       },
       components,
     );
     expect(normalized["Round 1 Books & Bonus Points"]).toBe(400);
+  });
+
+  it("renames Points Card keys to Card Points", () => {
+    const normalized = normalizeComponentScores(
+      { "Round 1 Points Card": 75 },
+      components,
+    );
+    expect(normalized["Round 1 Card Points"]).toBe(75);
   });
 
   it("totals books + points card (and legacy via normalize)", () => {
@@ -44,9 +52,9 @@ describe("Hand & Foot component split", () => {
           playerId: "a",
           componentScores: {
             "Round 1 Books & Bonus Points": 300,
-            "Round 1 Points Card": 50,
+            "Round 1 Card Points": 50,
             "Round 2 Books & Bonus Points": 100,
-            "Round 2 Points Card": -20,
+            "Round 2 Card Points": -20,
           },
         },
         {
@@ -70,7 +78,7 @@ describe("Hand & Foot component split", () => {
     expect(groups[0]?.heading).toBe("Round 1");
     expect(groups[0]?.fields.map((f) => f.label)).toEqual([
       "Books & Bonus Points",
-      "Points Card",
+      "Card Points",
     ]);
   });
 });

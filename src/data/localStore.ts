@@ -37,14 +37,15 @@ function defaultDb(): Db {
 function migrateHandFoot(db: Db): Db {
   let changed = false;
   for (const game of db.games) {
-    if (
-      game.name === "Hand & Foot" &&
+    if (game.name !== "Hand & Foot") continue;
+    const needsSplit =
       game.components.includes("Round 1") &&
-      !game.components.includes("Round 1 Books & Bonus Points")
-    ) {
+      !game.components.includes("Round 1 Books & Bonus Points");
+    const needsRename = game.components.some((c) => c.includes("Points Card"));
+    if (needsSplit || needsRename) {
       game.components = handFootComponentNames();
       game.notes =
-        "Four-deal game. Each round: Books & Bonus Points + Points Card (sum = round total).";
+        "Four-deal game. Each round: Books & Bonus Points + Card Points (sum = round total).";
       changed = true;
     }
   }
