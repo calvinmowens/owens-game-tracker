@@ -13,6 +13,7 @@ import {
   YAxis,
   type MouseHandlerDataParam,
 } from "recharts";
+import { APP_DISPLAY_NAME } from "../brand";
 import { DateRangeGameFilters } from "../components/DateRangeGameFilters";
 import { PlayerAvatar } from "../components/PlayerAvatar";
 import { readableInkColor } from "../data/artConfig";
@@ -155,7 +156,7 @@ export function AnalyticsScreen() {
     <div className="page">
       <header className="page-header">
         <div>
-          <p className="eyebrow">Owens Game Tracker</p>
+          <p className="eyebrow">{APP_DISPLAY_NAME}</p>
           <h1>Analytics</h1>
         </div>
       </header>

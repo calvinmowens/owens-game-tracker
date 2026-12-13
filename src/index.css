@@ -78,8 +78,10 @@ a {
   margin: 0;
   font-size: 0.75rem;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   color: var(--muted);
+  text-wrap: balance;
+  max-width: 22rem;
 }
 
 .lede {
@@ -1036,9 +1038,12 @@ a {
 }
 
 .gate__title {
-  margin: 0;
-  font-size: clamp(1.15rem, 4.5vw, 1.5rem);
+  margin: 0 auto;
+  font-size: clamp(1.28rem, 5.4vw, 1.55rem);
   letter-spacing: -0.03em;
+  line-height: 1.2;
+  text-wrap: balance;
+  max-width: 14em;
 }
 
 .gate__lede {

@@ -1,4 +1,5 @@
 import { Component, type ErrorInfo, type ReactNode } from "react";
+import { APP_DISPLAY_NAME } from "../brand";
 
 type Props = { children: ReactNode };
 type State = { error: Error | null };
@@ -24,7 +25,7 @@ export class ErrorBoundary extends Component<Props, State> {
       <div className="page status-page">
         <header className="page-header">
           <div>
-            <p className="eyebrow">Owens Game Tracker</p>
+            <p className="eyebrow">{APP_DISPLAY_NAME}</p>
             <h1>Something went wrong</h1>
           </div>
         </header>

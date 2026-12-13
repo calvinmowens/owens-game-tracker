@@ -1,6 +1,7 @@
 import { Pencil, Trash2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
+import { APP_DISPLAY_NAME } from "../brand";
 import { DateRangeGameFilters } from "../components/DateRangeGameFilters";
 import { GameArt } from "../components/GameArt";
 import { IconButton } from "../components/IconButton";
@@ -45,7 +46,7 @@ export function HistoryScreen() {
     <div className="page">
       <header className="page-header">
         <div>
-          <p className="eyebrow">Owens Game Tracker</p>
+          <p className="eyebrow">{APP_DISPLAY_NAME}</p>
           <h1>History</h1>
         </div>
       </header>
