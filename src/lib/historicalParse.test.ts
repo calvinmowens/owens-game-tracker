@@ -98,7 +98,12 @@ describe("RTF / text score parsing", () => {
       [parseRound("78 + 83 + 75 = 236")],
       components,
     );
-    expect(three).toEqual({ "Round 1": 78, "Round 2": 83, "Round 3": 75 });
+    expect(three).toEqual({
+      "Round 1": 78,
+      "Round 2": 83,
+      "Round 3": 75,
+      "Round 4": 0,
+    });
     expect(computeTotal(three, components)).toBe(236);
 
     const { componentScores, extra } = scoresFromPlusChain(

@@ -266,11 +266,10 @@ function roundToComponents(round, roundIndex, layout) {
     const rawParts =
       round.kind === "plus-chain" ? round.parts : [round.raw ?? round.total];
     const cap = maxRounds && maxRounds > 0 ? maxRounds : rawParts.length;
-    const parts = rawParts.slice(0, cap);
     const extra = rawParts.slice(cap);
     const componentScores = {};
-    for (let i = 0; i < parts.length; i++) {
-      componentScores[`Round ${i + 1}`] = parts[i];
+    for (let i = 0; i < cap; i++) {
+      componentScores[`Round ${i + 1}`] = rawParts[i] ?? 0;
     }
     return {
       ...componentScores,
@@ -278,7 +277,8 @@ function roundToComponents(round, roundIndex, layout) {
       mapping: "plus-chain→Round N",
       plusChain: true,
       fileFinal: round.fileFinal ?? null,
-      partCount: parts.length,
+      partCount: cap,
+      scoredRounds: Math.min(rawParts.length, cap),
       extra,
     };
   }
@@ -318,6 +318,7 @@ const META_KEYS = new Set([
   "plusChain",
   "fileFinal",
   "partCount",
+  "scoredRounds",
   "extra",
 ]);
 
@@ -327,6 +328,7 @@ function playerEntry(pdata, layout) {
   const unparsed = [];
   const extras = [];
   let roundCount = 0;
+  let scoredRounds = 0;
   let plusFinal = pdata.final;
   for (let i = 0; i < pdata.rounds.length; i++) {
     const mapped = roundToComponents(pdata.rounds[i], i, layout);
@@ -336,12 +338,14 @@ function playerEntry(pdata, layout) {
     }
     if (mapped.plusChain) {
       roundCount += mapped.partCount ?? 0;
+      scoredRounds += mapped.scoredRounds ?? mapped.partCount ?? 0;
       if (mapped.fileFinal != null) plusFinal = mapped.fileFinal;
       if (mapped.extra?.length) {
         extras.push({ round: i + 1, extra: mapped.extra });
       }
     } else {
       roundCount += 1;
+      scoredRounds += 1;
     }
     if (mapped.single) {
       singles.push({
@@ -363,6 +367,7 @@ function playerEntry(pdata, layout) {
     unparsedRounds: unparsed,
     extraAddends: extras,
     roundCount,
+    scoredRounds,
   };
 }
 
@@ -467,11 +472,11 @@ for (let idx = 0; idx < games.length; idx++) {
   }
   if (
     (layout === "fruit-boss" || layout === "plus-chain") &&
-    (jenna.roundCount !== (maxRounds || 4) ||
-      calvin.roundCount !== (maxRounds || 4))
+    maxRounds &&
+    (jenna.scoredRounds < maxRounds || calvin.scoredRounds < maxRounds)
   ) {
     flags.push(
-      `Game ${idx + 1} is incomplete (Jenna ${jenna.roundCount} rounds, Calvin ${calvin.roundCount}; expected ${maxRounds || 4}).`,
+      `Game ${idx + 1} is incomplete (Jenna ${jenna.scoredRounds} rounds, Calvin ${calvin.scoredRounds}; missing later rounds stored as 0).`,
     );
   }
   for (const who of [jenna, calvin]) {
@@ -682,7 +687,7 @@ if (layout === "fruit-boss" || layout === "plus-chain") {
       : "- Typical line `61 + 89 + 59 + 76 = 285` → **Round 1–4** = the four addends. The `=` total is ignored; app sums the rounds.",
   );
   md.push(
-    "- Incomplete trailing `+` (missing later rounds) is kept and flagged; missing rounds are omitted (not stored as 0).",
+    "- Incomplete trailing `+` (missing later rounds) is kept and flagged; missing catalog rounds are stored as **0**.",
   );
 } else {
   md.push(
@@ -743,15 +748,15 @@ for (const r of rows) {
   if (r.dateProvisional) noteBits.push("incomplete dates");
   if (
     (layout === "fruit-boss" || layout === "plus-chain") &&
-    (j.roundCount !== (maxRounds || 4) ||
-      c.roundCount !== (maxRounds || 4) ||
+    ((maxRounds &&
+      (j.scoredRounds < maxRounds || c.scoredRounds < maxRounds)) ||
       (j.extraAddends?.length ?? 0) > 0 ||
       (c.extraAddends?.length ?? 0) > 0)
   ) {
     noteBits.push(
       (j.extraAddends?.length || c.extraAddends?.length)
         ? "extra addend(s)"
-        : "incomplete rounds",
+        : "incomplete rounds (padded 0)",
     );
   }
   md.push(
@@ -772,11 +777,11 @@ for (const r of rows) {
   if (layout === "fruit-boss" || layout === "plus-chain") {
     const expectN = maxRounds || 4;
     if (
-      r.jenna.roundCount !== expectN ||
-      r.calvin.roundCount !== expectN
+      r.jenna.scoredRounds < expectN ||
+      r.calvin.scoredRounds < expectN
     ) {
       md.push(
-        `| ${r.gameNumber} | both | ${r.jenna.roundCount}/${r.calvin.roundCount} | plus-chain | expected ${expectN} rounds each |`,
+        `| ${r.gameNumber} | both | ${r.jenna.scoredRounds}/${r.calvin.scoredRounds} | plus-chain | expected ${expectN}; missing rounds stored as 0 |`,
       );
     }
     for (const who of ["jenna", "calvin"]) {

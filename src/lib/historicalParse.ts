@@ -395,11 +395,18 @@ export function scoresFromPlusChain(
   const used = parts.slice(0, slots);
   const extra = parts.slice(slots);
   const componentScores: Record<string, number> = {};
-  for (let i = 0; i < used.length; i += 1) {
+  for (let i = 0; i < slots; i += 1) {
+    const val = used[i] ?? 0;
     Object.assign(
       componentScores,
       mapRoundToScores(
-        { kind: "single", books: null, cards: null, total: used[i]!, raw: used[i]! },
+        {
+          kind: "single",
+          books: null,
+          cards: null,
+          total: val,
+          raw: val,
+        },
         i,
         components,
       ),

@@ -95,7 +95,7 @@ node scripts/historical/parse-scores-rtf.mjs \
   --out-verify docs/jaipur-import-verification.md
 ```
 
-Date segments follow each game’s round count (typically **4**). Leftovers ignored with `--allow-provisional-dates`.
+Date segments are **4 timestamps per game**. Missing later rounds are stored as **0**. Leftovers ignored with `--allow-provisional-dates`.
 
 ## Reusing for another game
 
