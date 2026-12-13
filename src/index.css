@@ -25,6 +25,11 @@ body,
   min-height: 100%;
 }
 
+/* Disable double-tap zoom; pinch still limited by viewport meta (iOS caveat). */
+#root {
+  touch-action: manipulation;
+}
+
 body {
   font-family: var(--font);
   color: var(--ink);
@@ -41,6 +46,13 @@ select,
 textarea {
   font: inherit;
   color: inherit;
+}
+
+/* iOS Safari zooms focused form controls under 16px; keep labels smaller. */
+input,
+select,
+textarea {
+  font-size: 16px;
 }
 
 a {
@@ -577,6 +589,8 @@ a {
 .chart-wrap {
   width: 100%;
   min-height: 220px;
+  /* Same as #root: block double-tap zoom without breaking Recharts tap/pan. */
+  touch-action: manipulation;
 }
 
 .chart-wrap--trend {
