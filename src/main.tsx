@@ -11,6 +11,19 @@ import { LocalDataProvider } from "./data/DataProvider";
 import { resolveConvexUrl } from "./lib/convexUrl";
 import "./index.css";
 
+/**
+ * Older iOS Safari exposes non-standard gesture* events. Preventing the
+ * default on gesturestart can block pinch-zoom when the browser ignores
+ * user-scalable=no. No-op elsewhere; does not affect single-finger chart taps.
+ */
+document.addEventListener(
+  "gesturestart",
+  (event) => {
+    event.preventDefault();
+  },
+  { passive: false, capture: true },
+);
+
 const convexUrlResult = resolveConvexUrl();
 const convexClient =
   convexUrlResult.ok && convexUrlResult.url
