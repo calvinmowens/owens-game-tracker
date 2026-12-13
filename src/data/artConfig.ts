@@ -113,6 +113,49 @@ export function contrastTextColor(bgHex: string): "#111111" | "#ffffff" {
   }
 }
 
+function parseHexRgb(hex: string): { r: number; g: number; b: number } | null {
+  const raw = hex.replace("#", "").trim();
+  const n =
+    raw.length === 3
+      ? raw
+          .split("")
+          .map((c) => c + c)
+          .join("")
+      : raw;
+  if (!/^[0-9a-fA-F]{6}$/.test(n)) return null;
+  return {
+    r: parseInt(n.slice(0, 2), 16),
+    g: parseInt(n.slice(2, 4), 16),
+    b: parseInt(n.slice(4, 6), 16),
+  };
+}
+
+function toHex(r: number, g: number, b: number): string {
+  const h = (c: number) =>
+    Math.max(0, Math.min(255, Math.round(c)))
+      .toString(16)
+      .padStart(2, "0");
+  return `#${h(r)}${h(g)}${h(b)}`;
+}
+
+/**
+ * Ink color for text on a light page: keep the player color, but darken
+ * very light swatches (chartreuse/yellow) until contrast is readable.
+ */
+export function readableInkColor(hex: string, maxLuminance = 0.42): string {
+  const rgb = parseHexRgb(hex);
+  if (!rgb) return hex;
+  let { r, g, b } = rgb;
+  let guard = 0;
+  while (relativeLuminance(toHex(r, g, b)) > maxLuminance && guard < 24) {
+    r *= 0.88;
+    g *= 0.88;
+    b *= 0.88;
+    guard += 1;
+  }
+  return toHex(r, g, b);
+}
+
 /**
  * Deterministic accent for user-added games (no stored color).
  * Hue from name hash; keeps saturation/lightness in a punchy range.

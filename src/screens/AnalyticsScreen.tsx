@@ -13,7 +13,7 @@ import {
 } from "recharts";
 import { DateRangeGameFilters } from "../components/DateRangeGameFilters";
 import { PlayerAvatar } from "../components/PlayerAvatar";
-import { contrastTextColor } from "../data/artConfig";
+import { readableInkColor } from "../data/artConfig";
 import { useData } from "../data/DataProvider";
 import {
   filterScores,
@@ -269,19 +269,13 @@ export function AnalyticsScreen() {
                   <td>{row.gameName}</td>
                   <td
                     className="breakdown-wins"
-                    style={{
-                      backgroundColor: aColor,
-                      color: contrastTextColor(aColor),
-                    }}
+                    style={{ color: readableInkColor(aColor) }}
                   >
                     {row.aWins}
                   </td>
                   <td
                     className="breakdown-wins"
-                    style={{
-                      backgroundColor: bColor,
-                      color: contrastTextColor(bColor),
-                    }}
+                    style={{ color: readableInkColor(bColor) }}
                   >
                     {row.bWins}
                   </td>

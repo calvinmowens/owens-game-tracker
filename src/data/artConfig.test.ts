@@ -5,6 +5,7 @@ import {
   colorFromName,
   contrastTextColor,
   gameInitials,
+  readableInkColor,
   resolveGameAccent,
 } from "./artConfig";
 import { SEED_GAMES } from "./seedGames";
@@ -44,5 +45,13 @@ describe("game initials icons", () => {
     expect(colorFromName("Azul")).toBe(colorFromName("Azul"));
     expect(colorFromName("Azul")).not.toBe(colorFromName("Wingspan"));
     expect(resolveGameAccent("Azul").bg).toBe(colorFromName("Azul"));
+  });
+
+  it("darkens very light colors for ink on a light page", () => {
+    const chartreuse = readableInkColor("#dfff00");
+    expect(chartreuse).not.toBe("#dfff00");
+    expect(chartreuse.toLowerCase()).toMatch(/^#[0-9a-f]{6}$/);
+    // Dark green stays as-is (already readable as text).
+    expect(readableInkColor("#1b7f4a").toLowerCase()).toBe("#1b7f4a");
   });
 });
