@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Bar,
   BarChart,
@@ -11,6 +11,7 @@ import {
   Tooltip,
   XAxis,
   YAxis,
+  type MouseHandlerDataParam,
 } from "recharts";
 import { DateRangeGameFilters } from "../components/DateRangeGameFilters";
 import { PlayerAvatar } from "../components/PlayerAvatar";
@@ -37,6 +38,7 @@ import {
   evenlySpacedPicks,
   formatZScorePhrase,
   mergeStandardizedTrends,
+  nearestTrendRowAtX,
   standardizedTrendPoints,
   TREND_ROLLING_WINDOW,
   TREND_Z_CLAMP,
@@ -121,10 +123,33 @@ export function AnalyticsScreen() {
     players.findIndex((p) => p._id === bId),
   );
   const [pickedTrend, setPickedTrend] = useState<TrendChartRow | null>(null);
+  /** Last x highlighted during a finger drag; used if touchend races ahead of tooltip state. */
+  const lastTouchTrendXRef = useRef<number | string | null>(null);
 
   useEffect(() => {
     setPickedTrend(null);
+    lastTouchTrendXRef.current = null;
   }, [filtered, aId, bId]);
+
+  const pickTrendFromChartState = (
+    state: MouseHandlerDataParam,
+    opts?: { rememberTouch?: boolean; fallbackX?: number | string | null },
+  ) => {
+    const x =
+      state.activeLabel ??
+      (typeof state.activeIndex === "number" ||
+      typeof state.activeIndex === "string"
+        ? state.activeIndex
+        : undefined) ??
+      opts?.fallbackX ??
+      undefined;
+    const row = nearestTrendRowAtX(chartData, x);
+    if (row) {
+      if (opts?.rememberTouch) lastTouchTrendXRef.current = row.i;
+      setPickedTrend(row);
+    }
+    return row;
+  };
 
   return (
     <div className="page">
@@ -263,7 +288,7 @@ export function AnalyticsScreen() {
         <p className="lede tight">
           Standard deviations from game average. Dots are individual games; the
           line is a rolling average of the last {TREND_ROLLING_WINDOW} games.
-          Tap a point for the date, game, and raw score.
+          Slide or tap for the date, game, and raw score.
         </p>
         {chartData.length === 0 ? (
           <p className="muted">Log some scores to see trends.</p>
@@ -274,18 +299,18 @@ export function AnalyticsScreen() {
                 data={chartData}
                 margin={{ top: 8, right: 8, left: 2, bottom: 4 }}
                 onMouseMove={(state) => {
-                  const index = Number(state.activeLabel);
-                  const row = Number.isInteger(index)
-                    ? chartData[index]
-                    : undefined;
-                  if (row) setPickedTrend(row);
+                  pickTrendFromChartState(state);
                 }}
                 onClick={(state) => {
-                  const index = Number(state.activeLabel);
-                  const row = Number.isInteger(index)
-                    ? chartData[index]
-                    : undefined;
-                  if (row) setPickedTrend(row);
+                  pickTrendFromChartState(state);
+                }}
+                onTouchMove={(state) => {
+                  pickTrendFromChartState(state, { rememberTouch: true });
+                }}
+                onTouchEnd={(state) => {
+                  pickTrendFromChartState(state, {
+                    fallbackX: lastTouchTrendXRef.current,
+                  });
                 }}
               >
                 <CartesianGrid stroke="#f0f0ec" vertical={false} />
@@ -584,7 +609,7 @@ function TrendReadout({
   if (!row) {
     return (
       <p className="trend-readout muted">
-        Tap a game for date, raw score, and z-score.
+        Slide or tap a game for date, raw score, and z-score.
       </p>
     );
   }
