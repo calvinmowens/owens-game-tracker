@@ -65,12 +65,19 @@ const GAMES = [
     imageUrl: "/games/desperate-oasis.png",
     accentColor: "#dd4402",
     avgPlayMinutes: 25,
-    components: ["Oasis cards", "Palm tokens"],
+    components: [
+      "Round 1 oasis cards",
+      "Round 1 palm tokens",
+      "Round 2 oasis cards",
+      "Round 2 palm tokens",
+      "Round 3 oasis cards",
+      "Round 3 palm tokens",
+    ],
     minPlayers: 2,
     maxPlayers: 2,
     winnerRule: "highest" as const,
     notes:
-      "Oasis card values + 1 VP per palm token after 3 rounds. VERIFY preferred component split.",
+      "Three rounds. Each round: oasis card values + 1 VP per palm token.",
   },
   {
     name: "Doomlings",
@@ -83,6 +90,30 @@ const GAMES = [
     winnerRule: "highest" as const,
     notes:
       "Enter the combined final score (catastrophe gold + trait faces + bonuses).",
+  },
+  {
+    name: "Five Crowns",
+    imageUrl: "/games/five-crowns.png",
+    accentColor: "#1e3a8a",
+    avgPlayMinutes: 30,
+    components: [
+      "Round 1",
+      "Round 2",
+      "Round 3",
+      "Round 4",
+      "Round 5",
+      "Round 6",
+      "Round 7",
+      "Round 8",
+      "Round 9",
+      "Round 10",
+      "Round 11",
+    ],
+    minPlayers: 2,
+    maxPlayers: 2,
+    winnerRule: "lowest" as const,
+    notes:
+      "Eleven rounds (3s through Kings). Enter each round’s points; lowest total wins.",
   },
   {
     name: "Fruit Boss",

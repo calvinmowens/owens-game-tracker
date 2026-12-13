@@ -152,7 +152,7 @@ GitHub also runs `npm test` on every push (see `.github/workflows/test.yml`) so 
 | Group | What it watches for |
 |------|---------------------|
 | **Score totals** | Each scoring line (and each round) adds up to the game total. |
-| **Winners and ties** | Highest or lowest score wins; a tie lists both players; instant victories (like 7 Wonders Duel) beat points. |
+| **Winners and ties** | Highest or lowest score wins (`winnerRule`; Five Crowns is `lowest`); a tie lists both players; instant victories (like 7 Wonders Duel) beat points. Score-trend z-scores stay raw total vs the game mean (not flipped for lowest-wins). |
 | **Win streaks** | Current streak and high streak, including when you filter to one game or a date range. |
 | **Analytics** | Picking a game or a date range changes which plays count toward wins, win rate, and head-to-head. |
 | **Score trend (z-scores)** | Each game’s player totals get a mean and population SD; a point is `(score − mean) / SD`. Fewer than two plays of a game, or zero SD, maps to 0. Mixing Catan with Hand & Foot should not blow the axis. A rolling average of the last 8 of a player’s games (skipping games they sat out) is the trend line. Readout picks the nearest x-axis slot (`nearestTrendRowAtX`) on hover, tap, or touch drag/release. |
@@ -160,7 +160,7 @@ GitHub also runs `npm test` on every push (see `.github/workflows/test.yml`) so 
 | **Player colors** | Chart colors (`resolvePlayerColor`) and making a neon swatch dark enough to read as text (`readableInkColor`). |
 | **Dates** | How play dates show up in History and on in-progress Log cards. |
 | **Historical import** | Old score sheets: unique `importKey` so a rerun does not duplicate a game; dates paired to rounds; RTF/text lines parsed with small sample sheets. JSON files in `scripts/historical` must have dates, scores for every player, unique keys, and totals that add up. |
-| **Game catalog** | Every seeded game has a unique name, at least one scoring line, and no duplicated scoring-line names. Tests **read those line names from the seed** instead of hard-coding them, so renaming a component does not force a test rewrite. |
+| **Game catalog** | Every seeded game has a unique name, at least one scoring line, and no duplicated scoring-line names. Tests **read those line names from the seed** instead of hard-coding them, so renaming a component does not force a test rewrite. `seed:seedAll` patches component lists by game name (scores stay); legacy Desperate Oasis keys map into Round 1 via `normalizeComponentScores`. |
 
 ### How to add a new test
 

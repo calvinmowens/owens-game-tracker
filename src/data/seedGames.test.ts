@@ -22,6 +22,29 @@ describe("SEED_GAMES catalog integrity", () => {
     ]);
   });
 
+  it("adds Five Crowns as eleven rounds with lowest total wins", () => {
+    const five = SEED_GAMES.find((g) => g.name === "Five Crowns")!;
+    expect(five.components).toEqual(
+      Array.from({ length: 11 }, (_, i) => `Round ${i + 1}`),
+    );
+    expect(five.winnerRule).toBe("lowest");
+    expect(five.minPlayers).toBe(2);
+    expect(five.maxPlayers).toBe(2);
+  });
+
+  it("splits Desperate Oasis into three round card/token pairs", () => {
+    expect(
+      SEED_GAMES.find((g) => g.name === "Desperate Oasis")!.components,
+    ).toEqual([
+      "Round 1 oasis cards",
+      "Round 1 palm tokens",
+      "Round 2 oasis cards",
+      "Round 2 palm tokens",
+      "Round 3 oasis cards",
+      "Round 3 palm tokens",
+    ]);
+  });
+
   it("gives every game at least one scoring component", () => {
     for (const game of SEED_GAMES) {
       expect(game.components.length, game.name).toBeGreaterThan(0);

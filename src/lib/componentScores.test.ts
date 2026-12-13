@@ -114,3 +114,31 @@ describe("Hand & Foot component split", () => {
     expect(normalized["Final score"]).toBe(15);
   });
 });
+
+describe("Desperate Oasis component split", () => {
+  const components =
+    SEED_GAMES.find((g) => g.name === "Desperate Oasis")!.components;
+
+  it("groups oasis/palm pairs under Round 1–3", () => {
+    const groups = groupScoreComponents(components);
+    expect(groups.map((g) => g.heading)).toEqual([
+      "Round 1",
+      "Round 2",
+      "Round 3",
+    ]);
+    expect(groups[0]?.fields.map((f) => f.label)).toEqual([
+      "oasis cards",
+      "palm tokens",
+    ]);
+  });
+
+  it("maps legacy Oasis cards / Palm tokens into Round 1", () => {
+    const normalized = normalizeComponentScores(
+      { "Oasis cards": 12, "Palm tokens": 4 },
+      components,
+    );
+    expect(normalized["Round 1 oasis cards"]).toBe(12);
+    expect(normalized["Round 1 palm tokens"]).toBe(4);
+    expect(normalized["Round 2 oasis cards"]).toBeUndefined();
+  });
+});
