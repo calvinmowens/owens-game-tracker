@@ -163,6 +163,161 @@ export const remove = mutation({
 });
 
 /**
+ * Patch one player's one scoring component from the latest document.
+ * Concurrent edits to different cells cannot clobber each other: each
+ * mutation re-reads `entries` and writes only that cell (+ recomputed totals).
+ */
+export const setComponentScore = mutation({
+  args: {
+    scoreId: v.id("scores"),
+    playerId: v.id("players"),
+    component: v.string(),
+    value: v.number(),
+  },
+  handler: async (ctx, args) => {
+    const score = await ctx.db.get(args.scoreId);
+    if (!score) throw new Error("Score not found");
+    const game = await ctx.db.get(score.gameId);
+    if (!game) throw new Error("Game not found");
+    if (!game.components.includes(args.component)) {
+      throw new Error(`Unknown component: ${args.component}`);
+    }
+
+    const value = Number.isFinite(args.value) ? args.value : 0;
+    let found = false;
+    const entries = score.entries.map((entry) => {
+      if (entry.playerId !== args.playerId) return entry;
+      found = true;
+      const componentScores = normalizeComponentScores(
+        { ...entry.componentScores, [args.component]: value },
+        game.components,
+      );
+      return {
+        ...entry,
+        componentScores,
+        total: sumComponents(componentScores, game.components),
+      };
+    });
+    if (!found) throw new Error("Player is not in this score");
+
+    await ctx.db.patch(args.scoreId, {
+      entries,
+      winnerIds: winners(entries, game.winnerRule),
+    });
+  },
+});
+
+/** Set or clear one player's instant-victory label (clears others). */
+export const setInstantVictory = mutation({
+  args: {
+    scoreId: v.id("scores"),
+    playerId: v.id("players"),
+    label: v.union(v.string(), v.null()),
+  },
+  handler: async (ctx, args) => {
+    const score = await ctx.db.get(args.scoreId);
+    if (!score) throw new Error("Score not found");
+    const game = await ctx.db.get(score.gameId);
+    if (!game) throw new Error("Game not found");
+    if (!score.entries.some((e) => e.playerId === args.playerId)) {
+      throw new Error("Player is not in this score");
+    }
+
+    const entries = score.entries.map((entry) => {
+      if (args.label === null) {
+        if (entry.playerId !== args.playerId) return entry;
+        return { ...entry, instantVictory: null };
+      }
+      return {
+        ...entry,
+        instantVictory: entry.playerId === args.playerId ? args.label : null,
+      };
+    });
+
+    await ctx.db.patch(args.scoreId, {
+      entries,
+      winnerIds: winners(entries, game.winnerRule),
+    });
+  },
+});
+
+export const setPlayedAt = mutation({
+  args: {
+    scoreId: v.id("scores"),
+    playedAt: v.number(),
+  },
+  handler: async (ctx, args) => {
+    const score = await ctx.db.get(args.scoreId);
+    if (!score) throw new Error("Score not found");
+    await ctx.db.patch(args.scoreId, { playedAt: args.playedAt });
+  },
+});
+
+export const setStatus = mutation({
+  args: {
+    scoreId: v.id("scores"),
+    status: v.union(v.literal("in_progress"), v.literal("completed")),
+  },
+  handler: async (ctx, args) => {
+    const score = await ctx.db.get(args.scoreId);
+    if (!score) throw new Error("Score not found");
+    await ctx.db.patch(args.scoreId, { status: args.status });
+  },
+});
+
+/**
+ * Replace the player roster while keeping existing component scores for
+ * players who remain. New players start at 0. Reads the latest document so
+ * concurrent cell edits that already landed are preserved.
+ */
+export const setPlayers = mutation({
+  args: {
+    scoreId: v.id("scores"),
+    playerIds: v.array(v.id("players")),
+  },
+  handler: async (ctx, args) => {
+    const score = await ctx.db.get(args.scoreId);
+    if (!score) throw new Error("Score not found");
+    const game = await ctx.db.get(score.gameId);
+    if (!game) throw new Error("Game not found");
+    if (args.playerIds.length === 0) {
+      throw new Error("At least one player is required");
+    }
+
+    const existing = new Map(
+      score.entries.map((entry) => [String(entry.playerId), entry]),
+    );
+    const entries = args.playerIds.map((playerId) => {
+      const prev = existing.get(String(playerId));
+      if (prev) {
+        const componentScores = normalizeComponentScores(
+          prev.componentScores,
+          game.components,
+        );
+        return {
+          ...prev,
+          playerId,
+          componentScores,
+          total: sumComponents(componentScores, game.components),
+        };
+      }
+      const componentScores = normalizeComponentScores({}, game.components);
+      return {
+        playerId,
+        componentScores,
+        instantVictory: null as string | null,
+        total: sumComponents(componentScores, game.components),
+      };
+    });
+
+    await ctx.db.patch(args.scoreId, {
+      entries,
+      winnerIds: winners(entries, game.winnerRule),
+    });
+  },
+});
+
+/**
  * Rewrite stored componentScore keys to the game's current component names.
  * Does not insert, delete, or change importKey / playedAt. Not part of seedAll.
  */

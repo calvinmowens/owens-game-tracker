@@ -1,7 +1,10 @@
 import { colorFromName } from "./artConfig";
-import { handFootComponentNames } from "../lib/componentScores";
+import {
+  handFootComponentNames,
+  normalizeComponentScores,
+} from "../lib/componentScores";
 import { defaultPlayerColor } from "../lib/playerColor";
-import { finalizeScore } from "../lib/scoring";
+import { computeTotal, computeWinners, finalizeScore } from "../lib/scoring";
 import { FALLBACK_GAME_ART, SEED_GAMES, SEED_PLAYERS } from "./seedGames";
 import type { Game, GameInput, Player, Score, ScoreInput } from "./types";
 
@@ -243,6 +246,122 @@ export const localApi = {
   deleteScore(scoreId: string): void {
     const db = load();
     db.scores = db.scores.filter((s) => s._id !== scoreId);
+    save(db);
+    notify();
+  },
+
+  setScoreComponent(
+    scoreId: string,
+    playerId: string,
+    component: string,
+    value: number,
+  ): void {
+    const db = load();
+    const score = db.scores.find((s) => s._id === scoreId);
+    if (!score) throw new Error("Score not found");
+    const game = db.games.find((g) => g._id === score.gameId);
+    if (!game) throw new Error("Game not found");
+    if (!game.components.includes(component)) {
+      throw new Error(`Unknown component: ${component}`);
+    }
+    const safe = Number.isFinite(value) ? value : 0;
+    let found = false;
+    score.entries = score.entries.map((entry) => {
+      if (entry.playerId !== playerId) return entry;
+      found = true;
+      const componentScores = normalizeComponentScores(
+        { ...entry.componentScores, [component]: safe },
+        game.components,
+      );
+      return {
+        ...entry,
+        componentScores,
+        total: computeTotal(componentScores, game.components),
+      };
+    });
+    if (!found) throw new Error("Player is not in this score");
+    score.winnerIds = computeWinners(score.entries, game.winnerRule);
+    save(db);
+    notify();
+  },
+
+  setScoreInstantVictory(
+    scoreId: string,
+    playerId: string,
+    label: string | null,
+  ): void {
+    const db = load();
+    const score = db.scores.find((s) => s._id === scoreId);
+    if (!score) throw new Error("Score not found");
+    const game = db.games.find((g) => g._id === score.gameId);
+    if (!game) throw new Error("Game not found");
+    if (!score.entries.some((e) => e.playerId === playerId)) {
+      throw new Error("Player is not in this score");
+    }
+    score.entries = score.entries.map((entry) => {
+      if (label === null) {
+        if (entry.playerId !== playerId) return entry;
+        return { ...entry, instantVictory: null };
+      }
+      return {
+        ...entry,
+        instantVictory: entry.playerId === playerId ? label : null,
+      };
+    });
+    score.winnerIds = computeWinners(score.entries, game.winnerRule);
+    save(db);
+    notify();
+  },
+
+  setScorePlayedAt(scoreId: string, playedAt: number): void {
+    const db = load();
+    const score = db.scores.find((s) => s._id === scoreId);
+    if (!score) throw new Error("Score not found");
+    score.playedAt = playedAt;
+    save(db);
+    notify();
+  },
+
+  setScoreStatus(scoreId: string, status: "in_progress" | "completed"): void {
+    const db = load();
+    const score = db.scores.find((s) => s._id === scoreId);
+    if (!score) throw new Error("Score not found");
+    score.status = status;
+    save(db);
+    notify();
+  },
+
+  setScorePlayers(scoreId: string, playerIds: string[]): void {
+    const db = load();
+    const score = db.scores.find((s) => s._id === scoreId);
+    if (!score) throw new Error("Score not found");
+    const game = db.games.find((g) => g._id === score.gameId);
+    if (!game) throw new Error("Game not found");
+    if (playerIds.length === 0) throw new Error("At least one player is required");
+
+    const existing = new Map(score.entries.map((e) => [e.playerId, e]));
+    score.entries = playerIds.map((playerId) => {
+      const prev = existing.get(playerId);
+      if (prev) {
+        const componentScores = normalizeComponentScores(
+          prev.componentScores,
+          game.components,
+        );
+        return {
+          ...prev,
+          componentScores,
+          total: computeTotal(componentScores, game.components),
+        };
+      }
+      const componentScores = normalizeComponentScores({}, game.components);
+      return {
+        playerId,
+        componentScores,
+        instantVictory: null,
+        total: computeTotal(componentScores, game.components),
+      };
+    });
+    score.winnerIds = computeWinners(score.entries, game.winnerRule);
     save(db);
     notify();
   },

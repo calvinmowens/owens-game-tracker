@@ -27,6 +27,24 @@ export type DataApi = {
   createScore: (input: ScoreInput) => Promise<string>;
   updateScore: (scoreId: string, input: ScoreInput) => Promise<void>;
   deleteScore: (scoreId: string) => Promise<void>;
+  /** Patch one cell from the latest document (multi-device safe). */
+  setScoreComponent: (
+    scoreId: string,
+    playerId: string,
+    component: string,
+    value: number,
+  ) => Promise<void>;
+  setScoreInstantVictory: (
+    scoreId: string,
+    playerId: string,
+    label: string | null,
+  ) => Promise<void>;
+  setScorePlayedAt: (scoreId: string, playedAt: number) => Promise<void>;
+  setScoreStatus: (
+    scoreId: string,
+    status: "in_progress" | "completed",
+  ) => Promise<void>;
+  setScorePlayers: (scoreId: string, playerIds: string[]) => Promise<void>;
   getGame: (gameId: string) => Game | undefined;
   getScore: (scoreId: string) => Score | undefined;
 };
@@ -81,6 +99,16 @@ export function LocalDataProvider({ children }: { children: ReactNode }) {
       updateScore: async (scoreId, input) =>
         localApi.updateScore(scoreId, input),
       deleteScore: async (scoreId) => localApi.deleteScore(scoreId),
+      setScoreComponent: async (scoreId, playerId, component, value) =>
+        localApi.setScoreComponent(scoreId, playerId, component, value),
+      setScoreInstantVictory: async (scoreId, playerId, label) =>
+        localApi.setScoreInstantVictory(scoreId, playerId, label),
+      setScorePlayedAt: async (scoreId, playedAt) =>
+        localApi.setScorePlayedAt(scoreId, playedAt),
+      setScoreStatus: async (scoreId, status) =>
+        localApi.setScoreStatus(scoreId, status),
+      setScorePlayers: async (scoreId, playerIds) =>
+        localApi.setScorePlayers(scoreId, playerIds),
       getGame: (gameId) => localApi.getGame(gameId),
       getScore: (scoreId) => localApi.getScore(scoreId),
     }),

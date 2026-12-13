@@ -112,6 +112,11 @@ export function ConvexDataProvider({ children }: { children: ReactNode }) {
   const createScoreMut = useMutation(api.scores.create);
   const updateScoreMut = useMutation(api.scores.update);
   const removeScoreMut = useMutation(api.scores.remove);
+  const setComponentScoreMut = useMutation(api.scores.setComponentScore);
+  const setInstantVictoryMut = useMutation(api.scores.setInstantVictory);
+  const setPlayedAtMut = useMutation(api.scores.setPlayedAt);
+  const setStatusMut = useMutation(api.scores.setStatus);
+  const setPlayersMut = useMutation(api.scores.setPlayers);
 
   // After Convex accepts `color`, push any local overlay colors up once.
   useEffect(() => {
@@ -284,6 +289,39 @@ export function ConvexDataProvider({ children }: { children: ReactNode }) {
       deleteScore: async (scoreId) => {
         await removeScoreMut({ scoreId: scoreId as Id<"scores"> });
       },
+      setScoreComponent: async (scoreId, playerId, component, value) => {
+        await setComponentScoreMut({
+          scoreId: scoreId as Id<"scores">,
+          playerId: playerId as Id<"players">,
+          component,
+          value,
+        });
+      },
+      setScoreInstantVictory: async (scoreId, playerId, label) => {
+        await setInstantVictoryMut({
+          scoreId: scoreId as Id<"scores">,
+          playerId: playerId as Id<"players">,
+          label,
+        });
+      },
+      setScorePlayedAt: async (scoreId, playedAt) => {
+        await setPlayedAtMut({
+          scoreId: scoreId as Id<"scores">,
+          playedAt,
+        });
+      },
+      setScoreStatus: async (scoreId, status) => {
+        await setStatusMut({
+          scoreId: scoreId as Id<"scores">,
+          status,
+        });
+      },
+      setScorePlayers: async (scoreId, playerIds) => {
+        await setPlayersMut({
+          scoreId: scoreId as Id<"scores">,
+          playerIds: playerIds as Id<"players">[],
+        });
+      },
       getGame: (gameId) => games.find((g: Game) => g._id === gameId),
       getScore: (scoreId) => scores.find((s: Score) => s._id === scoreId),
     }),
@@ -302,6 +340,11 @@ export function ConvexDataProvider({ children }: { children: ReactNode }) {
       createScoreMut,
       updateScoreMut,
       removeScoreMut,
+      setComponentScoreMut,
+      setInstantVictoryMut,
+      setPlayedAtMut,
+      setStatusMut,
+      setPlayersMut,
       colorEpoch,
       syncColorsMut,
     ],

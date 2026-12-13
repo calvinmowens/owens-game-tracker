@@ -838,6 +838,19 @@ a {
   gap: 6px;
 }
 
+@keyframes score-cell-flash {
+  0% {
+    background: #fff6d6;
+  }
+  100% {
+    background: transparent;
+  }
+}
+
+.score-number--flash .score-number__input {
+  animation: score-cell-flash 0.9s ease-out;
+}
+
 .score-number {
   display: flex;
   gap: 8px;

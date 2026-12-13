@@ -116,9 +116,26 @@ Official box art: see `docs/art-credits.md`. Toggle pixelation with `USE_PIXELAT
 2. Select players (default Calvin + Jenna; add more up to `maxPlayers`).
 3. Enter each scoring **component** (e.g. Hand & Foot Round 1–4).
 4. UI shows **running totals** and current winner via `finalizeScore`.
-5. **Submit** (blue button) → `createScore` → stores entries + totals + `winnerIds`.
+5. Starting a game creates an **in-progress draft** immediately; each score box saves with its own Convex mutation (`setComponentScore`). Submit marks the draft completed (`setStatus`).
 6. **History** lists plays; edit recalculates; delete asks for confirm.
 7. **Analytics** filters by date/game (completed plays only), then computes wins, win rate, streaks, head-to-head, and a **Score trend** of per-game z-scores (each total vs that game’s own mean and population SD over all players in the filter; 0 = typical). Filtering to one game still plots z-scores so the axis stays “standard deviations from game average”. The chart shows faint dots for each play and a thicker rolling-average line (last 8 of that player’s games in the filter); slide or tap to pick a game for date, raw score, and z-score in a readout under the chart (nearest play at that x). Values beyond ±3 SD are pinned to the edge. A **Score by component** card (average and high per scoring line plus game total) appears only when a single game is selected.
+
+## Multiple devices
+
+Calvin and Jenna can open the **same in-progress draft** on two phones (start on one device, resume from Log/History on the other) and type into different score boxes at the same time.
+
+**What already helped:** Convex `useQuery` is live, so once a write lands, every open screen can see it within about a second—no refresh.
+
+**What we changed so they don’t wipe each other:**
+
+- Each box is saved with a **targeted mutation** that re-reads the score document and updates only that player’s that component (then recomputes totals/winners). The client no longer sends a full “replace every score” snapshot on every keystroke.
+- The field you’re typing in keeps your local draft; other fields follow the live server values. Same box on both phones: last write wins, without flicker from a stale full-document save.
+- Totals and the winning tag update live. If the other phone submits or deletes the draft, this phone shows a short notice or “Score not found.”
+- Optional: a cell briefly highlights when the other phone changed it.
+
+**Manual check:** open the same draft in two browser windows (or phone + laptop), type different components, confirm both stick and both UIs update without refresh.
+
+**Deploy note:** backend mutations changed—run `npx convex deploy` (or your usual Convex production deploy) after merging, then let Vercel ship the frontend.
 
 ## Deployment: Vercel + Convex
 
@@ -157,6 +174,7 @@ GitHub also runs `npm test` on every push (see `.github/workflows/test.yml`) so 
 | **Analytics** | Picking a game or a date range changes which plays count toward wins, win rate, and head-to-head. |
 | **Score trend (z-scores)** | Each game’s player totals get a mean and population SD; a point is `(score − mean) / SD`. Fewer than two plays of a game, or zero SD, maps to 0. Mixing Catan with Hand & Foot should not blow the axis. A rolling average of the last 8 of a player’s games (skipping games they sat out) is the trend line. Readout picks the nearest x-axis slot (`nearestTrendRowAtX`) on hover, tap, or touch drag/release. |
 | **Score by component** | When Analytics is filtered to one game, average and high per scoring line (and game total) for the two compared players. Missing lines count as 0. |
+| **Multi-device score cells** | Live merge keeps the focused input local; pending writes avoid flicker; remote cell changes can highlight. |
 | **Player colors** | Chart colors (`resolvePlayerColor`) and making a neon swatch dark enough to read as text (`readableInkColor`). |
 | **Dates** | How play dates show up in History and on in-progress Log cards. |
 | **Historical import** | Old score sheets: unique `importKey` so a rerun does not duplicate a game; dates paired to rounds; RTF/text lines parsed with small sample sheets. JSON files in `scripts/historical` must have dates, scores for every player, unique keys, and totals that add up. |
