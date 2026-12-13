@@ -447,6 +447,25 @@ a {
   font-weight: 700;
 }
 
+.breakdown-wins {
+  font-weight: 700;
+  text-align: center;
+  border-radius: 4px;
+}
+
+.filters--history {
+  grid-template-columns: 1fr 1fr;
+}
+
+.history-count {
+  margin: -8px 0 12px;
+}
+
+.history-load-more {
+  width: 100%;
+  margin-top: 12px;
+}
+
 .muted {
   color: var(--muted);
   font-size: 0.9rem;

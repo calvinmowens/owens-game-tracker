@@ -11,10 +11,11 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { DateRangeGameFilters } from "../components/DateRangeGameFilters";
 import { PlayerAvatar } from "../components/PlayerAvatar";
+import { contrastTextColor } from "../data/artConfig";
 import { useData } from "../data/DataProvider";
 import {
-  DATE_RANGES,
   filterScores,
   headToHead,
   perGameBreakdown,
@@ -91,33 +92,13 @@ export function AnalyticsScreen() {
       </header>
 
       <div className="filters">
-        <label className="field">
-          <span>Date range</span>
-          <select
-            value={range}
-            onChange={(e) => setRange(e.target.value as DateRangeKey)}
-          >
-            {DATE_RANGES.map((r) => (
-              <option key={r.key} value={r.key}>
-                {r.label}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="field">
-          <span>Game</span>
-          <select
-            value={gameFilter}
-            onChange={(e) => setGameFilter(e.target.value)}
-          >
-            <option value="all">All games</option>
-            {games.map((g) => (
-              <option key={g._id} value={g._id}>
-                {g.name}
-              </option>
-            ))}
-          </select>
-        </label>
+        <DateRangeGameFilters
+          range={range}
+          onRangeChange={setRange}
+          gameFilter={gameFilter}
+          onGameFilterChange={setGameFilter}
+          games={games}
+        />
         <label className="field">
           <span>Player A</span>
           <select value={aId} onChange={(e) => setAId(e.target.value)}>
@@ -286,8 +267,24 @@ export function AnalyticsScreen() {
               {breakdown.map((row) => (
                 <tr key={row.gameId}>
                   <td>{row.gameName}</td>
-                  <td className="score-win">{row.aWins}</td>
-                  <td className="score-loss">{row.bWins}</td>
+                  <td
+                    className="breakdown-wins"
+                    style={{
+                      backgroundColor: aColor,
+                      color: contrastTextColor(aColor),
+                    }}
+                  >
+                    {row.aWins}
+                  </td>
+                  <td
+                    className="breakdown-wins"
+                    style={{
+                      backgroundColor: bColor,
+                      color: contrastTextColor(bColor),
+                    }}
+                  >
+                    {row.bWins}
+                  </td>
                   <td>{row.played}</td>
                 </tr>
               ))}

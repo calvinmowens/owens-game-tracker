@@ -1,0 +1,313 @@
+{
+  "gameName": "Hand & Foot",
+  "importBatch": "hand-and-foot-2",
+  "players": [
+    "Calvin",
+    "Jenna"
+  ],
+  "status": "completed",
+  "pairingReconciles": false,
+  "expectedRoundDates": 25,
+  "leftoverDateCount": 2,
+  "leftoverDates": [
+    "10 Nov, 21:35",
+    "10 Nov, 21:46"
+  ],
+  "componentMapping": {
+    "splitLine": "`books + cards | total` → Round N Books & Bonus Points = books, Round N Card Points = cards (pipe total ignored).",
+    "singleLine": "A lone number is Card Points with Books & Bonus Points = 0 (including negatives)."
+  },
+  "ordering": {
+    "scoresFile": "oldest-first (user-confirmed)",
+    "datesFile": "newest-first (observed)",
+    "pairing": "Reverse dates to oldest-first. Each game consumes its actual round count as a contiguous date segment. Game playedAt = first date of the segment."
+  },
+  "flags": [
+    "Dates file is newest-first (top = most recent). Scores file is oldest-first (top = oldest). Pairing reverses the dates list, then segments by round count.",
+    "Game 4 Jenna total mismatch: computed 8465 vs file 9465.",
+    "DATE/ROUND DRIFT: 27 dates vs 25 scored rounds (7 games). Difference 2.",
+    "2 leftover dates after assigning every game's rounds (oldest-first cursor at 25). Unassigned (newest) timestamps listed below."
+  ],
+  "scoresCount": 7,
+  "datesCount": 27,
+  "games": [
+    {
+      "importKey": "hand-and-foot-2:1",
+      "playedAt": 1764951120000,
+      "dateStart": "5 Dec 2025, 16:12",
+      "dateEnd": "6 Dec 2025, 16:52",
+      "roundDates": [
+        "5 Dec 2025, 16:12",
+        "5 Dec 2025, 16:26",
+        "5 Dec 2025, 17:00",
+        "6 Dec 2025, 16:52"
+      ],
+      "dateProvisional": false,
+      "entries": [
+        {
+          "playerName": "Jenna",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 2400,
+            "Round 1 Card Points": 550,
+            "Round 2 Books & Bonus Points": 1500,
+            "Round 2 Card Points": 675,
+            "Round 3 Books & Bonus Points": 2700,
+            "Round 3 Card Points": 840,
+            "Round 4 Books & Bonus Points": 3300,
+            "Round 4 Card Points": 870
+          }
+        },
+        {
+          "playerName": "Calvin",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 1100,
+            "Round 1 Card Points": 455,
+            "Round 2 Books & Bonus Points": 1800,
+            "Round 2 Card Points": 585,
+            "Round 3 Books & Bonus Points": 3000,
+            "Round 3 Card Points": 910,
+            "Round 4 Books & Bonus Points": 3000,
+            "Round 4 Card Points": 890
+          }
+        }
+      ]
+    },
+    {
+      "importKey": "hand-and-foot-2:2",
+      "playedAt": 1765041300000,
+      "dateStart": "6 Dec 2025, 17:15",
+      "dateEnd": "11 Dec 2025, 23:45",
+      "roundDates": [
+        "6 Dec 2025, 17:15",
+        "11 Dec 2025, 23:19",
+        "11 Dec 2025, 23:30",
+        "11 Dec 2025, 23:45"
+      ],
+      "dateProvisional": false,
+      "notes": "",
+      "entries": [
+        {
+          "playerName": "Jenna",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 2200,
+            "Round 1 Card Points": 655,
+            "Round 2 Books & Bonus Points": 1500,
+            "Round 2 Card Points": 650,
+            "Round 3 Books & Bonus Points": 2300,
+            "Round 3 Card Points": 730,
+            "Round 4 Books & Bonus Points": 1500,
+            "Round 4 Card Points": 710
+          }
+        },
+        {
+          "playerName": "Calvin",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 600,
+            "Round 1 Card Points": 635,
+            "Round 2 Books & Bonus Points": 800,
+            "Round 2 Card Points": 400,
+            "Round 3 Books & Bonus Points": 2000,
+            "Round 3 Card Points": 585,
+            "Round 4 Books & Bonus Points": 1600,
+            "Round 4 Card Points": 620
+          }
+        }
+      ]
+    },
+    {
+      "importKey": "hand-and-foot-2:3",
+      "playedAt": 1767898800000,
+      "dateStart": "8 Jan, 19:00",
+      "dateEnd": "19 Apr, 15:53",
+      "roundDates": [
+        "8 Jan, 19:00",
+        "8 Jan, 19:18",
+        "8 Jan, 19:27",
+        "19 Apr, 15:53"
+      ],
+      "dateProvisional": false,
+      "notes": "",
+      "entries": [
+        {
+          "playerName": "Jenna",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 2600,
+            "Round 1 Card Points": 655,
+            "Round 2 Books & Bonus Points": 900,
+            "Round 2 Card Points": 555,
+            "Round 3 Books & Bonus Points": 1100,
+            "Round 3 Card Points": 550,
+            "Round 4 Books & Bonus Points": 1400,
+            "Round 4 Card Points": 710
+          }
+        },
+        {
+          "playerName": "Calvin",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 2600,
+            "Round 1 Card Points": 960,
+            "Round 2 Books & Bonus Points": 600,
+            "Round 2 Card Points": 315,
+            "Round 3 Books & Bonus Points": 1300,
+            "Round 3 Card Points": 595,
+            "Round 4 Books & Bonus Points": 1700,
+            "Round 4 Card Points": 545
+          }
+        }
+      ]
+    },
+    {
+      "importKey": "hand-and-foot-2:4",
+      "playedAt": 1776615120000,
+      "dateStart": "19 Apr, 16:12",
+      "dateEnd": "27 Jun, 17:44",
+      "roundDates": [
+        "19 Apr, 16:12",
+        "19 Apr, 16:26",
+        "27 Jun, 17:26",
+        "27 Jun, 17:44"
+      ],
+      "dateProvisional": false,
+      "notes": "",
+      "entries": [
+        {
+          "playerName": "Jenna",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 1500,
+            "Round 1 Card Points": 495,
+            "Round 2 Books & Bonus Points": 2100,
+            "Round 2 Card Points": 610,
+            "Round 3 Books & Bonus Points": 1200,
+            "Round 3 Card Points": 525,
+            "Round 4 Books & Bonus Points": 1500,
+            "Round 4 Card Points": 535
+          }
+        },
+        {
+          "playerName": "Calvin",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 1100,
+            "Round 1 Card Points": 475,
+            "Round 2 Books & Bonus Points": 1400,
+            "Round 2 Card Points": 550,
+            "Round 3 Books & Bonus Points": 500,
+            "Round 3 Card Points": 420,
+            "Round 4 Books & Bonus Points": 900,
+            "Round 4 Card Points": 610
+          }
+        }
+      ]
+    },
+    {
+      "importKey": "hand-and-foot-2:5",
+      "playedAt": 1782582660000,
+      "dateStart": "27 Jun, 17:51",
+      "dateEnd": "12 Sept, 17:33",
+      "roundDates": [
+        "27 Jun, 17:51",
+        "27 Jun, 18:06",
+        "12 Sept, 17:13",
+        "12 Sept, 17:33"
+      ],
+      "dateProvisional": false,
+      "notes": "",
+      "entries": [
+        {
+          "playerName": "Jenna",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 1400,
+            "Round 1 Card Points": 475,
+            "Round 2 Books & Bonus Points": 2200,
+            "Round 2 Card Points": 695,
+            "Round 3 Books & Bonus Points": 2700,
+            "Round 3 Card Points": 835,
+            "Round 4 Books & Bonus Points": 1200,
+            "Round 4 Card Points": 625
+          }
+        },
+        {
+          "playerName": "Calvin",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 0,
+            "Round 1 Card Points": 160,
+            "Round 2 Books & Bonus Points": 2200,
+            "Round 2 Card Points": 720,
+            "Round 3 Books & Bonus Points": 2200,
+            "Round 3 Card Points": 480,
+            "Round 4 Books & Bonus Points": 800,
+            "Round 4 Card Points": 510
+          }
+        }
+      ]
+    },
+    {
+      "importKey": "hand-and-foot-2:6",
+      "playedAt": 1789235880000,
+      "dateStart": "12 Sept, 17:58",
+      "dateEnd": "13 Oct, 11:37",
+      "roundDates": [
+        "12 Sept, 17:58",
+        "13 Oct, 11:00",
+        "13 Oct, 11:21",
+        "13 Oct, 11:37"
+      ],
+      "dateProvisional": false,
+      "notes": "",
+      "entries": [
+        {
+          "playerName": "Jenna",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 1800,
+            "Round 1 Card Points": 840,
+            "Round 2 Books & Bonus Points": 1800,
+            "Round 2 Card Points": 455,
+            "Round 3 Books & Bonus Points": 1200,
+            "Round 3 Card Points": 555,
+            "Round 4 Books & Bonus Points": 1900,
+            "Round 4 Card Points": 710
+          }
+        },
+        {
+          "playerName": "Calvin",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 2000,
+            "Round 1 Card Points": 620,
+            "Round 2 Books & Bonus Points": 1300,
+            "Round 2 Card Points": 530,
+            "Round 3 Books & Bonus Points": 1000,
+            "Round 3 Card Points": 530,
+            "Round 4 Books & Bonus Points": 1600,
+            "Round 4 Card Points": 560
+          }
+        }
+      ]
+    },
+    {
+      "importKey": "hand-and-foot-2:7",
+      "playedAt": 1794345660000,
+      "dateStart": "10 Nov, 21:21",
+      "dateEnd": "10 Nov, 21:21",
+      "roundDates": [
+        "10 Nov, 21:21"
+      ],
+      "dateProvisional": false,
+      "notes": "",
+      "entries": [
+        {
+          "playerName": "Jenna",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 1100,
+            "Round 1 Card Points": 490
+          }
+        },
+        {
+          "playerName": "Calvin",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 1200,
+            "Round 1 Card Points": 540
+          }
+        }
+      ]
+    }
+  ]
+}

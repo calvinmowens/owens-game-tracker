@@ -155,23 +155,77 @@ const MONTHS = {
   Dec: 11,
 };
 
-/** Parse "5 Dec 2025, 16:11" → Date (local wall time, no TZ conversion). */
-function parseDateLine(s) {
+function dateFromParts(day, month, year, hour, minute) {
+  return new Date(year, month, day, hour, minute, 0, 0);
+}
+
+/** Parse one timestamp line; year optional when `defaultYear` is set. */
+function parseDateLineParts(s, defaultYear = null) {
   const cleaned = s.trim().replace(/\bSept\b/, "Sep");
-  const m =
+  let m =
     /^(\d{1,2})\s+([A-Za-z]+)\s+(\d{4}),\s+(\d{1,2}):(\d{2})$/.exec(cleaned);
-  if (!m) throw new Error(`Bad date: ${s}`);
-  const month = MONTHS[m[2]];
-  if (month === undefined) throw new Error(`Bad month in date: ${s}`);
-  return new Date(
-    Number(m[3]),
-    month,
-    Number(m[1]),
-    Number(m[4]),
-    Number(m[5]),
-    0,
-    0,
-  );
+  if (m) {
+    const month = MONTHS[m[2]];
+    if (month === undefined) throw new Error(`Bad month in date: ${s}`);
+    return {
+      day: Number(m[1]),
+      month,
+      year: Number(m[3]),
+      hour: Number(m[4]),
+      minute: Number(m[5]),
+    };
+  }
+  m = /^(\d{1,2})\s+([A-Za-z]+),\s+(\d{1,2}):(\d{2})$/.exec(cleaned);
+  if (m) {
+    const month = MONTHS[m[2]];
+    if (month === undefined) throw new Error(`Bad month in date: ${s}`);
+    if (defaultYear === null) {
+      throw new Error(`Bad date (missing year): ${s}`);
+    }
+    return {
+      day: Number(m[1]),
+      month,
+      year: defaultYear,
+      hour: Number(m[3]),
+      minute: Number(m[4]),
+    };
+  }
+  throw new Error(`Bad date: ${s}`);
+}
+
+/**
+ * Parse date lines with optional year rollover. Pass lines in **oldest-first**
+ * order so yearless rows inherit the prior year and roll forward when month
+ * goes backward (e.g. Dec 2025 → Jan → 2026).
+ */
+function parseDateLinesOldestFirst(dateLines) {
+  const dates = [];
+  let carryYear = null;
+  let prevMonth = null;
+  for (const line of dateLines) {
+    const withYear = /^(\d{1,2})\s+([A-Za-z]+)\s+(\d{4}),/.test(
+      line.trim().replace(/\bSept\b/, "Sep"),
+    );
+    let year = carryYear;
+    if (withYear) {
+      const p = parseDateLineParts(line);
+      year = p.year;
+    } else if (year === null) {
+      throw new Error(`Yearless date before any dated line: ${line}`);
+    } else if (prevMonth !== null) {
+      const monthTok = line.trim().replace(/\bSept\b/, "Sep").split(/\s+/)[1];
+      const monthName = monthTok?.replace(/,$/, "") ?? "";
+      const month = MONTHS[monthName];
+      if (month !== undefined && month < prevMonth) {
+        year += 1;
+      }
+    }
+    const p = parseDateLineParts(line, year);
+    dates.push(dateFromParts(p.day, p.month, p.year, p.hour, p.minute));
+    carryYear = p.year;
+    prevMonth = p.month;
+  }
+  return dates;
 }
 
 function roundToComponents(round, roundIndex) {
@@ -251,27 +305,39 @@ const dateLines = fs
   .trim()
   .split(/\r?\n/)
   .filter(Boolean);
-const dates = dateLines.map(parseDateLine);
+function tryParseDatesOldestFirst(linesOldestFirst) {
+  try {
+    const parsed = parseDateLinesOldestFirst(linesOldestFirst);
+    const monotonic = parsed.every(
+      (d, i) => i === 0 || parsed[i - 1].getTime() <= d.getTime(),
+    );
+    return monotonic ? parsed : null;
+  } catch {
+    return null;
+  }
+}
 
-const datesNewestFirst = dates.every(
-  (d, i) => i === 0 || dates[i - 1].getTime() >= d.getTime(),
-);
-const datesOldestFirst = dates.every(
-  (d, i) => i === 0 || dates[i - 1].getTime() <= d.getTime(),
-);
+// Prefer newest-first in file (common export); fall back to oldest-first.
+let datesNewestFirst = false;
+let dates = tryParseDatesOldestFirst([...dateLines].reverse());
+if (dates) {
+  datesNewestFirst = true;
+} else {
+  dates = tryParseDatesOldestFirst([...dateLines]);
+  if (!dates) {
+    throw new Error(
+      "Could not parse dates (ordering or yearless rows ambiguous).",
+    );
+  }
+}
 
-// Scores: oldest at TOP (user-confirmed). Dates file observed newest-first.
-// Dates are one timestamp per ROUND. Reverse dates, then consume each game's
-// actual round count (max of the two players) as a contiguous segment.
-const datesOldest = datesNewestFirst ? [...dates].reverse() : [...dates];
+const datesOldest = [...dates];
 const dateLinesOldest = datesNewestFirst
   ? [...dateLines].reverse()
   : [...dateLines];
 
 const flags = [];
-if (!datesNewestFirst && !datesOldestFirst) {
-  flags.push("Dates file is not monotonic — ordering is ambiguous.");
-} else if (datesNewestFirst) {
+if (datesNewestFirst) {
   flags.push(
     "Dates file is newest-first (top = most recent). Scores file is oldest-first (top = oldest). Pairing reverses the dates list, then segments by round count.",
   );
@@ -548,7 +614,7 @@ if (pairingReconciles) {
   );
 } else {
   md.push(
-    `Not a clean reconcile: **${dates.length} dates vs ${expectedDates} rounds**. The 83 games are dated from the oldest ${expectedDates} timestamps; **${leftoverCount} newest dates are leftover**. Confirm whether those leftover timestamps are extra games not in this RTF (safe to ignore) or extra round stamps that should be absorbed into some games before import.`,
+    `Not a clean reconcile: **${dates.length} dates vs ${expectedDates} rounds**. All ${games.length} games are dated from the oldest ${expectedDates} timestamps; **${leftoverCount} newest dates are leftover**. Confirm whether those leftover timestamps are extra games not in this RTF (safe to ignore) or extra round stamps that should be absorbed into some games before import.`,
   );
 }
 md.push("");

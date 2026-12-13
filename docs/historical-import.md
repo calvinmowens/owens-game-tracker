@@ -8,7 +8,8 @@ One-off imports of past games into Convex. **Not** part of `seed:seedAll` — re
 scripts/historical/
   parse-scores-rtf.mjs      # RTF scores + dates → JSON + verification table
   run-import.mjs            # JSON → Convex importHistorical:importBatch
-  hand-and-foot.json        # Generated batch (Hand & Foot #1)
+  hand-and-foot.json        # Batch 1 (83 games)
+  hand-and-foot-2.json      # Batch 2 (7 games)
 convex/importHistorical.ts  # Idempotent mutation (keyed by importKey)
 ```
 

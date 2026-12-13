@@ -37,12 +37,16 @@ export function rangeStart(key: DateRangeKey, now = Date.now()): number | null {
 
 export function filterScores(
   scores: Score[],
-  opts: { range: DateRangeKey; gameIds: string[] | null },
+  opts: {
+    range: DateRangeKey;
+    gameIds: string[] | null;
+    /** When true, in-progress drafts are included (History tab). */
+    includeDrafts?: boolean;
+  },
 ): Score[] {
   const start = rangeStart(opts.range);
   return scores.filter((s) => {
-    // Drafts never count toward analytics.
-    if (!isCompleted(s)) return false;
+    if (!opts.includeDrafts && !isCompleted(s)) return false;
     if (start !== null && s.playedAt < start) return false;
     if (opts.gameIds && opts.gameIds.length > 0 && !opts.gameIds.includes(s.gameId)) {
       return false;
