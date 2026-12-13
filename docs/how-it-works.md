@@ -178,7 +178,7 @@ GitHub also runs `npm test` on every push (see `.github/workflows/test.yml`) so 
 | **Player colors** | Chart colors (`resolvePlayerColor`) and making a neon swatch dark enough to read as text (`readableInkColor`). |
 | **Dates** | How play dates show up in History and on in-progress Log cards. |
 | **Historical import** | Old score sheets: unique `importKey` so a rerun does not duplicate a game; dates paired to rounds; RTF/text lines parsed with small sample sheets. JSON files in `scripts/historical` must have dates, scores for every player, unique keys, and totals that add up. |
-| **Game catalog** | Every seeded game has a unique name, at least one scoring line, and no duplicated scoring-line names. Tests **read those line names from the seed** instead of hard-coding them, so renaming a component does not force a test rewrite. `seed:seedAll` patches component lists by game name (scores stay); legacy Desperate Oasis keys map into Round 1 via `normalizeComponentScores`. |
+| **Game catalog** | Every seeded game has a unique name, at least one scoring line, and no duplicated scoring-line names. Tests **read those line names from the seed** instead of hard-coding them, so renaming a component does not force a test rewrite. `seed:seedAll` patches component lists by game name (scores stay); legacy keys remap via `normalizeComponentScores` (Desperate Oasis → Round 1; Doomlings `Final score` → `Trait score`). |
 
 ### How to add a new test
 

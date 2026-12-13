@@ -113,12 +113,17 @@ export const SEED_GAMES: GameInput[] = (
     {
       name: "Doomlings",
       imageUrl: gameArtPath("Doomlings"),
-      components: ["Final score"],
+      components: [
+        "Trait score",
+        "Trinket score",
+        "Drop of Life score",
+        "World's End effect",
+      ],
       minPlayers: 2,
       maxPlayers: 6,
       winnerRule: "highest",
       notes:
-        "Enter the combined final score (catastrophe gold + trait faces + bonuses).",
+        "Sum trait faces, trinkets, Drop of Life, and World’s End effects. Higher total wins.",
     },
     {
       name: "Five Crowns",

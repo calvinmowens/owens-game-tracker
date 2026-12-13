@@ -102,7 +102,7 @@ describe("Hand & Foot component split", () => {
     }
   });
 
-  it("sums Doomlings trait keys into Final score", () => {
+  it("sums legacy trait keys into a single Final score (Carcassonne-style)", () => {
     const normalized = normalizeComponentScores(
       {
         "Trait face values": 10,
@@ -112,6 +112,34 @@ describe("Hand & Foot component split", () => {
       ["Final score"],
     );
     expect(normalized["Final score"]).toBe(15);
+  });
+});
+
+describe("Doomlings component split", () => {
+  const components = SEED_GAMES.find((g) => g.name === "Doomlings")!.components;
+
+  it("uses the four official score lines with exact casing", () => {
+    expect(components).toEqual([
+      "Trait score",
+      "Trinket score",
+      "Drop of Life score",
+      "World's End effect",
+    ]);
+  });
+
+  it("maps legacy Final score into Trait score", () => {
+    const normalized = normalizeComponentScores(
+      { "Final score": 42 },
+      components,
+    );
+    expect(normalized["Trait score"]).toBe(42);
+    expect(normalized["Trinket score"]).toBeUndefined();
+    const result = finalizeScore(
+      [{ playerId: "a", componentScores: { "Final score": 42 } }],
+      "highest",
+      components,
+    );
+    expect(result.entries[0]?.total).toBe(42);
   });
 });
 
