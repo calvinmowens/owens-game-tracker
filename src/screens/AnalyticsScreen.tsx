@@ -120,8 +120,6 @@ export function AnalyticsScreen() {
     bPlayer?.color,
     players.findIndex((p) => p._id === bId),
   );
-  const aLineWidth = trendStrokeWidth(aColor);
-  const bLineWidth = trendStrokeWidth(bColor);
   const [pickedTrend, setPickedTrend] = useState<TrendChartRow | null>(null);
 
   useEffect(() => {
@@ -339,18 +337,30 @@ export function AnalyticsScreen() {
                   dot={faintDot(bColor)}
                   activeDot={touchDot(bColor)}
                 />
-                {trendAverageLines({
-                  dataKey: "aAvgPlot",
-                  name: aPlayer?.name ?? "A",
-                  color: aColor,
-                  width: aLineWidth,
-                })}
-                {trendAverageLines({
-                  dataKey: "bAvgPlot",
-                  name: bPlayer?.name ?? "B",
-                  color: bColor,
-                  width: bLineWidth,
-                })}
+                <Line
+                  type="monotone"
+                  dataKey="aAvgPlot"
+                  name={aPlayer?.name ?? "A"}
+                  stroke={aColor}
+                  strokeWidth={3.1}
+                  strokeLinecap="round"
+                  isAnimationActive={false}
+                  dot={false}
+                  activeDot={false}
+                  connectNulls
+                />
+                <Line
+                  type="monotone"
+                  dataKey="bAvgPlot"
+                  name={bPlayer?.name ?? "B"}
+                  stroke={bColor}
+                  strokeWidth={3.1}
+                  strokeLinecap="round"
+                  isAnimationActive={false}
+                  dot={false}
+                  activeDot={false}
+                  connectNulls
+                />
               </LineChart>
             </ResponsiveContainer>
             <TrendReadout
@@ -531,16 +541,11 @@ function sdAxisScale(rows: TrendChartRow[]): {
   return { domain: [-edge, edge], ticks };
 }
 
-function isLightPlayerColor(color: string): boolean {
-  return readableInkColor(color).toLowerCase() !== color.trim().toLowerCase();
-}
-
 function faintDot(color: string) {
-  const light = isLightPlayerColor(color);
   return {
-    r: light ? 2.5 : 2,
+    r: 2,
     fill: color,
-    fillOpacity: light ? 0.75 : 0.42,
+    fillOpacity: 0.42,
     stroke: "none",
   };
 }
@@ -553,60 +558,6 @@ function touchDot(color: string) {
     stroke: "#fff",
     strokeWidth: 1.5,
   };
-}
-
-/** Pale swatches (chartreuse/lime) get a thicker rolling-average line. */
-function trendStrokeWidth(color: string): number {
-  return isLightPlayerColor(color) ? 3.7 : 3.1;
-}
-
-/**
- * Rolling-average line in the stored player color. Light swatches get a
- * slightly darker halo underneath so lime stays lime on white.
- */
-function trendAverageLines({
-  dataKey,
-  name,
-  color,
-  width,
-}: {
-  dataKey: string;
-  name: string;
-  color: string;
-  width: number;
-}) {
-  const line = (
-    <Line
-      key={dataKey}
-      type="monotone"
-      dataKey={dataKey}
-      name={name}
-      stroke={color}
-      strokeWidth={width}
-      strokeLinecap="round"
-      isAnimationActive={false}
-      dot={false}
-      activeDot={false}
-      connectNulls
-    />
-  );
-  if (!isLightPlayerColor(color)) return [line];
-  return [
-    <Line
-      key={`${dataKey}-halo`}
-      type="monotone"
-      dataKey={dataKey}
-      legendType="none"
-      stroke={readableInkColor(color)}
-      strokeWidth={width + 2.4}
-      strokeLinecap="round"
-      isAnimationActive={false}
-      dot={false}
-      activeDot={false}
-      connectNulls
-    />,
-    line,
-  ];
 }
 
 function formatTrendDate(ts: number): string {
