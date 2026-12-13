@@ -134,12 +134,21 @@ export const SEED_GAMES: GameInput[] = (
     {
       name: "Hand & Foot",
       imageUrl: gameArtPath("Hand & Foot"),
-      components: ["Round 1", "Round 2", "Round 3", "Round 4"],
+      components: [
+        "Round 1 Books & Bonus Points",
+        "Round 1 Points Card",
+        "Round 2 Books & Bonus Points",
+        "Round 2 Points Card",
+        "Round 3 Books & Bonus Points",
+        "Round 3 Points Card",
+        "Round 4 Books & Bonus Points",
+        "Round 4 Points Card",
+      ],
       minPlayers: 2,
       maxPlayers: 6,
       winnerRule: "highest",
       notes:
-        "Four-deal game. Each round: melded card values, pile bonuses, red threes, going-out, minus leftover cards.",
+        "Four-deal game. Each round: Books & Bonus Points + Points Card (sum = round total). Card values, pile bonuses, red threes, going-out, minus leftovers.",
     },
     {
       name: "Lost Cities",

@@ -93,6 +93,17 @@ describe("computeWinners", () => {
 
 describe("finalizeScore", () => {
   it("fills totals and winners for Hand & Foot style rounds", () => {
+    const components = [
+      "Round 1 Books & Bonus Points",
+      "Round 1 Points Card",
+      "Round 2 Books & Bonus Points",
+      "Round 2 Points Card",
+      "Round 3 Books & Bonus Points",
+      "Round 3 Points Card",
+      "Round 4 Books & Bonus Points",
+      "Round 4 Points Card",
+    ];
+    // Legacy single-round keys still total correctly via normalize.
     const result = finalizeScore(
       [
         {
@@ -115,7 +126,7 @@ describe("finalizeScore", () => {
         },
       ],
       "highest",
-      ["Round 1", "Round 2", "Round 3", "Round 4"],
+      components,
     );
 
     expect(result.entries[0].total).toBe(2200);

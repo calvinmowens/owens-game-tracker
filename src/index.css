@@ -369,6 +369,19 @@ a {
   min-width: 0;
 }
 
+.component-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.component-group__title {
+  margin: 0 0 8px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
 .history-list {
   list-style: none;
   margin: 0;

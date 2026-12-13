@@ -1,4 +1,5 @@
 import { colorFromName } from "./artConfig";
+import { handFootComponentNames } from "../lib/componentScores";
 import { defaultPlayerColor } from "../lib/playerColor";
 import { finalizeScore } from "../lib/scoring";
 import { FALLBACK_GAME_ART, SEED_GAMES, SEED_PLAYERS } from "./seedGames";
@@ -33,6 +34,24 @@ function defaultDb(): Db {
   return { games, players, scores: [] };
 }
 
+function migrateHandFoot(db: Db): Db {
+  let changed = false;
+  for (const game of db.games) {
+    if (
+      game.name === "Hand & Foot" &&
+      game.components.includes("Round 1") &&
+      !game.components.includes("Round 1 Books & Bonus Points")
+    ) {
+      game.components = handFootComponentNames();
+      game.notes =
+        "Four-deal game. Each round: Books & Bonus Points + Points Card (sum = round total).";
+      changed = true;
+    }
+  }
+  if (changed) save(db);
+  return db;
+}
+
 function load(): Db {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -41,7 +60,7 @@ function load(): Db {
       save(seeded);
       return seeded;
     }
-    return JSON.parse(raw) as Db;
+    return migrateHandFoot(JSON.parse(raw) as Db);
   } catch {
     const seeded = defaultDb();
     save(seeded);

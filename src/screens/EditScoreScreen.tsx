@@ -1,13 +1,14 @@
 import { ArrowLeft, Check, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
+import { ComponentScoreFields } from "../components/ComponentScoreFields";
 import { IconButton } from "../components/IconButton";
 import { InstantVictoryBadge } from "../components/InstantVictoryBadge";
 import { PlayerAvatar } from "../components/PlayerAvatar";
-import { ScoreNumberInput } from "../components/ScoreNumberInput";
 import { useData } from "../data/DataProvider";
 import { isInProgress } from "../data/types";
 import { useDraftAutosave } from "../hooks/useDraftAutosave";
+import { normalizeComponentScores } from "../lib/componentScores";
 import { finalizeScore } from "../lib/scoring";
 
 export function EditScoreScreen() {
@@ -32,19 +33,22 @@ export function EditScoreScreen() {
 
   // Hydrate once per score id — never re-apply Convex query updates while editing.
   useEffect(() => {
-    if (!score || !scoreId) return;
+    if (!score || !scoreId || !game) return;
     if (hydratedFor.current === scoreId) return;
     hydratedFor.current = scoreId;
     setPlayedAt(new Date(score.playedAt).toISOString().slice(0, 10));
     const map: Record<string, Record<string, number | undefined>> = {};
     const inst: Record<string, string | null> = {};
     for (const entry of score.entries) {
-      map[entry.playerId] = { ...entry.componentScores };
+      map[entry.playerId] = normalizeComponentScores(
+        { ...entry.componentScores },
+        game.components,
+      );
       inst[entry.playerId] = entry.instantVictory ?? null;
     }
     setValues(map);
     setInstantByPlayer(inst);
-  }, [score, scoreId]);
+  }, [score, scoreId, game]);
 
   const selected = useMemo(
     () => (score ? score.entries.map((e) => e.playerId) : []),
@@ -259,19 +263,13 @@ export function EditScoreScreen() {
                   ))}
                 </div>
               )}
-              <div className="component-grid">
-                {game.components.map((component) => (
-                  <label key={component} className="field">
-                    <span>{component}</span>
-                    <ScoreNumberInput
-                      value={values[playerId]?.[component]}
-                      onValueChange={(n) =>
-                        setComponent(playerId, component, n)
-                      }
-                    />
-                  </label>
-                ))}
-              </div>
+              <ComponentScoreFields
+                components={game.components}
+                values={values[playerId] ?? {}}
+                onChange={(component, n) =>
+                  setComponent(playerId, component, n)
+                }
+              />
             </section>
           );
         })}

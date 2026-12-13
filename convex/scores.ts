@@ -2,12 +2,37 @@ import { v } from "convex/values";
 import type { Id } from "./_generated/dataModel";
 import { mutation, query } from "./_generated/server";
 
+/** Map legacy Hand & Foot `Round N` into `Round N Books & Bonus Points`. */
+function normalizeComponentScores(
+  componentScores: Record<string, number>,
+  components: string[],
+): Record<string, number> {
+  const next: Record<string, number> = { ...componentScores };
+  if (
+    !components.includes("Round 1 Books & Bonus Points") ||
+    !components.includes("Round 1 Points Card")
+  ) {
+    return next;
+  }
+  for (const round of ["Round 1", "Round 2", "Round 3", "Round 4"]) {
+    const booksKey = `${round} Books & Bonus Points`;
+    if (
+      next[round] !== undefined &&
+      !Object.prototype.hasOwnProperty.call(next, booksKey)
+    ) {
+      next[booksKey] = next[round]!;
+    }
+  }
+  return next;
+}
+
 function sumComponents(
   componentScores: Record<string, number>,
   components: string[],
 ): number {
+  const scores = normalizeComponentScores(componentScores, components);
   return components.reduce(
-    (sum, name) => sum + (Number(componentScores[name]) || 0),
+    (sum, name) => sum + (Number(scores[name]) || 0),
     0,
   );
 }
@@ -71,12 +96,18 @@ export const create = mutation({
     const game = await ctx.db.get(args.gameId);
     if (!game) throw new Error("Game not found");
 
-    const entries = args.entries.map((entry) => ({
-      playerId: entry.playerId,
-      componentScores: entry.componentScores,
-      instantVictory: entry.instantVictory ?? null,
-      total: sumComponents(entry.componentScores, game.components),
-    }));
+    const entries = args.entries.map((entry) => {
+      const componentScores = normalizeComponentScores(
+        entry.componentScores,
+        game.components,
+      );
+      return {
+        playerId: entry.playerId,
+        componentScores,
+        instantVictory: entry.instantVictory ?? null,
+        total: sumComponents(componentScores, game.components),
+      };
+    });
 
     return await ctx.db.insert("scores", {
       gameId: args.gameId,
@@ -104,12 +135,18 @@ export const update = mutation({
     const game = await ctx.db.get(args.gameId);
     if (!game) throw new Error("Game not found");
 
-    const entries = args.entries.map((entry) => ({
-      playerId: entry.playerId,
-      componentScores: entry.componentScores,
-      instantVictory: entry.instantVictory ?? null,
-      total: sumComponents(entry.componentScores, game.components),
-    }));
+    const entries = args.entries.map((entry) => {
+      const componentScores = normalizeComponentScores(
+        entry.componentScores,
+        game.components,
+      );
+      return {
+        playerId: entry.playerId,
+        componentScores,
+        instantVictory: entry.instantVictory ?? null,
+        total: sumComponents(componentScores, game.components),
+      };
+    });
 
     await ctx.db.patch(args.scoreId, {
       gameId: args.gameId,

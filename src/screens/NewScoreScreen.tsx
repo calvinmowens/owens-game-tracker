@@ -1,10 +1,10 @@
 import { ArrowLeft, Check, Plus, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
+import { ComponentScoreFields } from "../components/ComponentScoreFields";
 import { IconButton } from "../components/IconButton";
 import { InstantVictoryBadge } from "../components/InstantVictoryBadge";
 import { PlayerAvatar } from "../components/PlayerAvatar";
-import { ScoreNumberInput } from "../components/ScoreNumberInput";
 import { useData } from "../data/DataProvider";
 import { useDraftAutosave } from "../hooks/useDraftAutosave";
 import {
@@ -296,19 +296,13 @@ export function NewScoreScreen() {
                   ))}
                 </div>
               )}
-              <div className="component-grid">
-                {game.components.map((component) => (
-                  <label key={component} className="field">
-                    <span>{component}</span>
-                    <ScoreNumberInput
-                      value={values[playerId]?.[component]}
-                      onValueChange={(n) =>
-                        setComponent(playerId, component, n)
-                      }
-                    />
-                  </label>
-                ))}
-              </div>
+              <ComponentScoreFields
+                components={game.components}
+                values={values[playerId] ?? {}}
+                onChange={(component, n) =>
+                  setComponent(playerId, component, n)
+                }
+              />
             </section>
           );
         })}

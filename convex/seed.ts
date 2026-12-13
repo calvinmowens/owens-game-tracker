@@ -111,10 +111,21 @@ const GAMES = [
     imageUrl: "/games/hand-and-foot.png",
     accentColor: "#2a4d75",
     avgPlayMinutes: 90,
-    components: ["Round 1", "Round 2", "Round 3", "Round 4"],
+    components: [
+      "Round 1 Books & Bonus Points",
+      "Round 1 Points Card",
+      "Round 2 Books & Bonus Points",
+      "Round 2 Points Card",
+      "Round 3 Books & Bonus Points",
+      "Round 3 Points Card",
+      "Round 4 Books & Bonus Points",
+      "Round 4 Points Card",
+    ],
     minPlayers: 2,
     maxPlayers: 6,
     winnerRule: "highest" as const,
+    notes:
+      "Four-deal game. Each round: Books & Bonus Points + Points Card (sum = round total).",
   },
   {
     name: "Lost Cities",

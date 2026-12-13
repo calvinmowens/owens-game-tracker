@@ -2,6 +2,8 @@
  * Pure scoring helpers — no React/Convex imports so they stay easy to unit test.
  */
 
+import { normalizeComponentScores } from "./componentScores";
+
 export type WinnerRule = "highest" | "lowest";
 
 export type ScoreEntryInput = {
@@ -36,11 +38,17 @@ export function withTotals(
   entries: ScoreEntryInput[],
   components?: string[],
 ): ComputedEntry[] {
-  return entries.map((entry) => ({
-    ...entry,
-    instantVictory: entry.instantVictory || null,
-    total: computeTotal(entry.componentScores, components),
-  }));
+  return entries.map((entry) => {
+    const scores = components
+      ? normalizeComponentScores(entry.componentScores, components)
+      : entry.componentScores;
+    return {
+      ...entry,
+      componentScores: scores,
+      instantVictory: entry.instantVictory || null,
+      total: computeTotal(scores, components),
+    };
+  });
 }
 
 /**

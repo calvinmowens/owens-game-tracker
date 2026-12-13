@@ -23,13 +23,17 @@ describe("SEED_GAMES catalog", () => {
     expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b)));
   });
 
-  it("gives Hand & Foot four rounds and 7 Wonders Duel its civilian lines", () => {
+  it("gives Hand & Foot two fields per round and 7 Wonders Duel its civilian lines", () => {
     const hand = SEED_GAMES.find((g) => g.name === "Hand & Foot")!;
     expect(hand.components).toEqual([
-      "Round 1",
-      "Round 2",
-      "Round 3",
-      "Round 4",
+      "Round 1 Books & Bonus Points",
+      "Round 1 Points Card",
+      "Round 2 Books & Bonus Points",
+      "Round 2 Points Card",
+      "Round 3 Books & Bonus Points",
+      "Round 3 Points Card",
+      "Round 4 Books & Bonus Points",
+      "Round 4 Points Card",
     ]);
 
     const duel = SEED_GAMES.find((g) => g.name === "7 Wonders Duel")!;
