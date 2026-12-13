@@ -1,5 +1,5 @@
 import { useConvexConnectionState, useMutation, useQuery } from "convex/react";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { api } from "../../convex/_generated/api";
 import type { Id } from "../../convex/_generated/dataModel";
 import { StatusPage } from "../components/StatusPage";
@@ -15,25 +15,6 @@ import { colorFromName } from "./artConfig";
 import { DataContext, type DataApi } from "./DataProvider";
 import { FALLBACK_GAME_ART } from "./seedGames";
 import type { Game, Player, Score } from "./types";
-
-/** True when seed catalog needs a refresh (empty DB or stale Hand & Foot labels). */
-function needsSeedRefresh(
-  games: Array<{ name: string; components: string[] }> | undefined,
-): boolean {
-  if (!games) return false;
-  if (games.length === 0) return true;
-  const hand = games.find((g) => g.name === "Hand & Foot");
-  if (!hand) return true;
-  if (hand.components.some((c) => c.includes("Points Card"))) return true;
-  if (
-    hand.components.includes("Round 1") &&
-    !hand.components.includes("Round 1 Books & Bonus Points")
-  ) {
-    return true;
-  }
-  if (!hand.components.includes("Round 1 Card Points")) return true;
-  return false;
-}
 
 function asGame(doc: {
   _id: Id<"games">;
@@ -131,19 +112,6 @@ export function ConvexDataProvider({ children }: { children: ReactNode }) {
   const createScoreMut = useMutation(api.scores.create);
   const updateScoreMut = useMutation(api.scores.update);
   const removeScoreMut = useMutation(api.scores.remove);
-  const seedAllMut = useMutation(api.seed.seedAll);
-  const seedAttempted = useRef(false);
-
-  // Keep seed catalog current without a manual `convex run` — empty DB or
-  // stale Hand & Foot component labels trigger one idempotent refresh.
-  useEffect(() => {
-    if (seedAttempted.current || !needsSeedRefresh(gamesRaw)) return;
-    seedAttempted.current = true;
-    void seedAllMut({}).catch(() => {
-      // Allow a retry on the next mount if deploy/schema is still catching up.
-      seedAttempted.current = false;
-    });
-  }, [gamesRaw, seedAllMut]);
 
   // After Convex accepts `color`, push any local overlay colors up once.
   useEffect(() => {

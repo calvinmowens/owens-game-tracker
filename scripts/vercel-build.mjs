@@ -30,10 +30,6 @@ if (hasDeployKey) {
     "VITE_CONVEX_URL",
     "--yes",
   ]);
-  // Refresh seed games/players after deploy so prod picks up catalog changes
-  // (e.g. Hand & Foot labels) without a manual `convex run seed:seedAll`.
-  console.log("Seeding Convex catalog…");
-  run("npx", ["convex", "run", "seed:seedAll"]);
 } else {
   console.warn(
     "CONVEX_DEPLOY_KEY not set — building frontend only. Player color/schema changes will not reach Convex until you run `npx convex deploy` or add the deploy key in Vercel.",

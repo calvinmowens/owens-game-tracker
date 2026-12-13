@@ -8,10 +8,7 @@ import { mutation } from "./_generated/server";
  * Does NOT overwrite a player's chosen `color`, nor a custom photo
  * (`photoStorageId` or non-seed `photoUrl`).
  *
- * Usually you do not need to run this by hand: the app calls it when the
- * catalog looks empty/stale, and Vercel runs it after `convex deploy` when
- * CONVEX_DEPLOY_KEY is set. Manual: `npx convex run seed:seedAll` (dev)
- * or `… --prod` (production).
+ * Run: `npx convex run seed:seedAll` (dev) or `… --prod` (production).
  */
 const PLAYERS = [
   { name: "Calvin", color: "#1a1a1a", photoUrl: "/players/calvin.jpg" },
