@@ -1,4 +1,5 @@
 import { useState, type FormEvent, type ReactNode } from "react";
+import { APP_DISPLAY_NAME } from "../brand";
 import { COUPLE_PHOTO } from "../data/playerPhotos";
 import {
   checkPassword,
@@ -51,7 +52,7 @@ export function PasswordGate({ children }: Props) {
           height={720}
         />
         <div className="gate__copy">
-          <h1 className="gate__title">Owens Game Tracker</h1>
+          <h1 className="gate__title">{APP_DISPLAY_NAME}</h1>
           <p className="gate__lede">Enter the household password to continue.</p>
         </div>
         <form className="gate__form" onSubmit={onSubmit}>

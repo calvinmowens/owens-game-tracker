@@ -1,6 +1,7 @@
 import { Settings, Trash2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { APP_DISPLAY_NAME } from "../brand";
 import { GameArt } from "../components/GameArt";
 import { IconButton } from "../components/IconButton";
 import { useData } from "../data/DataProvider";
@@ -50,7 +51,7 @@ export function LogScreen() {
     <div className="page">
       <header className="page-header">
         <div>
-          <p className="eyebrow">Owens Game Tracker</p>
+          <p className="eyebrow">{APP_DISPLAY_NAME}</p>
           <h1>Log</h1>
         </div>
         <Link

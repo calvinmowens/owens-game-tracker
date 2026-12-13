@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { APP_DISPLAY_NAME } from "../brand";
 
 type Props = {
   title: string;
@@ -12,7 +13,7 @@ export function StatusPage({ title, children, tone = "info" }: Props) {
     <div className="page status-page">
       <header className="page-header">
         <div>
-          <p className="eyebrow">Owens Game Tracker</p>
+          <p className="eyebrow">{APP_DISPLAY_NAME}</p>
           <h1>{title}</h1>
         </div>
       </header>
