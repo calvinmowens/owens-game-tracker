@@ -339,15 +339,33 @@ a {
 }
 
 .score-block__head {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 10px;
   margin-bottom: 12px;
+}
+
+.score-block__head strong {
+  justify-self: start;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.score-block__end {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
   flex-wrap: wrap;
+  gap: 6px;
+  justify-self: end;
+}
+
+.score-block__end .badge-instant {
+  margin-left: 0;
 }
 
 .tag {
-  margin-left: auto;
   font-size: 0.85rem;
   color: var(--muted);
   font-weight: 650;
@@ -418,9 +436,28 @@ a {
 
 .history-entries li {
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   gap: 10px;
   align-items: center;
+}
+
+.history-entry__name {
+  justify-self: start;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.history-entry__end {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-self: end;
+}
+
+.history-entry__end .badge-instant {
+  margin-left: 0;
 }
 
 .history-actions,

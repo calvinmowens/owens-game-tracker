@@ -242,10 +242,12 @@ export function EditScoreScreen() {
                   size={32}
                 />
                 <strong>{player.name}</strong>
-                <span className={isWinner ? "tag tag-win" : "tag"}>
-                  Total {entry.total}
+                <span className="score-block__end">
+                  <InstantVictoryBadge label={entry.instantVictory} />
+                  <span className={isWinner ? "tag tag-win" : "tag"}>
+                    Total {entry.total}
+                  </span>
                 </span>
-                <InstantVictoryBadge label={entry.instantVictory} />
               </div>
               {(game.instantVictories?.length ?? 0) > 0 && (
                 <div className="instant-checks">

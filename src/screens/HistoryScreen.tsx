@@ -4,8 +4,7 @@ import { Link } from "react-router-dom";
 import { DateRangeGameFilters } from "../components/DateRangeGameFilters";
 import { GameArt } from "../components/GameArt";
 import { IconButton } from "../components/IconButton";
-import { InstantVictoryBadge } from "../components/InstantVictoryBadge";
-import { PlayerAvatar } from "../components/PlayerAvatar";
+import { HistoryEntries } from "../components/HistoryEntries";
 import { useData } from "../data/DataProvider";
 import { isInProgress } from "../data/types";
 import { filterScores, type DateRangeKey } from "../lib/analytics";
@@ -109,34 +108,23 @@ export function HistoryScreen() {
                       </div>
                     </div>
 
-                    <ul className="history-entries">
-                      {score.entries.map((entry) => {
+                    <HistoryEntries
+                      entries={score.entries.map((entry) => {
                         const p = players.find(
                           (x) => x._id === entry.playerId,
                         );
-                        const won =
-                          !draft && score.winnerIds.includes(entry.playerId);
-                        return (
-                          <li key={entry.playerId}>
-                            <PlayerAvatar
-                              name={p?.name ?? "?"}
-                              photoUrl={p?.photoUrl}
-                              size={28}
-                            />
-                            <span>{playerName(entry.playerId)}</span>
-                            <span className={won ? "score-win" : "score-loss"}>
-                              {entry.total}
-                              {won ? " W" : ""}
-                            </span>
-                            {won && (
-                              <InstantVictoryBadge
-                                label={entry.instantVictory}
-                              />
-                            )}
-                          </li>
-                        );
+                        return {
+                          playerId: entry.playerId,
+                          name: playerName(entry.playerId),
+                          photoUrl: p?.photoUrl,
+                          total: entry.total,
+                          won:
+                            !draft &&
+                            score.winnerIds.includes(entry.playerId),
+                          instantVictory: entry.instantVictory,
+                        };
                       })}
-                    </ul>
+                    />
 
                     <div className="history-actions">
                       <Link
