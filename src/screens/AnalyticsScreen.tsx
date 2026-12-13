@@ -339,30 +339,18 @@ export function AnalyticsScreen() {
                   dot={faintDot(bColor)}
                   activeDot={touchDot(bColor)}
                 />
-                <Line
-                  type="monotone"
-                  dataKey="aAvgPlot"
-                  name={aPlayer?.name ?? "A"}
-                  stroke={trendStrokeColor(aColor)}
-                  strokeWidth={aLineWidth}
-                  strokeLinecap="round"
-                  isAnimationActive={false}
-                  dot={false}
-                  activeDot={false}
-                  connectNulls
-                />
-                <Line
-                  type="monotone"
-                  dataKey="bAvgPlot"
-                  name={bPlayer?.name ?? "B"}
-                  stroke={trendStrokeColor(bColor)}
-                  strokeWidth={bLineWidth}
-                  strokeLinecap="round"
-                  isAnimationActive={false}
-                  dot={false}
-                  activeDot={false}
-                  connectNulls
-                />
+                {trendAverageLines({
+                  dataKey: "aAvgPlot",
+                  name: aPlayer?.name ?? "A",
+                  color: aColor,
+                  width: aLineWidth,
+                })}
+                {trendAverageLines({
+                  dataKey: "bAvgPlot",
+                  name: bPlayer?.name ?? "B",
+                  color: bColor,
+                  width: bLineWidth,
+                })}
               </LineChart>
             </ResponsiveContainer>
             <TrendReadout
@@ -572,9 +560,53 @@ function trendStrokeWidth(color: string): number {
   return isLightPlayerColor(color) ? 3.7 : 3.1;
 }
 
-/** Darken a neon swatch so the trend line and legend stay readable. */
-function trendStrokeColor(color: string): string {
-  return isLightPlayerColor(color) ? readableInkColor(color) : color;
+/**
+ * Rolling-average line in the stored player color. Light swatches get a
+ * slightly darker halo underneath so lime stays lime on white.
+ */
+function trendAverageLines({
+  dataKey,
+  name,
+  color,
+  width,
+}: {
+  dataKey: string;
+  name: string;
+  color: string;
+  width: number;
+}) {
+  const line = (
+    <Line
+      key={dataKey}
+      type="monotone"
+      dataKey={dataKey}
+      name={name}
+      stroke={color}
+      strokeWidth={width}
+      strokeLinecap="round"
+      isAnimationActive={false}
+      dot={false}
+      activeDot={false}
+      connectNulls
+    />
+  );
+  if (!isLightPlayerColor(color)) return [line];
+  return [
+    <Line
+      key={`${dataKey}-halo`}
+      type="monotone"
+      dataKey={dataKey}
+      legendType="none"
+      stroke={readableInkColor(color)}
+      strokeWidth={width + 2.4}
+      strokeLinecap="round"
+      isAnimationActive={false}
+      dot={false}
+      activeDot={false}
+      connectNulls
+    />,
+    line,
+  ];
 }
 
 function formatTrendDate(ts: number): string {
