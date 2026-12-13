@@ -71,7 +71,7 @@ export function LogScreen() {
 
       {inProgress.length > 0 && (
         <section className="log-section">
-          <h2 className="log-section__title">In Progress</h2>
+          <h2 className="log-section__title">In progress</h2>
           <ul className="game-list">
             {inProgress.map((score) => {
               const game = games.find((g) => g._id === score.gameId);
@@ -113,7 +113,7 @@ export function LogScreen() {
       )}
 
       <section className="log-section">
-        <h2 className="log-section__title">New Game</h2>
+        <h2 className="log-section__title">New game</h2>
         {games.length === 0 ? (
           <p className="banner">
             No games yet

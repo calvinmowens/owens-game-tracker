@@ -1,39 +1,10 @@
 import { v } from "convex/values";
 import type { Id } from "./_generated/dataModel";
+import {
+  normalizeComponentScores,
+  remapEntryComponentScores,
+} from "./componentKeys";
 import { mutation, query } from "./_generated/server";
-
-/** Map legacy Hand & Foot `Round N` into `Round N Books & Bonus Points`. */
-function normalizeComponentScores(
-  componentScores: Record<string, number>,
-  components: string[],
-): Record<string, number> {
-  const next: Record<string, number> = { ...componentScores };
-  if (
-    !components.includes("Round 1 Books & Bonus Points") ||
-    !components.includes("Round 1 Card Points")
-  ) {
-    return next;
-  }
-  for (const round of ["Round 1", "Round 2", "Round 3", "Round 4"]) {
-    const booksKey = `${round} Books & Bonus Points`;
-    const cardKey = `${round} Card Points`;
-    const oldCardKey = `${round} Points Card`;
-    if (
-      next[round] !== undefined &&
-      !Object.prototype.hasOwnProperty.call(next, booksKey)
-    ) {
-      next[booksKey] = next[round]!;
-    }
-    if (
-      !Object.prototype.hasOwnProperty.call(next, cardKey) &&
-      Object.prototype.hasOwnProperty.call(next, oldCardKey) &&
-      next[oldCardKey] !== undefined
-    ) {
-      next[cardKey] = next[oldCardKey]!;
-    }
-  }
-  return next;
-}
 
 function sumComponents(
   componentScores: Record<string, number>,
@@ -84,7 +55,23 @@ export const list = query({
       .query("scores")
       .withIndex("by_playedAt")
       .collect();
-    return scores.sort((a, b) => b.playedAt - a.playedAt);
+    const games = await ctx.db.query("games").collect();
+    const byId = new Map(games.map((g) => [g._id, g]));
+    const mapped = scores.map((score) => {
+      const game = byId.get(score.gameId);
+      if (!game) return score;
+      return {
+        ...score,
+        entries: score.entries.map((entry) => ({
+          ...entry,
+          componentScores: normalizeComponentScores(
+            entry.componentScores,
+            game.components,
+          ),
+        })),
+      };
+    });
+    return mapped.sort((a, b) => b.playedAt - a.playedAt);
   },
 });
 
@@ -172,5 +159,42 @@ export const remove = mutation({
   args: { scoreId: v.id("scores") },
   handler: async (ctx, { scoreId }) => {
     await ctx.db.delete(scoreId);
+  },
+});
+
+/**
+ * Rewrite stored componentScore keys to the game's current component names.
+ * Does not insert, delete, or change importKey / playedAt. Not part of seedAll.
+ */
+export const remapComponentKeys = mutation({
+  args: {},
+  handler: async (ctx) => {
+    const games = await ctx.db.query("games").collect();
+    const byId = new Map(games.map((g) => [g._id, g]));
+    const scores = await ctx.db.query("scores").collect();
+    let remapped = 0;
+    for (const score of scores) {
+      const game = byId.get(score.gameId);
+      if (!game) continue;
+      let changed = false;
+      const entries = score.entries.map((entry) => {
+        const next = remapEntryComponentScores(
+          entry.componentScores,
+          game.components,
+        );
+        const keys = Object.keys(entry.componentScores);
+        const nextKeys = Object.keys(next);
+        const same =
+          keys.length === nextKeys.length &&
+          nextKeys.every((k) => entry.componentScores[k] === next[k]);
+        if (!same) changed = true;
+        return { ...entry, componentScores: next };
+      });
+      if (changed) {
+        await ctx.db.patch(score._id, { entries });
+        remapped += 1;
+      }
+    }
+    return { ok: true, scanned: scores.length, remapped };
   },
 });

@@ -9,6 +9,7 @@ const EXPECTED_NAMES = [
   "Doomlings",
   "Fruit Boss",
   "Hand & Foot",
+  "Jaipur",
   "Lost Cities",
   "Ticket to Ride",
 ];
@@ -26,14 +27,25 @@ describe("SEED_GAMES catalog", () => {
   it("gives Hand & Foot two fields per round and 7 Wonders Duel its civilian lines", () => {
     const hand = SEED_GAMES.find((g) => g.name === "Hand & Foot")!;
     expect(hand.components).toEqual([
-      "Round 1 Books & Bonus Points",
-      "Round 1 Card Points",
-      "Round 2 Books & Bonus Points",
-      "Round 2 Card Points",
-      "Round 3 Books & Bonus Points",
-      "Round 3 Card Points",
-      "Round 4 Books & Bonus Points",
-      "Round 4 Card Points",
+      "Round 1 Books & bonus points",
+      "Round 1 Card points",
+      "Round 2 Books & bonus points",
+      "Round 2 Card points",
+      "Round 3 Books & bonus points",
+      "Round 3 Card points",
+      "Round 4 Books & bonus points",
+      "Round 4 Card points",
+    ]);
+    expect(SEED_GAMES.find((g) => g.name === "Fruit Boss")!.components).toEqual(
+      ["Round 1", "Round 2", "Round 3", "Round 4"],
+    );
+    expect(SEED_GAMES.find((g) => g.name === "Doomlings")!.components).toEqual([
+      "Final score",
+    ]);
+    expect(SEED_GAMES.find((g) => g.name === "Jaipur")!.components).toEqual([
+      "Round 1",
+      "Round 2",
+      "Round 3",
     ]);
 
     const duel = SEED_GAMES.find((g) => g.name === "7 Wonders Duel")!;

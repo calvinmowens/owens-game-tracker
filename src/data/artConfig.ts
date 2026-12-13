@@ -40,6 +40,7 @@ const INITIAL_OVERRIDES: Record<string, string> = {
   Carcassonne: "CAR",
   Catan: "CAT",
   Doomlings: "DML",
+  Jaipur: "JAI",
 };
 
 /**
@@ -204,6 +205,7 @@ export const SEED_GAME_COLORS: Record<
   Doomlings: { accentColor: "#9d0e1b", textColor: "#ffffff" },
   "Fruit Boss": { accentColor: "#018d02", textColor: "#ffffff" },
   "Hand & Foot": { accentColor: "#2a4d75", textColor: "#ffffff" },
+  Jaipur: { accentColor: "#c45a12", textColor: "#ffffff" },
   "Lost Cities": { accentColor: "#a4743b", textColor: "#ffffff" },
   "Ticket to Ride": { accentColor: "#3d246b", textColor: "#ffffff" },
 };

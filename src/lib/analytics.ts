@@ -9,12 +9,12 @@ export type DateRangeKey =
   | "1y";
 
 export const DATE_RANGES: Array<{ key: DateRangeKey; label: string }> = [
-  { key: "all", label: "All Time" },
-  { key: "7d", label: "Last 7 Days" },
-  { key: "30d", label: "Last 30 Days" },
-  { key: "90d", label: "Last 90 Days" },
-  { key: "6m", label: "Last 6 Months" },
-  { key: "1y", label: "Last Year" },
+  { key: "all", label: "All time" },
+  { key: "7d", label: "Last 7 days" },
+  { key: "30d", label: "Last 30 days" },
+  { key: "90d", label: "Last 90 days" },
+  { key: "6m", label: "Last 6 months" },
+  { key: "1y", label: "Last year" },
 ];
 
 export function rangeStart(key: DateRangeKey, now = Date.now()): number | null {

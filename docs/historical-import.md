@@ -10,6 +10,7 @@ scripts/historical/
   run-import.mjs            # JSON → Convex importHistorical:importBatch
   hand-and-foot.json        # Batch 1 (83 games)
   hand-and-foot-2.json      # Batch 2 (7 games)
+  fruit-boss.json           # Fruit Boss batch 1
 convex/importHistorical.ts  # Idempotent mutation (keyed by importKey)
 ```
 
@@ -51,7 +52,7 @@ Each imported score stores an `importKey` (e.g. `hand-and-foot-1:42`). Rerunning
 
 ## Component mapping (Hand & Foot)
 
-| Source line | Books & Bonus Points | Card Points |
+| Source line | Books & bonus points | Card points |
 |---|---|---|
 | `900 + 500 \| 1,400` | `900` | `500` |
 | `355` (single number) | `0` | `355` |
@@ -60,6 +61,22 @@ Each imported score stores an `importKey` (e.g. `hand-and-foot-1:42`). Rerunning
 Dates are one timestamp per **round**. The parser reverses a newest-first dates file, then assigns each game a contiguous segment whose length is that game's round count. `playedAt` is the first timestamp in the segment.
 
 Pipe totals and the per-player final line are ignored; Convex recalculates totals from components.
+
+## Fruit Boss workflow
+
+Same parser (auto-detects `a + b + c + d = total` lines). Example:
+
+```bash
+node scripts/historical/parse-scores-rtf.mjs \
+  --scores /path/to/fruitboss_scores.rtf \
+  --dates /path/to/dates3_filtered.txt \
+  --game "Fruit Boss" \
+  --batch fruit-boss-1 \
+  --out-json scripts/historical/fruit-boss.json \
+  --out-verify docs/fruitboss-import-verification.md
+```
+
+Each addend is **Round 1–4**. The `=` total is ignored. Dates still consume one timestamp per round (~20 minutes); `playedAt` is the first timestamp of the segment.
 
 ## Reusing for another game
 

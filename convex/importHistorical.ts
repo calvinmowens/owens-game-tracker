@@ -1,5 +1,6 @@
 import { v } from "convex/values";
 import type { Id } from "./_generated/dataModel";
+import { normalizeComponentScores } from "./componentKeys";
 import { mutation } from "./_generated/server";
 
 /**
@@ -31,8 +32,9 @@ function sumComponents(
   componentScores: Record<string, number>,
   components: string[],
 ): number {
+  const scores = normalizeComponentScores(componentScores, components);
   return components.reduce(
-    (sum, name) => sum + (Number(componentScores[name]) || 0),
+    (sum, name) => sum + (Number(scores[name]) || 0),
     0,
   );
 }
@@ -99,7 +101,10 @@ export const importBatch = mutation({
           missingPlayers.add(entry.playerName);
           continue;
         }
-        const componentScores = entry.componentScores;
+        const componentScores = normalizeComponentScores(
+          entry.componentScores,
+          game.components,
+        );
         entries.push({
           playerId: player._id,
           componentScores,

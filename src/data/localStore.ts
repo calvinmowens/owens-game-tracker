@@ -38,14 +38,23 @@ function migrateHandFoot(db: Db): Db {
   let changed = false;
   for (const game of db.games) {
     if (game.name !== "Hand & Foot") continue;
+    const canonical = handFootComponentNames();
     const needsSplit =
       game.components.includes("Round 1") &&
-      !game.components.includes("Round 1 Books & Bonus Points");
-    const needsRename = game.components.some((c) => c.includes("Points Card"));
-    if (needsSplit || needsRename) {
-      game.components = handFootComponentNames();
+      !game.components.includes("Round 1 Books & bonus points");
+    const needsRename = game.components.some(
+      (c) =>
+        c.includes("Points Card") ||
+        c.includes("Bonus Points") ||
+        c.includes("Card Points"),
+    );
+    const needsCase = game.components.some(
+      (c, i) => canonical[i] !== undefined && c !== canonical[i],
+    );
+    if (needsSplit || needsRename || needsCase) {
+      game.components = canonical;
       game.notes =
-        "Four-deal game. Each round: Books & Bonus Points + Card Points (sum = round total).";
+        "Four-deal game. Each round: Books & bonus points + Card points (sum = round total).";
       changed = true;
     }
   }

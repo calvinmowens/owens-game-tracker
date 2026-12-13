@@ -1,6 +1,6 @@
 /**
- * Helpers for game component keys — especially Hand & Foot's move from a
- * single "Round N" line to Books & Bonus + Card Points per round.
+ * Helpers for game component keys — especially Hand & Foot's split of
+ * each round into Books & bonus points + Card points.
  */
 
 export const HAND_FOOT_ROUNDS = [
@@ -10,49 +10,74 @@ export const HAND_FOOT_ROUNDS = [
   "Round 4",
 ] as const;
 
+const BOOKS = "Books & bonus points";
+const CARDS = "Card points";
+const BOOKS_TITLE = "Books & Bonus Points";
+const CARDS_TITLE = "Card Points";
+
 export function handFootComponentNames(): string[] {
   return HAND_FOOT_ROUNDS.flatMap((round) => [
-    `${round} Books & Bonus Points`,
-    `${round} Card Points`,
+    `${round} ${BOOKS}`,
+    `${round} ${CARDS}`,
   ]);
 }
 
-/** True when this looks like the new Hand & Foot component set. */
+/** True when this looks like the Hand & Foot split component set. */
 export function isHandFootSplitComponents(components: string[]): boolean {
   return (
-    components.includes("Round 1 Books & Bonus Points") &&
-    components.includes("Round 1 Card Points")
+    components.includes(`Round 1 ${BOOKS}`) &&
+    components.includes(`Round 1 ${CARDS}`)
   );
 }
 
+function copyIfMissing(
+  next: Record<string, number>,
+  from: string,
+  to: string,
+) {
+  if (
+    !Object.prototype.hasOwnProperty.call(next, to) &&
+    Object.prototype.hasOwnProperty.call(next, from) &&
+    next[from] !== undefined
+  ) {
+    next[to] = next[from]!;
+  }
+}
+
 /**
- * Map legacy `Round N` values into `Round N Books & Bonus Points` when the
- * new key is absent, so old scores still edit and total correctly.
+ * Map legacy keys into canonical sentence-case names so old scores still
+ * edit and total correctly.
  */
 export function normalizeComponentScores(
   componentScores: Record<string, number>,
   components: string[],
 ): Record<string, number> {
   const next: Record<string, number> = { ...componentScores };
+
+  if (components.length === 1 && components[0] === "Final score") {
+    if (
+      !Object.prototype.hasOwnProperty.call(next, "Final score") ||
+      next["Final score"] === undefined
+    ) {
+      const sum = Object.values(next).reduce(
+        (a, b) => a + (Number(b) || 0),
+        0,
+      );
+      if (Object.keys(next).length > 0) next["Final score"] = sum;
+    }
+    return next;
+  }
+
   if (!isHandFootSplitComponents(components)) return next;
 
   for (const round of HAND_FOOT_ROUNDS) {
-    const booksKey = `${round} Books & Bonus Points`;
-    const cardKey = `${round} Card Points`;
-    const oldCardKey = `${round} Points Card`;
-    const hasBooks = Object.prototype.hasOwnProperty.call(next, booksKey);
-    const hasCard = Object.prototype.hasOwnProperty.call(next, cardKey);
-    const legacy = next[round];
-    if (legacy !== undefined && !hasBooks) {
-      next[booksKey] = legacy;
-    }
-    // Rename prior "Points Card" key if present.
-    if (
-      !hasCard &&
-      Object.prototype.hasOwnProperty.call(next, oldCardKey) &&
-      next[oldCardKey] !== undefined
-    ) {
-      next[cardKey] = next[oldCardKey]!;
+    const booksKey = `${round} ${BOOKS}`;
+    const cardKey = `${round} ${CARDS}`;
+    copyIfMissing(next, `${round} ${BOOKS_TITLE}`, booksKey);
+    copyIfMissing(next, `${round} ${CARDS_TITLE}`, cardKey);
+    copyIfMissing(next, `${round} Points Card`, cardKey);
+    if (next[booksKey] === undefined && next[round] !== undefined) {
+      next[booksKey] = next[round]!;
     }
   }
   return next;

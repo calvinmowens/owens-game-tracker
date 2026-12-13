@@ -42,6 +42,7 @@ const outVerify = arg(
   "/cursor/stores/self/docs/handandfoot-import-verification.md",
 );
 const importBatch = arg("--batch", "hand-and-foot-1");
+const layoutArg = arg("--layout", "auto");
 
 function parseNum(tok) {
   return Number.parseInt(String(tok).replace(/,/g, "").replace(/\s/g, ""), 10);
@@ -67,7 +68,33 @@ function parseRound(line) {
     const raw = parseNum(m[1]);
     return { kind: "single", books: null, cards: null, total: raw, raw };
   }
+  const plus = parsePlusChain(s);
+  if (plus) return plus;
   return { kind: "unparsed", raw: s };
+}
+
+/** `61 + 89 + 59 + 76 = 285` or incomplete `61 + 82 +`. */
+function parsePlusChain(s) {
+  const cleaned = s.replace(/\u00a0/g, " ").trim();
+  if (!cleaned.includes("+")) return null;
+  const eq = cleaned.split("=");
+  const left = eq[0] ?? "";
+  const right = eq[1];
+  const fileFinal =
+    right != null && right.trim() !== "" ? parseNum(right) : null;
+  const tokens = left
+    .split("+")
+    .map((t) => t.trim())
+    .filter((t) => t !== "");
+  if (tokens.length < 2) return null;
+  const parts = tokens.map(parseNum);
+  if (parts.some((n) => Number.isNaN(n))) return null;
+  return {
+    kind: "plus-chain",
+    parts,
+    fileFinal: Number.isNaN(fileFinal) ? null : fileFinal,
+    raw: cleaned,
+  };
 }
 
 function rtfToLines(raw) {
@@ -228,10 +255,25 @@ function parseDateLinesOldestFirst(dateLines) {
   return dates;
 }
 
-function roundToComponents(round, roundIndex) {
+function roundToComponents(round, roundIndex, layout) {
+  if (layout === "fruit-boss" || round.kind === "plus-chain") {
+    const parts = round.kind === "plus-chain" ? round.parts : [round.raw ?? round.total];
+    const componentScores = {};
+    for (let i = 0; i < parts.length; i++) {
+      componentScores[`Round ${i + 1}`] = parts[i];
+    }
+    return {
+      ...componentScores,
+      single: false,
+      mapping: "plus-chain→Round N",
+      plusChain: true,
+      fileFinal: round.fileFinal ?? null,
+      partCount: parts.length,
+    };
+  }
   const n = roundIndex + 1;
-  const booksKey = `Round ${n} Books & Bonus Points`;
-  const cardsKey = `Round ${n} Card Points`;
+  const booksKey = `Round ${n} Books & bonus points`;
+  const cardsKey = `Round ${n} Card points`;
   if (round.kind === "split" || round.kind === "pipe-only") {
     return {
       [booksKey]: round.books,
@@ -241,7 +283,6 @@ function roundToComponents(round, roundIndex) {
     };
   }
   if (round.kind === "single") {
-    // User: a lone number means no book points — Card Points only (may be negative).
     const v = round.raw;
     return {
       [booksKey]: 0,
@@ -259,21 +300,32 @@ function roundToComponents(round, roundIndex) {
   };
 }
 
-function playerEntry(pdata) {
+const META_KEYS = new Set([
+  "single",
+  "mapping",
+  "unparsed",
+  "plusChain",
+  "fileFinal",
+  "partCount",
+]);
+
+function playerEntry(pdata, layout) {
   const componentScores = {};
   const singles = [];
   const unparsed = [];
+  let roundCount = 0;
+  let plusFinal = pdata.final;
   for (let i = 0; i < pdata.rounds.length; i++) {
-    const mapped = roundToComponents(pdata.rounds[i], i);
+    const mapped = roundToComponents(pdata.rounds[i], i, layout);
     for (const [k, v] of Object.entries(mapped)) {
-      if (
-        k === "single" ||
-        k === "mapping" ||
-        k === "unparsed"
-      ) {
-        continue;
-      }
+      if (META_KEYS.has(k)) continue;
       componentScores[k] = v;
+    }
+    if (mapped.plusChain) {
+      roundCount += mapped.partCount ?? 0;
+      if (mapped.fileFinal != null) plusFinal = mapped.fileFinal;
+    } else {
+      roundCount += 1;
     }
     if (mapped.single) {
       singles.push({
@@ -290,16 +342,27 @@ function playerEntry(pdata) {
   return {
     componentScores,
     computedTotal: computed,
-    fileFinal: pdata.final,
+    fileFinal: plusFinal,
     singleRounds: singles,
     unparsedRounds: unparsed,
-    roundCount: pdata.rounds.length,
+    roundCount,
   };
 }
 
 // ---- main ----
 const lines = rtfToLines(fs.readFileSync(scoresPath, "utf8"));
 const games = parseGames(lines);
+const hasPlusChain = games.some((g) =>
+  ["Jenna", "Calvin"].some((who) =>
+    (g.players[who]?.rounds ?? []).some((r) => r.kind === "plus-chain"),
+  ),
+);
+const layout =
+  layoutArg === "auto"
+    ? hasPlusChain
+      ? "fruit-boss"
+      : "hand-and-foot"
+    : layoutArg;
 const dateLines = fs
   .readFileSync(datesPath, "utf8")
   .trim()
@@ -348,14 +411,28 @@ const rows = [];
 
 for (let idx = 0; idx < games.length; idx++) {
   const g = games[idx];
-  const jenna = playerEntry(g.players.Jenna ?? { rounds: [], final: null });
-  const calvin = playerEntry(g.players.Calvin ?? { rounds: [], final: null });
+  const jenna = playerEntry(
+    g.players.Jenna ?? { rounds: [], final: null },
+    layout,
+  );
+  const calvin = playerEntry(
+    g.players.Calvin ?? { rounds: [], final: null },
+    layout,
+  );
   const roundCount = Math.max(jenna.roundCount, calvin.roundCount);
   const importKey = `${importBatch}:${idx + 1}`;
 
   if (jenna.roundCount !== calvin.roundCount) {
     flags.push(
       `Game ${idx + 1} Jenna has ${jenna.roundCount} rounds, Calvin has ${calvin.roundCount}; using ${roundCount} dates.`,
+    );
+  }
+  if (
+    layout === "fruit-boss" &&
+    (jenna.roundCount !== 4 || calvin.roundCount !== 4)
+  ) {
+    flags.push(
+      `Game ${idx + 1} is incomplete (Jenna ${jenna.roundCount} rounds, Calvin ${calvin.roundCount}; expected 4).`,
     );
   }
 
@@ -442,12 +519,19 @@ const payload = {
   expectedRoundDates: expectedDates,
   leftoverDateCount: leftoverCount,
   leftoverDates: leftoverLines,
-  componentMapping: {
-    splitLine:
-      "`books + cards | total` → Round N Books & Bonus Points = books, Round N Card Points = cards (pipe total ignored).",
-    singleLine:
-      "A lone number is Card Points with Books & Bonus Points = 0 (including negatives).",
-  },
+  layout,
+  componentMapping:
+    layout === "fruit-boss"
+      ? {
+          plusChain:
+            "`r1 + r2 + r3 + r4 = total` → Round 1–4; the `=` total is ignored.",
+        }
+      : {
+          splitLine:
+            "`books + cards | total` → Round N Books & bonus points = books, Round N Card points = cards (pipe total ignored).",
+          singleLine:
+            "A lone number is Card points with Books & bonus points = 0 (including negatives).",
+        },
   ordering: {
     scoresFile: "oldest-first (user-confirmed)",
     datesFile: datesNewestFirst
@@ -488,26 +572,43 @@ fs.writeFileSync(outJson, JSON.stringify(payload, null, 2) + "\n");
 function fmtRound(pdata, i) {
   const r = pdata.rounds[i];
   if (!r) return "—";
+  if (r.kind === "plus-chain") {
+    return (r.parts ?? []).join(" · ");
+  }
   if (r.kind === "split") return `${r.books}+${r.cards}`;
   if (r.kind === "pipe-only") return `0+${r.cards}`;
   if (r.kind === "single") return `${r.raw}※`;
   return String(r.raw);
 }
 
+function fmtFruitRounds(pdata) {
+  const chain = (pdata.rounds ?? []).find((r) => r.kind === "plus-chain");
+  if (chain) {
+    const parts = [...chain.parts];
+    while (parts.length < 4) parts.push(null);
+    return parts
+      .slice(0, 4)
+      .map((n) => (n == null ? "—" : String(n)))
+      .join(" · ");
+  }
+  return [0, 1, 2, 3].map((i) => fmtRound(pdata, i)).join(" · ");
+}
+
 const md = [];
-md.push("# Hand & Foot historical import verification");
+md.push(`# ${gameName} historical import verification`);
 md.push("");
 md.push("## Ordering");
 md.push("");
 md.push(
-  `- **Scores file** (\`handandfoot1_scores.rtf\`): **oldest at top** (user-confirmed).`,
+  `- **Scores file** (\`${path.basename(scoresPath)}\`): **oldest at top** (user-confirmed).`,
 );
 md.push(
-  `- **Dates file** (\`dates_filtered.txt\`): **${datesNewestFirst ? "newest at top" : datesOldestFirst ? "oldest at top" : "not monotonic"}** (observed: first \`${dateLines[0]}\`, last \`${dateLines[dateLines.length - 1]}\`). One timestamp **per round**, not per game.`,
+  `- **Dates file** (\`${path.basename(datesPath)}\`): **${datesNewestFirst ? "newest at top" : "oldest at top"}** (observed: first \`${dateLines[0]}\`, last \`${dateLines[dateLines.length - 1]}\`). One timestamp **per round**, not per game.`,
 );
 md.push(
   `- **Pairing**: reverse dates → oldest-first. Game *n* consumes its actual round count as a contiguous segment. \`playedAt\` = first date of that segment.`,
 );
+md.push(`- **Layout**: \`${layout}\`.`);
 md.push("");
 md.push("## Counts & flags");
 md.push("");
@@ -519,7 +620,7 @@ md.push(
 );
 if (!pairingReconciles) {
   md.push(
-    `- **DRIFT** of **${dates.length - expectedDates}** (dates − rounds). Each of the ${games.length} games still received a ${rows[0]?.roundCount ?? 4}-date segment from the oldest dates; leftover timestamps are unassigned.`,
+    `- **DRIFT** of **${dates.length - expectedDates}** (dates − rounds). Games are dated from the oldest timestamps by round count; leftover timestamps are unassigned.`,
   );
 }
 md.push("");
@@ -527,13 +628,22 @@ for (const f of flags) md.push(`- ⚠ ${f}`);
 md.push("");
 md.push("## Component mapping");
 md.push("");
-md.push(
-  "- Typical line `900 + 500 | 1,400` → **Books & Bonus Points = 900**, **Card Points = 500** (pipe total ignored; app recalculates).",
-);
-md.push(
-  "- Single number (※) with no `+`: **Books & Bonus Points = 0**, **Card Points = that number** (including negatives). Confirmed by user.",
-);
-md.push("- Line 5 / final total per player is ignored.");
+if (layout === "fruit-boss") {
+  md.push(
+    "- Typical line `61 + 89 + 59 + 76 = 285` → **Round 1–4** = the four addends. The `=` total is ignored; app sums the rounds.",
+  );
+  md.push(
+    "- Incomplete trailing `+` (missing later rounds) is kept and flagged; missing rounds are omitted (not stored as 0).",
+  );
+} else {
+  md.push(
+    "- Typical line `900 + 500 | 1,400` → **Books & bonus points = 900**, **Card points = 500** (pipe total ignored; app recalculates).",
+  );
+  md.push(
+    "- Single number (※) with no `+`: **Books & bonus points = 0**, **Card points = that number** (including negatives). Confirmed by user.",
+  );
+  md.push("- Line 5 / final total per player is ignored.");
+}
 md.push("");
 md.push("## Game → date segments");
 md.push("");
@@ -561,7 +671,9 @@ md.push("");
 md.push("## Scores table");
 md.push("");
 md.push(
-  "| # | playedAt (segment start) | Jenna R1–R4 (books+cards) | Jenna Σ / file | Calvin R1–R4 | Calvin Σ / file | Notes |",
+  layout === "fruit-boss"
+    ? "| # | playedAt (segment start) | Jenna R1–R4 | Jenna Σ / file | Calvin R1–R4 | Calvin Σ / file | Notes |"
+    : "| # | playedAt (segment start) | Jenna R1–R4 (books+cards) | Jenna Σ / file | Calvin R1–R4 | Calvin Σ / file | Notes |",
 );
 md.push("|---:|---|---|---|---|---|---|");
 
@@ -569,12 +681,8 @@ for (const r of rows) {
   const j = r.jenna;
   const c = r.calvin;
   const g = games[r.gameNumber - 1];
-  const jRounds = [0, 1, 2, 3]
-    .map((i) => fmtRound(g.players.Jenna, i))
-    .join(" · ");
-  const cRounds = [0, 1, 2, 3]
-    .map((i) => fmtRound(g.players.Calvin, i))
-    .join(" · ");
+  const jRounds = fmtFruitRounds(g.players.Jenna ?? { rounds: [] });
+  const cRounds = fmtFruitRounds(g.players.Calvin ?? { rounds: [] });
   const jTot = `${j.computedTotal}${j.fileFinal != null && j.fileFinal !== j.computedTotal ? ` ≠ ${j.fileFinal}` : j.fileFinal != null ? ` = ${j.fileFinal}` : ""}`;
   const cTot = `${c.computedTotal}${c.fileFinal != null && c.fileFinal !== c.computedTotal ? ` ≠ ${c.fileFinal}` : c.fileFinal != null ? ` = ${c.fileFinal}` : ""}`;
   const noteBits = [];
@@ -584,22 +692,40 @@ for (const r of rows) {
   }
   if (r.spansDays) noteBits.push("spans days");
   if (r.dateProvisional) noteBits.push("incomplete dates");
+  if (
+    layout === "fruit-boss" &&
+    (j.roundCount !== 4 || c.roundCount !== 4)
+  ) {
+    noteBits.push("incomplete rounds");
+  }
   md.push(
     `| ${r.gameNumber} | ${r.dateStart ?? "MISSING"} | ${jRounds} | ${jTot} | ${cRounds} | ${cTot} | ${noteBits.join("; ") || ""} |`,
   );
 }
 
 md.push("");
-md.push("## Single-number rounds (※) — Card Points only");
+md.push(
+  layout === "fruit-boss"
+    ? "## Incomplete / odd rounds"
+    : "## Single-number rounds (※) — Card points only",
+);
 md.push("");
 md.push("| Game # | Player | Round | Raw | Mapping |");
 md.push("|---:|---|---:|---:|---|");
 for (const r of rows) {
+  if (layout === "fruit-boss") {
+    if (r.jenna.roundCount !== 4 || r.calvin.roundCount !== 4) {
+      md.push(
+        `| ${r.gameNumber} | both | ${r.jenna.roundCount}/${r.calvin.roundCount} | plus-chain | expected 4 rounds each |`,
+      );
+    }
+    continue;
+  }
   for (const who of ["jenna", "calvin"]) {
     const label = who === "jenna" ? "Jenna" : "Calvin";
     for (const a of r[who].singleRounds) {
       md.push(
-        `| ${r.gameNumber} | ${label} | ${a.round} | ${a.raw} | Books 0, Card Points ${a.raw} |`,
+        `| ${r.gameNumber} | ${label} | ${a.round} | ${a.raw} | Books 0, Card points ${a.raw} |`,
       );
     }
   }

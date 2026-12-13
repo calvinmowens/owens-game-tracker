@@ -122,7 +122,7 @@ export function AnalyticsScreen() {
       </div>
 
       <section className="stat-hero" aria-label="Total games played">
-        <p className="stat-hero__label">Total Games Played</p>
+        <p className="stat-hero__label">Total games played</p>
         <p className="stat-hero__value">{totalPlayed}</p>
         <p className="stat-hero__sub muted">
           Completed games in the current filters
