@@ -1,0 +1,2860 @@
+{
+  "gameName": "Hand & Foot",
+  "importBatch": "hand-and-foot-1",
+  "players": [
+    "Calvin",
+    "Jenna"
+  ],
+  "status": "completed",
+  "componentMapping": {
+    "splitLine": "`books + cards | total` → Round N Books & Bonus Points = books, Round N Card Points = cards (pipe total ignored).",
+    "singleLine": "Ambiguous round total with no split. Provisional: value ≥ 0 → Books & Bonus (Card Points 0); value < 0 → Card Points (Books 0). Needs user confirmation."
+  },
+  "ordering": {
+    "scoresFile": "oldest-first (user-confirmed)",
+    "datesFile": "newest-first (observed)",
+    "pairing": "Reverse dates to oldest-first, then pair by index with scores. When counts differ, only the oldest N dates are used (PROVISIONAL)."
+  },
+  "flags": [
+    "COUNT MISMATCH: 83 scored games vs 358 dates. Provisional pairing uses the 83 oldest dates only (after reversing the dates file to oldest-first). Confirm before import.",
+    "Dates file is newest-first (top = most recent). Scores file is oldest-first (top = oldest). Pairing reverses the dates list.",
+    "Game 1 Calvin total mismatch: computed 5970 vs file 5990.",
+    "Game 4 Jenna total mismatch: computed 6035 vs file 5975.",
+    "Game 6 Jenna total mismatch: computed 5445 vs file 5435.",
+    "Game 9 Calvin total mismatch: computed 8365 vs file 8565.",
+    "Game 13 Calvin total mismatch: computed 5210 vs file 5100.",
+    "Game 14 Calvin total mismatch: computed 4950 vs file 4960.",
+    "Game 20 Calvin total mismatch: computed 5620 vs file 5630.",
+    "Game 32 Jenna total mismatch: computed 7290 vs file 7390.",
+    "Game 39 Calvin total mismatch: computed 6400 vs file 6300.",
+    "Game 45 Calvin total mismatch: computed 5755 vs file 6055.",
+    "Game 71 Jenna total mismatch: computed 6595 vs file 6596."
+  ],
+  "scoresCount": 83,
+  "datesCount": 358,
+  "games": [
+    {
+      "importKey": "hand-and-foot-1:1",
+      "playedAt": 1705325700000,
+      "dateLine": "15 Jan 2024, 13:35",
+      "dateProvisional": true,
+      "entries": [
+        {
+          "playerName": "Jenna",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 900,
+            "Round 1 Card Points": 500,
+            "Round 2 Books & Bonus Points": 1500,
+            "Round 2 Card Points": 510,
+            "Round 3 Books & Bonus Points": 500,
+            "Round 3 Card Points": 460,
+            "Round 4 Books & Bonus Points": 1900,
+            "Round 4 Card Points": 635
+          }
+        },
+        {
+          "playerName": "Calvin",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 900,
+            "Round 1 Card Points": 355,
+            "Round 2 Books & Bonus Points": 800,
+            "Round 2 Card Points": 455,
+            "Round 3 Books & Bonus Points": 900,
+            "Round 3 Card Points": 435,
+            "Round 4 Books & Bonus Points": 1500,
+            "Round 4 Card Points": 625
+          }
+        }
+      ]
+    },
+    {
+      "importKey": "hand-and-foot-1:2",
+      "playedAt": 1705326900000,
+      "dateLine": "15 Jan 2024, 13:55",
+      "dateProvisional": true,
+      "entries": [
+        {
+          "playerName": "Jenna",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 2200,
+            "Round 1 Card Points": 625,
+            "Round 2 Books & Bonus Points": 1800,
+            "Round 2 Card Points": 530,
+            "Round 3 Books & Bonus Points": 355,
+            "Round 3 Card Points": 0,
+            "Round 4 Books & Bonus Points": 800,
+            "Round 4 Card Points": 425
+          }
+        },
+        {
+          "playerName": "Calvin",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 1000,
+            "Round 1 Card Points": 520,
+            "Round 2 Books & Bonus Points": 600,
+            "Round 2 Card Points": 415,
+            "Round 3 Books & Bonus Points": 900,
+            "Round 3 Card Points": 490,
+            "Round 4 Books & Bonus Points": 1600,
+            "Round 4 Card Points": 505
+          }
+        }
+      ]
+    },
+    {
+      "importKey": "hand-and-foot-1:3",
+      "playedAt": 1706311320000,
+      "dateLine": "26 Jan 2024, 23:22",
+      "dateProvisional": true,
+      "entries": [
+        {
+          "playerName": "Jenna",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 1200,
+            "Round 1 Card Points": 475,
+            "Round 2 Books & Bonus Points": 900,
+            "Round 2 Card Points": 630,
+            "Round 3 Books & Bonus Points": 300,
+            "Round 3 Card Points": 345,
+            "Round 4 Books & Bonus Points": 600,
+            "Round 4 Card Points": 580
+          }
+        },
+        {
+          "playerName": "Calvin",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 0,
+            "Round 1 Card Points": -335,
+            "Round 2 Books & Bonus Points": 1400,
+            "Round 2 Card Points": 460,
+            "Round 3 Books & Bonus Points": 900,
+            "Round 3 Card Points": 465,
+            "Round 4 Books & Bonus Points": 1500,
+            "Round 4 Card Points": 505
+          }
+        }
+      ]
+    },
+    {
+      "importKey": "hand-and-foot-1:4",
+      "playedAt": 1706313420000,
+      "dateLine": "26 Jan 2024, 23:57",
+      "dateProvisional": true,
+      "entries": [
+        {
+          "playerName": "Jenna",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 800,
+            "Round 1 Card Points": 285,
+            "Round 2 Books & Bonus Points": 1400,
+            "Round 2 Card Points": 570,
+            "Round 3 Books & Bonus Points": 300,
+            "Round 3 Card Points": 430,
+            "Round 4 Books & Bonus Points": 1700,
+            "Round 4 Card Points": 550
+          }
+        },
+        {
+          "playerName": "Calvin",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 1500,
+            "Round 1 Card Points": 625,
+            "Round 2 Books & Bonus Points": 500,
+            "Round 2 Card Points": -330,
+            "Round 3 Books & Bonus Points": 900,
+            "Round 3 Card Points": 525,
+            "Round 4 Books & Bonus Points": 2300,
+            "Round 4 Card Points": 685
+          }
+        }
+      ]
+    },
+    {
+      "importKey": "hand-and-foot-1:5",
+      "playedAt": 1706361120000,
+      "dateLine": "27 Jan 2024, 13:12",
+      "dateProvisional": true,
+      "entries": [
+        {
+          "playerName": "Jenna",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 900,
+            "Round 1 Card Points": 455,
+            "Round 2 Books & Bonus Points": 1500,
+            "Round 2 Card Points": 585,
+            "Round 3 Books & Bonus Points": 1200,
+            "Round 3 Card Points": 425,
+            "Round 4 Books & Bonus Points": 375,
+            "Round 4 Card Points": 0
+          }
+        },
+        {
+          "playerName": "Calvin",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 1100,
+            "Round 1 Card Points": 485,
+            "Round 2 Books & Bonus Points": 2220,
+            "Round 2 Card Points": 675,
+            "Round 3 Books & Bonus Points": 300,
+            "Round 3 Card Points": 260,
+            "Round 4 Books & Bonus Points": 900,
+            "Round 4 Card Points": 455
+          }
+        }
+      ]
+    },
+    {
+      "importKey": "hand-and-foot-1:6",
+      "playedAt": 1706361840000,
+      "dateLine": "27 Jan 2024, 13:24",
+      "dateProvisional": true,
+      "entries": [
+        {
+          "playerName": "Jenna",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 900,
+            "Round 1 Card Points": 425,
+            "Round 2 Books & Bonus Points": 1400,
+            "Round 2 Card Points": 460,
+            "Round 3 Books & Bonus Points": 1200,
+            "Round 3 Card Points": 505,
+            "Round 4 Books & Bonus Points": 500,
+            "Round 4 Card Points": 55
+          }
+        },
+        {
+          "playerName": "Calvin",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 1500,
+            "Round 1 Card Points": 610,
+            "Round 2 Books & Bonus Points": 260,
+            "Round 2 Card Points": 0,
+            "Round 3 Books & Bonus Points": 300,
+            "Round 3 Card Points": 410,
+            "Round 4 Books & Bonus Points": 1200,
+            "Round 4 Card Points": 545
+          }
+        }
+      ]
+    },
+    {
+      "importKey": "hand-and-foot-1:7",
+      "playedAt": 1706362080000,
+      "dateLine": "27 Jan 2024, 13:28",
+      "dateProvisional": true,
+      "entries": [
+        {
+          "playerName": "Jenna",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 1500,
+            "Round 1 Card Points": 525,
+            "Round 2 Books & Bonus Points": 280,
+            "Round 2 Card Points": 0,
+            "Round 3 Books & Bonus Points": 1200,
+            "Round 3 Card Points": 470,
+            "Round 4 Books & Bonus Points": 300,
+            "Round 4 Card Points": 360
+          }
+        },
+        {
+          "playerName": "Calvin",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 1400,
+            "Round 1 Card Points": 555,
+            "Round 2 Books & Bonus Points": 900,
+            "Round 2 Card Points": 580,
+            "Round 3 Books & Bonus Points": 1100,
+            "Round 3 Card Points": 555,
+            "Round 4 Books & Bonus Points": 1800,
+            "Round 4 Card Points": 365
+          }
+        }
+      ]
+    },
+    {
+      "importKey": "hand-and-foot-1:8",
+      "playedAt": 1706362680000,
+      "dateLine": "27 Jan 2024, 13:38",
+      "dateProvisional": true,
+      "entries": [
+        {
+          "playerName": "Jenna",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 2100,
+            "Round 1 Card Points": 540,
+            "Round 2 Books & Bonus Points": 1200,
+            "Round 2 Card Points": 535,
+            "Round 3 Books & Bonus Points": 2300,
+            "Round 3 Card Points": 570,
+            "Round 4 Books & Bonus Points": 400,
+            "Round 4 Card Points": 310
+          }
+        },
+        {
+          "playerName": "Calvin",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 2000,
+            "Round 1 Card Points": 845,
+            "Round 2 Books & Bonus Points": 500,
+            "Round 2 Card Points": 495,
+            "Round 3 Books & Bonus Points": 1100,
+            "Round 3 Card Points": 615,
+            "Round 4 Books & Bonus Points": 1200,
+            "Round 4 Card Points": 425
+          }
+        }
+      ]
+    },
+    {
+      "importKey": "hand-and-foot-1:9",
+      "playedAt": 1706363520000,
+      "dateLine": "27 Jan 2024, 13:52",
+      "dateProvisional": true,
+      "entries": [
+        {
+          "playerName": "Jenna",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 900,
+            "Round 1 Card Points": 415,
+            "Round 2 Books & Bonus Points": 1200,
+            "Round 2 Card Points": 630,
+            "Round 3 Books & Bonus Points": 2400,
+            "Round 3 Card Points": 760,
+            "Round 4 Books & Bonus Points": 1700,
+            "Round 4 Card Points": 510
+          }
+        },
+        {
+          "playerName": "Calvin",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 300,
+            "Round 1 Card Points": 475,
+            "Round 2 Books & Bonus Points": 1800,
+            "Round 2 Card Points": 680,
+            "Round 3 Books & Bonus Points": 1900,
+            "Round 3 Card Points": 630,
+            "Round 4 Books & Bonus Points": 1900,
+            "Round 4 Card Points": 680
+          }
+        }
+      ]
+    },
+    {
+      "importKey": "hand-and-foot-1:10",
+      "playedAt": 1706364180000,
+      "dateLine": "27 Jan 2024, 14:03",
+      "dateProvisional": true,
+      "entries": [
+        {
+          "playerName": "Jenna",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 900,
+            "Round 1 Card Points": 470,
+            "Round 2 Books & Bonus Points": 1800,
+            "Round 2 Card Points": 630,
+            "Round 3 Books & Bonus Points": 1700,
+            "Round 3 Card Points": 560,
+            "Round 4 Books & Bonus Points": 900,
+            "Round 4 Card Points": 440
+          }
+        },
+        {
+          "playerName": "Calvin",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 600,
+            "Round 1 Card Points": 345,
+            "Round 2 Books & Bonus Points": 600,
+            "Round 2 Card Points": 540,
+            "Round 3 Books & Bonus Points": 300,
+            "Round 3 Card Points": 465,
+            "Round 4 Books & Bonus Points": 0,
+            "Round 4 Card Points": -145
+          }
+        }
+      ]
+    },
+    {
+      "importKey": "hand-and-foot-1:11",
+      "playedAt": 1708341000000,
+      "dateLine": "19 Feb 2024, 11:10",
+      "dateProvisional": true,
+      "entries": [
+        {
+          "playerName": "Jenna",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 1100,
+            "Round 1 Card Points": 445,
+            "Round 2 Books & Bonus Points": 900,
+            "Round 2 Card Points": 530,
+            "Round 3 Books & Bonus Points": 1200,
+            "Round 3 Card Points": 630,
+            "Round 4 Books & Bonus Points": 1200,
+            "Round 4 Card Points": 505
+          }
+        },
+        {
+          "playerName": "Calvin",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 1400,
+            "Round 1 Card Points": 640,
+            "Round 2 Books & Bonus Points": 300,
+            "Round 2 Card Points": 505,
+            "Round 3 Books & Bonus Points": 600,
+            "Round 3 Card Points": 455,
+            "Round 4 Books & Bonus Points": 300,
+            "Round 4 Card Points": 370
+          }
+        }
+      ]
+    },
+    {
+      "importKey": "hand-and-foot-1:12",
+      "playedAt": 1708341720000,
+      "dateLine": "19 Feb 2024, 11:22",
+      "dateProvisional": true,
+      "entries": [
+        {
+          "playerName": "Jenna",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 1200,
+            "Round 1 Card Points": 535,
+            "Round 2 Books & Bonus Points": 1100,
+            "Round 2 Card Points": 535,
+            "Round 3 Books & Bonus Points": 365,
+            "Round 3 Card Points": 0,
+            "Round 4 Books & Bonus Points": 1500,
+            "Round 4 Card Points": 630
+          }
+        },
+        {
+          "playerName": "Calvin",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 800,
+            "Round 1 Card Points": 470,
+            "Round 2 Books & Bonus Points": 1400,
+            "Round 2 Card Points": 515,
+            "Round 3 Books & Bonus Points": 1000,
+            "Round 3 Card Points": 510,
+            "Round 4 Books & Bonus Points": 1200,
+            "Round 4 Card Points": 600
+          }
+        }
+      ]
+    },
+    {
+      "importKey": "hand-and-foot-1:13",
+      "playedAt": 1708343460000,
+      "dateLine": "19 Feb 2024, 11:51",
+      "dateProvisional": true,
+      "entries": [
+        {
+          "playerName": "Jenna",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 1500,
+            "Round 1 Card Points": 545,
+            "Round 2 Books & Bonus Points": 1600,
+            "Round 2 Card Points": 430,
+            "Round 3 Books & Bonus Points": 1400,
+            "Round 3 Card Points": 465,
+            "Round 4 Books & Bonus Points": 1100,
+            "Round 4 Card Points": 480
+          }
+        },
+        {
+          "playerName": "Calvin",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 600,
+            "Round 1 Card Points": 560,
+            "Round 2 Books & Bonus Points": 1200,
+            "Round 2 Card Points": 690,
+            "Round 3 Books & Bonus Points": 500,
+            "Round 3 Card Points": 310,
+            "Round 4 Books & Bonus Points": 900,
+            "Round 4 Card Points": 450
+          }
+        }
+      ]
+    },
+    {
+      "importKey": "hand-and-foot-1:14",
+      "playedAt": 1708344420000,
+      "dateLine": "19 Feb 2024, 12:07",
+      "dateProvisional": true,
+      "entries": [
+        {
+          "playerName": "Jenna",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 600,
+            "Round 1 Card Points": 550,
+            "Round 2 Books & Bonus Points": 1400,
+            "Round 2 Card Points": 565,
+            "Round 3 Books & Bonus Points": 1200,
+            "Round 3 Card Points": 615,
+            "Round 4 Books & Bonus Points": 900,
+            "Round 4 Card Points": 455
+          }
+        },
+        {
+          "playerName": "Calvin",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 1200,
+            "Round 1 Card Points": 620,
+            "Round 2 Books & Bonus Points": 300,
+            "Round 2 Card Points": 355,
+            "Round 3 Books & Bonus Points": 1100,
+            "Round 3 Card Points": 645,
+            "Round 4 Books & Bonus Points": 300,
+            "Round 4 Card Points": 430
+          }
+        }
+      ]
+    },
+    {
+      "importKey": "hand-and-foot-1:15",
+      "playedAt": 1708360500000,
+      "dateLine": "19 Feb 2024, 16:35",
+      "dateProvisional": true,
+      "entries": [
+        {
+          "playerName": "Jenna",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 2300,
+            "Round 1 Card Points": 930,
+            "Round 2 Books & Bonus Points": 1200,
+            "Round 2 Card Points": 485,
+            "Round 3 Books & Bonus Points": 0,
+            "Round 3 Card Points": -25,
+            "Round 4 Books & Bonus Points": 1000,
+            "Round 4 Card Points": 495
+          }
+        },
+        {
+          "playerName": "Calvin",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 2800,
+            "Round 1 Card Points": 810,
+            "Round 2 Books & Bonus Points": 500,
+            "Round 2 Card Points": 400,
+            "Round 3 Books & Bonus Points": 900,
+            "Round 3 Card Points": 585,
+            "Round 4 Books & Bonus Points": 1800,
+            "Round 4 Card Points": 690
+          }
+        }
+      ]
+    },
+    {
+      "importKey": "hand-and-foot-1:16",
+      "playedAt": 1708788600000,
+      "dateLine": "24 Feb 2024, 15:30",
+      "dateProvisional": true,
+      "entries": [
+        {
+          "playerName": "Jenna",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 1400,
+            "Round 1 Card Points": 590,
+            "Round 2 Books & Bonus Points": 1200,
+            "Round 2 Card Points": 600,
+            "Round 3 Books & Bonus Points": 2200,
+            "Round 3 Card Points": 560,
+            "Round 4 Books & Bonus Points": 1200,
+            "Round 4 Card Points": 615
+          }
+        },
+        {
+          "playerName": "Calvin",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 1800,
+            "Round 1 Card Points": 750,
+            "Round 2 Books & Bonus Points": 800,
+            "Round 2 Card Points": 50,
+            "Round 3 Books & Bonus Points": 1400,
+            "Round 3 Card Points": 570,
+            "Round 4 Books & Bonus Points": 1100,
+            "Round 4 Card Points": 445
+          }
+        }
+      ]
+    },
+    {
+      "importKey": "hand-and-foot-1:17",
+      "playedAt": 1708790820000,
+      "dateLine": "24 Feb 2024, 16:07",
+      "dateProvisional": true,
+      "entries": [
+        {
+          "playerName": "Jenna",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 1400,
+            "Round 1 Card Points": 595,
+            "Round 2 Books & Bonus Points": 900,
+            "Round 2 Card Points": 450,
+            "Round 3 Books & Bonus Points": 900,
+            "Round 3 Card Points": 520,
+            "Round 4 Books & Bonus Points": 1200,
+            "Round 4 Card Points": 580
+          }
+        },
+        {
+          "playerName": "Calvin",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 300,
+            "Round 1 Card Points": 435,
+            "Round 2 Books & Bonus Points": 330,
+            "Round 2 Card Points": 0,
+            "Round 3 Books & Bonus Points": 500,
+            "Round 3 Card Points": 400,
+            "Round 4 Books & Bonus Points": 1900,
+            "Round 4 Card Points": 540
+          }
+        }
+      ]
+    },
+    {
+      "importKey": "hand-and-foot-1:18",
+      "playedAt": 1708792560000,
+      "dateLine": "24 Feb 2024, 16:36",
+      "dateProvisional": true,
+      "entries": [
+        {
+          "playerName": "Jenna",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 500,
+            "Round 1 Card Points": 575,
+            "Round 2 Books & Bonus Points": 1500,
+            "Round 2 Card Points": 570,
+            "Round 3 Books & Bonus Points": 1200,
+            "Round 3 Card Points": 640,
+            "Round 4 Books & Bonus Points": 500,
+            "Round 4 Card Points": 255
+          }
+        },
+        {
+          "playerName": "Calvin",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 1200,
+            "Round 1 Card Points": 550,
+            "Round 2 Books & Bonus Points": 1100,
+            "Round 2 Card Points": 595,
+            "Round 3 Books & Bonus Points": 1000,
+            "Round 3 Card Points": 410,
+            "Round 4 Books & Bonus Points": 900,
+            "Round 4 Card Points": 490
+          }
+        }
+      ]
+    },
+    {
+      "importKey": "hand-and-foot-1:19",
+      "playedAt": 1709397360000,
+      "dateLine": "2 Mar 2024, 16:36",
+      "dateProvisional": true,
+      "entries": [
+        {
+          "playerName": "Jenna",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 1200,
+            "Round 1 Card Points": 525,
+            "Round 2 Books & Bonus Points": 900,
+            "Round 2 Card Points": 535,
+            "Round 3 Books & Bonus Points": 1200,
+            "Round 3 Card Points": 475,
+            "Round 4 Books & Bonus Points": 1200,
+            "Round 4 Card Points": 560
+          }
+        },
+        {
+          "playerName": "Calvin",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 195,
+            "Round 1 Card Points": 0,
+            "Round 2 Books & Bonus Points": 500,
+            "Round 2 Card Points": 435,
+            "Round 3 Books & Bonus Points": 520,
+            "Round 3 Card Points": 0,
+            "Round 4 Books & Bonus Points": 1600,
+            "Round 4 Card Points": 375
+          }
+        }
+      ]
+    },
+    {
+      "importKey": "hand-and-foot-1:20",
+      "playedAt": 1709418180000,
+      "dateLine": "2 Mar 2024, 22:23",
+      "dateProvisional": true,
+      "entries": [
+        {
+          "playerName": "Jenna",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 900,
+            "Round 1 Card Points": 460,
+            "Round 2 Books & Bonus Points": 1800,
+            "Round 2 Card Points": 535,
+            "Round 3 Books & Bonus Points": 1900,
+            "Round 3 Card Points": 675,
+            "Round 4 Books & Bonus Points": 1400,
+            "Round 4 Card Points": 580
+          }
+        },
+        {
+          "playerName": "Calvin",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 500,
+            "Round 1 Card Points": 410,
+            "Round 2 Books & Bonus Points": 800,
+            "Round 2 Card Points": 465,
+            "Round 3 Books & Bonus Points": 1400,
+            "Round 3 Card Points": 625,
+            "Round 4 Books & Bonus Points": 800,
+            "Round 4 Card Points": 620
+          }
+        }
+      ]
+    },
+    {
+      "importKey": "hand-and-foot-1:21",
+      "playedAt": 1709419680000,
+      "dateLine": "2 Mar 2024, 22:48",
+      "dateProvisional": true,
+      "entries": [
+        {
+          "playerName": "Jenna",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 0,
+            "Round 1 Card Points": -35,
+            "Round 2 Books & Bonus Points": 1900,
+            "Round 2 Card Points": 695,
+            "Round 3 Books & Bonus Points": 900,
+            "Round 3 Card Points": 330,
+            "Round 4 Books & Bonus Points": 1400,
+            "Round 4 Card Points": 590
+          }
+        },
+        {
+          "playerName": "Calvin",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 1400,
+            "Round 1 Card Points": 455,
+            "Round 2 Books & Bonus Points": 2300,
+            "Round 2 Card Points": 840,
+            "Round 3 Books & Bonus Points": 1200,
+            "Round 3 Card Points": 535,
+            "Round 4 Books & Bonus Points": 600,
+            "Round 4 Card Points": 600
+          }
+        }
+      ]
+    },
+    {
+      "importKey": "hand-and-foot-1:22",
+      "playedAt": 1709481120000,
+      "dateLine": "3 Mar 2024, 15:52",
+      "dateProvisional": true,
+      "entries": [
+        {
+          "playerName": "Jenna",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 1700,
+            "Round 1 Card Points": 805,
+            "Round 2 Books & Bonus Points": 900,
+            "Round 2 Card Points": 645,
+            "Round 3 Books & Bonus Points": 1200,
+            "Round 3 Card Points": 475,
+            "Round 4 Books & Bonus Points": 1700,
+            "Round 4 Card Points": 580
+          }
+        },
+        {
+          "playerName": "Calvin",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 1700,
+            "Round 1 Card Points": 545,
+            "Round 2 Books & Bonus Points": 300,
+            "Round 2 Card Points": 460,
+            "Round 3 Books & Bonus Points": 600,
+            "Round 3 Card Points": 540,
+            "Round 4 Books & Bonus Points": 900,
+            "Round 4 Card Points": 585
+          }
+        }
+      ]
+    },
+    {
+      "importKey": "hand-and-foot-1:23",
+      "playedAt": 1709481420000,
+      "dateLine": "3 Mar 2024, 15:57",
+      "dateProvisional": true,
+      "entries": [
+        {
+          "playerName": "Jenna",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 1500,
+            "Round 1 Card Points": 525,
+            "Round 2 Books & Bonus Points": 600,
+            "Round 2 Card Points": 285,
+            "Round 3 Books & Bonus Points": 1500,
+            "Round 3 Card Points": 625,
+            "Round 4 Books & Bonus Points": 1600,
+            "Round 4 Card Points": 600
+          }
+        },
+        {
+          "playerName": "Calvin",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 1500,
+            "Round 1 Card Points": 410,
+            "Round 2 Books & Bonus Points": 1400,
+            "Round 2 Card Points": 625,
+            "Round 3 Books & Bonus Points": 600,
+            "Round 3 Card Points": 615,
+            "Round 4 Books & Bonus Points": 2000,
+            "Round 4 Card Points": 635
+          }
+        }
+      ]
+    },
+    {
+      "importKey": "hand-and-foot-1:24",
+      "playedAt": 1709482380000,
+      "dateLine": "3 Mar 2024, 16:13",
+      "dateProvisional": true,
+      "entries": [
+        {
+          "playerName": "Jenna",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 1200,
+            "Round 1 Card Points": 495,
+            "Round 2 Books & Bonus Points": 900,
+            "Round 2 Card Points": 660,
+            "Round 3 Books & Bonus Points": 600,
+            "Round 3 Card Points": 330,
+            "Round 4 Books & Bonus Points": 1700,
+            "Round 4 Card Points": 610
+          }
+        },
+        {
+          "playerName": "Calvin",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 800,
+            "Round 1 Card Points": 355,
+            "Round 2 Books & Bonus Points": 2700,
+            "Round 2 Card Points": 650,
+            "Round 3 Books & Bonus Points": 1200,
+            "Round 3 Card Points": 510,
+            "Round 4 Books & Bonus Points": 1400,
+            "Round 4 Card Points": 450
+          }
+        }
+      ]
+    },
+    {
+      "importKey": "hand-and-foot-1:25",
+      "playedAt": 1709573520000,
+      "dateLine": "4 Mar 2024, 17:32",
+      "dateProvisional": true,
+      "entries": [
+        {
+          "playerName": "Jenna",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 1100,
+            "Round 1 Card Points": 420,
+            "Round 2 Books & Bonus Points": 1200,
+            "Round 2 Card Points": 660,
+            "Round 3 Books & Bonus Points": 2100,
+            "Round 3 Card Points": 790,
+            "Round 4 Books & Bonus Points": 1600,
+            "Round 4 Card Points": 815
+          }
+        },
+        {
+          "playerName": "Calvin",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 2600,
+            "Round 1 Card Points": 590,
+            "Round 2 Books & Bonus Points": 1900,
+            "Round 2 Card Points": 515,
+            "Round 3 Books & Bonus Points": 2000,
+            "Round 3 Card Points": 650,
+            "Round 4 Books & Bonus Points": 2200,
+            "Round 4 Card Points": 590
+          }
+        }
+      ]
+    },
+    {
+      "importKey": "hand-and-foot-1:26",
+      "playedAt": 1709919240000,
+      "dateLine": "8 Mar 2024, 17:34",
+      "dateProvisional": true,
+      "notes": "ENGAGEMENT + BHAM",
+      "entries": [
+        {
+          "playerName": "Jenna",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 1400,
+            "Round 1 Card Points": 485,
+            "Round 2 Books & Bonus Points": 1200,
+            "Round 2 Card Points": 520,
+            "Round 3 Books & Bonus Points": 900,
+            "Round 3 Card Points": 535,
+            "Round 4 Books & Bonus Points": 900,
+            "Round 4 Card Points": 600
+          }
+        },
+        {
+          "playerName": "Calvin",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 415,
+            "Round 1 Card Points": 0,
+            "Round 2 Books & Bonus Points": 1600,
+            "Round 2 Card Points": 505,
+            "Round 3 Books & Bonus Points": 1700,
+            "Round 3 Card Points": 495,
+            "Round 4 Books & Bonus Points": 700,
+            "Round 4 Card Points": 480
+          }
+        }
+      ]
+    },
+    {
+      "importKey": "hand-and-foot-1:27",
+      "playedAt": 1709919600000,
+      "dateLine": "8 Mar 2024, 17:40",
+      "dateProvisional": true,
+      "entries": [
+        {
+          "playerName": "Jenna",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 1200,
+            "Round 1 Card Points": 595,
+            "Round 2 Books & Bonus Points": 2000,
+            "Round 2 Card Points": 820,
+            "Round 3 Books & Bonus Points": 2500,
+            "Round 3 Card Points": 860,
+            "Round 4 Books & Bonus Points": 700,
+            "Round 4 Card Points": 640
+          }
+        },
+        {
+          "playerName": "Calvin",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 600,
+            "Round 1 Card Points": 435,
+            "Round 2 Books & Bonus Points": 2900,
+            "Round 2 Card Points": 935,
+            "Round 3 Books & Bonus Points": 2500,
+            "Round 3 Card Points": 705,
+            "Round 4 Books & Bonus Points": 1500,
+            "Round 4 Card Points": 670
+          }
+        }
+      ]
+    },
+    {
+      "importKey": "hand-and-foot-1:28",
+      "playedAt": 1709920320000,
+      "dateLine": "8 Mar 2024, 17:52",
+      "dateProvisional": true,
+      "entries": [
+        {
+          "playerName": "Jenna",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 1500,
+            "Round 1 Card Points": 570,
+            "Round 2 Books & Bonus Points": 1500,
+            "Round 2 Card Points": 645,
+            "Round 3 Books & Bonus Points": 1600,
+            "Round 3 Card Points": 475,
+            "Round 4 Books & Bonus Points": 2400,
+            "Round 4 Card Points": 785
+          }
+        },
+        {
+          "playerName": "Calvin",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 1300,
+            "Round 1 Card Points": 515,
+            "Round 2 Books & Bonus Points": 1100,
+            "Round 2 Card Points": 460,
+            "Round 3 Books & Bonus Points": 600,
+            "Round 3 Card Points": 540,
+            "Round 4 Books & Bonus Points": 1700,
+            "Round 4 Card Points": 845
+          }
+        }
+      ]
+    },
+    {
+      "importKey": "hand-and-foot-1:29",
+      "playedAt": 1709921820000,
+      "dateLine": "8 Mar 2024, 18:17",
+      "dateProvisional": true,
+      "entries": [
+        {
+          "playerName": "Jenna",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 1700,
+            "Round 1 Card Points": 600,
+            "Round 2 Books & Bonus Points": 2000,
+            "Round 2 Card Points": 600,
+            "Round 3 Books & Bonus Points": 1700,
+            "Round 3 Card Points": 600,
+            "Round 4 Books & Bonus Points": 1400,
+            "Round 4 Card Points": 375
+          }
+        },
+        {
+          "playerName": "Calvin",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 1800,
+            "Round 1 Card Points": 450,
+            "Round 2 Books & Bonus Points": 370,
+            "Round 2 Card Points": 0,
+            "Round 3 Books & Bonus Points": 800,
+            "Round 3 Card Points": 560,
+            "Round 4 Books & Bonus Points": 100,
+            "Round 4 Card Points": 215
+          }
+        }
+      ]
+    },
+    {
+      "importKey": "hand-and-foot-1:30",
+      "playedAt": 1709931900000,
+      "dateLine": "8 Mar 2024, 21:05",
+      "dateProvisional": true,
+      "entries": [
+        {
+          "playerName": "Jenna",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 900,
+            "Round 1 Card Points": 595,
+            "Round 2 Books & Bonus Points": 1400,
+            "Round 2 Card Points": 650,
+            "Round 3 Books & Bonus Points": 2200,
+            "Round 3 Card Points": 670,
+            "Round 4 Books & Bonus Points": 2500,
+            "Round 4 Card Points": 610
+          }
+        },
+        {
+          "playerName": "Calvin",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 400,
+            "Round 1 Card Points": 485,
+            "Round 2 Books & Bonus Points": 1700,
+            "Round 2 Card Points": 555,
+            "Round 3 Books & Bonus Points": 2300,
+            "Round 3 Card Points": 580,
+            "Round 4 Books & Bonus Points": 900,
+            "Round 4 Card Points": 590
+          }
+        }
+      ]
+    },
+    {
+      "importKey": "hand-and-foot-1:31",
+      "playedAt": 1709933160000,
+      "dateLine": "8 Mar 2024, 21:26",
+      "dateProvisional": true,
+      "entries": [
+        {
+          "playerName": "Jenna",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 1900,
+            "Round 1 Card Points": 575,
+            "Round 2 Books & Bonus Points": 1400,
+            "Round 2 Card Points": 520,
+            "Round 3 Books & Bonus Points": 1200,
+            "Round 3 Card Points": 675,
+            "Round 4 Books & Bonus Points": 1200,
+            "Round 4 Card Points": 595
+          }
+        },
+        {
+          "playerName": "Calvin",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 540,
+            "Round 1 Card Points": 0,
+            "Round 2 Books & Bonus Points": 600,
+            "Round 2 Card Points": 530,
+            "Round 3 Books & Bonus Points": 300,
+            "Round 3 Card Points": 455,
+            "Round 4 Books & Bonus Points": 1500,
+            "Round 4 Card Points": 505
+          }
+        }
+      ]
+    },
+    {
+      "importKey": "hand-and-foot-1:32",
+      "playedAt": 1709990700000,
+      "dateLine": "9 Mar 2024, 13:25",
+      "dateProvisional": true,
+      "entries": [
+        {
+          "playerName": "Jenna",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 900,
+            "Round 1 Card Points": 540,
+            "Round 2 Books & Bonus Points": 1500,
+            "Round 2 Card Points": 710,
+            "Round 3 Books & Bonus Points": 1400,
+            "Round 3 Card Points": 445,
+            "Round 4 Books & Bonus Points": 1300,
+            "Round 4 Card Points": 495
+          }
+        },
+        {
+          "playerName": "Calvin",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 100,
+            "Round 1 Card Points": 435,
+            "Round 2 Books & Bonus Points": 1300,
+            "Round 2 Card Points": 405,
+            "Round 3 Books & Bonus Points": 2000,
+            "Round 3 Card Points": 625,
+            "Round 4 Books & Bonus Points": 1100,
+            "Round 4 Card Points": 565
+          }
+        }
+      ]
+    },
+    {
+      "importKey": "hand-and-foot-1:33",
+      "playedAt": 1709991420000,
+      "dateLine": "9 Mar 2024, 13:37",
+      "dateProvisional": true,
+      "entries": [
+        {
+          "playerName": "Jenna",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 1400,
+            "Round 1 Card Points": 510,
+            "Round 2 Books & Bonus Points": 900,
+            "Round 2 Card Points": 375,
+            "Round 3 Books & Bonus Points": 300,
+            "Round 3 Card Points": 120,
+            "Round 4 Books & Bonus Points": 1600,
+            "Round 4 Card Points": 765
+          }
+        },
+        {
+          "playerName": "Calvin",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 1400,
+            "Round 1 Card Points": 500,
+            "Round 2 Books & Bonus Points": 5,
+            "Round 2 Card Points": 0,
+            "Round 3 Books & Bonus Points": 1500,
+            "Round 3 Card Points": 650,
+            "Round 4 Books & Bonus Points": 1000,
+            "Round 4 Card Points": 415
+          }
+        }
+      ]
+    },
+    {
+      "importKey": "hand-and-foot-1:34",
+      "playedAt": 1709992080000,
+      "dateLine": "9 Mar 2024, 13:48",
+      "dateProvisional": true,
+      "entries": [
+        {
+          "playerName": "Jenna",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 600,
+            "Round 1 Card Points": 475,
+            "Round 2 Books & Bonus Points": 2100,
+            "Round 2 Card Points": 520,
+            "Round 3 Books & Bonus Points": 1600,
+            "Round 3 Card Points": 655,
+            "Round 4 Books & Bonus Points": 900,
+            "Round 4 Card Points": 630
+          }
+        },
+        {
+          "playerName": "Calvin",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 1200,
+            "Round 1 Card Points": 625,
+            "Round 2 Books & Bonus Points": 300,
+            "Round 2 Card Points": 410,
+            "Round 3 Books & Bonus Points": 1000,
+            "Round 3 Card Points": 395,
+            "Round 4 Books & Bonus Points": 900,
+            "Round 4 Card Points": 520
+          }
+        }
+      ]
+    },
+    {
+      "importKey": "hand-and-foot-1:35",
+      "playedAt": 1709992860000,
+      "dateLine": "9 Mar 2024, 14:01",
+      "dateProvisional": true,
+      "entries": [
+        {
+          "playerName": "Jenna",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 300,
+            "Round 1 Card Points": 520,
+            "Round 2 Books & Bonus Points": 1200,
+            "Round 2 Card Points": 655,
+            "Round 3 Books & Bonus Points": 1800,
+            "Round 3 Card Points": 730,
+            "Round 4 Books & Bonus Points": 1500,
+            "Round 4 Card Points": 460
+          }
+        },
+        {
+          "playerName": "Calvin",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 900,
+            "Round 1 Card Points": 450,
+            "Round 2 Books & Bonus Points": 1300,
+            "Round 2 Card Points": 540,
+            "Round 3 Books & Bonus Points": 1700,
+            "Round 3 Card Points": 650,
+            "Round 4 Books & Bonus Points": 600,
+            "Round 4 Card Points": 385
+          }
+        }
+      ]
+    },
+    {
+      "importKey": "hand-and-foot-1:36",
+      "playedAt": 1710102060000,
+      "dateLine": "10 Mar 2024, 20:21",
+      "dateProvisional": true,
+      "entries": [
+        {
+          "playerName": "Jenna",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 1500,
+            "Round 1 Card Points": 665,
+            "Round 2 Books & Bonus Points": 900,
+            "Round 2 Card Points": 545,
+            "Round 3 Books & Bonus Points": 1500,
+            "Round 3 Card Points": 665,
+            "Round 4 Books & Bonus Points": 900,
+            "Round 4 Card Points": 550
+          }
+        },
+        {
+          "playerName": "Calvin",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 500,
+            "Round 1 Card Points": 350,
+            "Round 2 Books & Bonus Points": 405,
+            "Round 2 Card Points": 0,
+            "Round 3 Books & Bonus Points": 1300,
+            "Round 3 Card Points": 575,
+            "Round 4 Books & Bonus Points": 800,
+            "Round 4 Card Points": 470
+          }
+        }
+      ]
+    },
+    {
+      "importKey": "hand-and-foot-1:37",
+      "playedAt": 1710103440000,
+      "dateLine": "10 Mar 2024, 20:44",
+      "dateProvisional": true,
+      "entries": [
+        {
+          "playerName": "Jenna",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 800,
+            "Round 1 Card Points": 395,
+            "Round 2 Books & Bonus Points": 1600,
+            "Round 2 Card Points": 655,
+            "Round 3 Books & Bonus Points": 2100,
+            "Round 3 Card Points": 755,
+            "Round 4 Books & Bonus Points": 1500,
+            "Round 4 Card Points": 695
+          }
+        },
+        {
+          "playerName": "Calvin",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 1500,
+            "Round 1 Card Points": 580,
+            "Round 2 Books & Bonus Points": 1900,
+            "Round 2 Card Points": 585,
+            "Round 3 Books & Bonus Points": 2500,
+            "Round 3 Card Points": 635,
+            "Round 4 Books & Bonus Points": 1700,
+            "Round 4 Card Points": 640
+          }
+        }
+      ]
+    },
+    {
+      "importKey": "hand-and-foot-1:38",
+      "playedAt": 1710105420000,
+      "dateLine": "10 Mar 2024, 21:17",
+      "dateProvisional": true,
+      "entries": [
+        {
+          "playerName": "Jenna",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 1200,
+            "Round 1 Card Points": 485,
+            "Round 2 Books & Bonus Points": 1500,
+            "Round 2 Card Points": 655,
+            "Round 3 Books & Bonus Points": 1400,
+            "Round 3 Card Points": 505,
+            "Round 4 Books & Bonus Points": 3000,
+            "Round 4 Card Points": 660
+          }
+        },
+        {
+          "playerName": "Calvin",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 400,
+            "Round 1 Card Points": 555,
+            "Round 2 Books & Bonus Points": 800,
+            "Round 2 Card Points": 360,
+            "Round 3 Books & Bonus Points": 25,
+            "Round 3 Card Points": 0,
+            "Round 4 Books & Bonus Points": 1600,
+            "Round 4 Card Points": 850
+          }
+        }
+      ]
+    },
+    {
+      "importKey": "hand-and-foot-1:39",
+      "playedAt": 1710455040000,
+      "dateLine": "14 Mar 2024, 22:24",
+      "dateProvisional": true,
+      "entries": [
+        {
+          "playerName": "Jenna",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 1200,
+            "Round 1 Card Points": 730,
+            "Round 2 Books & Bonus Points": 1400,
+            "Round 2 Card Points": 465,
+            "Round 3 Books & Bonus Points": 1400,
+            "Round 3 Card Points": 710,
+            "Round 4 Books & Bonus Points": 1200,
+            "Round 4 Card Points": 680
+          }
+        },
+        {
+          "playerName": "Calvin",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 1600,
+            "Round 1 Card Points": 450,
+            "Round 2 Books & Bonus Points": 325,
+            "Round 2 Card Points": 0,
+            "Round 3 Books & Bonus Points": 2500,
+            "Round 3 Card Points": 545,
+            "Round 4 Books & Bonus Points": 500,
+            "Round 4 Card Points": 480
+          }
+        }
+      ]
+    },
+    {
+      "importKey": "hand-and-foot-1:40",
+      "playedAt": 1710456420000,
+      "dateLine": "14 Mar 2024, 22:47",
+      "dateProvisional": true,
+      "entries": [
+        {
+          "playerName": "Jenna",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 700,
+            "Round 1 Card Points": 490,
+            "Round 2 Books & Bonus Points": 900,
+            "Round 2 Card Points": 565,
+            "Round 3 Books & Bonus Points": 1800,
+            "Round 3 Card Points": 465,
+            "Round 4 Books & Bonus Points": 1200,
+            "Round 4 Card Points": 495
+          }
+        },
+        {
+          "playerName": "Calvin",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 1200,
+            "Round 1 Card Points": 635,
+            "Round 2 Books & Bonus Points": 300,
+            "Round 2 Card Points": 435,
+            "Round 3 Books & Bonus Points": 1100,
+            "Round 3 Card Points": 420,
+            "Round 4 Books & Bonus Points": 500,
+            "Round 4 Card Points": 330
+          }
+        }
+      ]
+    },
+    {
+      "importKey": "hand-and-foot-1:41",
+      "playedAt": 1710457920000,
+      "dateLine": "14 Mar 2024, 23:12",
+      "dateProvisional": true,
+      "entries": [
+        {
+          "playerName": "Jenna",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 1500,
+            "Round 1 Card Points": 425,
+            "Round 2 Books & Bonus Points": 1400,
+            "Round 2 Card Points": 575,
+            "Round 3 Books & Bonus Points": 1200,
+            "Round 3 Card Points": 435,
+            "Round 4 Books & Bonus Points": 2300,
+            "Round 4 Card Points": 610
+          }
+        },
+        {
+          "playerName": "Calvin",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 700,
+            "Round 1 Card Points": 470,
+            "Round 2 Books & Bonus Points": 800,
+            "Round 2 Card Points": 415,
+            "Round 3 Books & Bonus Points": 800,
+            "Round 3 Card Points": 540,
+            "Round 4 Books & Bonus Points": 600,
+            "Round 4 Card Points": 335
+          }
+        }
+      ]
+    },
+    {
+      "importKey": "hand-and-foot-1:42",
+      "playedAt": 1710716040000,
+      "dateLine": "17 Mar 2024, 22:54",
+      "dateProvisional": true,
+      "entries": [
+        {
+          "playerName": "Jenna",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 400,
+            "Round 1 Card Points": 445,
+            "Round 2 Books & Bonus Points": 1800,
+            "Round 2 Card Points": 650,
+            "Round 3 Books & Bonus Points": 1700,
+            "Round 3 Card Points": 575,
+            "Round 4 Books & Bonus Points": 1200,
+            "Round 4 Card Points": 440
+          }
+        },
+        {
+          "playerName": "Calvin",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 1300,
+            "Round 1 Card Points": 515,
+            "Round 2 Books & Bonus Points": 1400,
+            "Round 2 Card Points": 625,
+            "Round 3 Books & Bonus Points": 1100,
+            "Round 3 Card Points": 500,
+            "Round 4 Books & Bonus Points": 1500,
+            "Round 4 Card Points": 615
+          }
+        }
+      ]
+    },
+    {
+      "importKey": "hand-and-foot-1:43",
+      "playedAt": 1710717000000,
+      "dateLine": "17 Mar 2024, 23:10",
+      "dateProvisional": true,
+      "entries": [
+        {
+          "playerName": "Jenna",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 2100,
+            "Round 1 Card Points": 660,
+            "Round 2 Books & Bonus Points": 600,
+            "Round 2 Card Points": 575,
+            "Round 3 Books & Bonus Points": 1500,
+            "Round 3 Card Points": 710,
+            "Round 4 Books & Bonus Points": 2000,
+            "Round 4 Card Points": 685
+          }
+        },
+        {
+          "playerName": "Calvin",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 1700,
+            "Round 1 Card Points": 675,
+            "Round 2 Books & Bonus Points": 900,
+            "Round 2 Card Points": 390,
+            "Round 3 Books & Bonus Points": 1700,
+            "Round 3 Card Points": 550,
+            "Round 4 Books & Bonus Points": 1100,
+            "Round 4 Card Points": 655
+          }
+        }
+      ]
+    },
+    {
+      "importKey": "hand-and-foot-1:44",
+      "playedAt": 1711395840000,
+      "dateLine": "25 Mar 2024, 19:44",
+      "dateProvisional": true,
+      "entries": [
+        {
+          "playerName": "Jenna",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 2100,
+            "Round 1 Card Points": 915,
+            "Round 2 Books & Bonus Points": 1200,
+            "Round 2 Card Points": 595,
+            "Round 3 Books & Bonus Points": 1700,
+            "Round 3 Card Points": 555,
+            "Round 4 Books & Bonus Points": 1500,
+            "Round 4 Card Points": 690
+          }
+        },
+        {
+          "playerName": "Calvin",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 2700,
+            "Round 1 Card Points": 665,
+            "Round 2 Books & Bonus Points": 800,
+            "Round 2 Card Points": 605,
+            "Round 3 Books & Bonus Points": 900,
+            "Round 3 Card Points": 595,
+            "Round 4 Books & Bonus Points": 2500,
+            "Round 4 Card Points": 705
+          }
+        }
+      ]
+    },
+    {
+      "importKey": "hand-and-foot-1:45",
+      "playedAt": 1711396320000,
+      "dateLine": "25 Mar 2024, 19:52",
+      "dateProvisional": true,
+      "entries": [
+        {
+          "playerName": "Jenna",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 800,
+            "Round 1 Card Points": 385,
+            "Round 2 Books & Bonus Points": 1600,
+            "Round 2 Card Points": 655,
+            "Round 3 Books & Bonus Points": 2600,
+            "Round 3 Card Points": 570,
+            "Round 4 Books & Bonus Points": 1500,
+            "Round 4 Card Points": 690
+          }
+        },
+        {
+          "playerName": "Calvin",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 900,
+            "Round 1 Card Points": 640,
+            "Round 2 Books & Bonus Points": 600,
+            "Round 2 Card Points": 395,
+            "Round 3 Books & Bonus Points": 1300,
+            "Round 3 Card Points": 610,
+            "Round 4 Books & Bonus Points": 800,
+            "Round 4 Card Points": 510
+          }
+        }
+      ]
+    },
+    {
+      "importKey": "hand-and-foot-1:46",
+      "playedAt": 1711397040000,
+      "dateLine": "25 Mar 2024, 20:04",
+      "dateProvisional": true,
+      "entries": [
+        {
+          "playerName": "Jenna",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 900,
+            "Round 1 Card Points": 575,
+            "Round 2 Books & Bonus Points": 900,
+            "Round 2 Card Points": 665,
+            "Round 3 Books & Bonus Points": 1200,
+            "Round 3 Card Points": 595,
+            "Round 4 Books & Bonus Points": 900,
+            "Round 4 Card Points": 630
+          }
+        },
+        {
+          "playerName": "Calvin",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 1000,
+            "Round 1 Card Points": 425,
+            "Round 2 Books & Bonus Points": 300,
+            "Round 2 Card Points": 310,
+            "Round 3 Books & Bonus Points": 140,
+            "Round 3 Card Points": 0,
+            "Round 4 Books & Bonus Points": 1800,
+            "Round 4 Card Points": 615
+          }
+        }
+      ]
+    },
+    {
+      "importKey": "hand-and-foot-1:47",
+      "playedAt": 1711398240000,
+      "dateLine": "25 Mar 2024, 20:24",
+      "dateProvisional": true,
+      "entries": [
+        {
+          "playerName": "Jenna",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 900,
+            "Round 1 Card Points": 495,
+            "Round 2 Books & Bonus Points": 900,
+            "Round 2 Card Points": 565,
+            "Round 3 Books & Bonus Points": 300,
+            "Round 3 Card Points": 405,
+            "Round 4 Books & Bonus Points": 1700,
+            "Round 4 Card Points": 600
+          }
+        },
+        {
+          "playerName": "Calvin",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 1500,
+            "Round 1 Card Points": 675,
+            "Round 2 Books & Bonus Points": 445,
+            "Round 2 Card Points": 0,
+            "Round 3 Books & Bonus Points": 900,
+            "Round 3 Card Points": 550,
+            "Round 4 Books & Bonus Points": 2600,
+            "Round 4 Card Points": 695
+          }
+        }
+      ]
+    },
+    {
+      "importKey": "hand-and-foot-1:48",
+      "playedAt": 1712408760000,
+      "dateLine": "6 Apr 2024, 13:06",
+      "dateProvisional": true,
+      "entries": [
+        {
+          "playerName": "Jenna",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 2200,
+            "Round 1 Card Points": 805,
+            "Round 2 Books & Bonus Points": 900,
+            "Round 2 Card Points": 605,
+            "Round 3 Books & Bonus Points": 900,
+            "Round 3 Card Points": 525,
+            "Round 4 Books & Bonus Points": 1200,
+            "Round 4 Card Points": 560
+          }
+        },
+        {
+          "playerName": "Calvin",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 1700,
+            "Round 1 Card Points": 700,
+            "Round 2 Books & Bonus Points": 1100,
+            "Round 2 Card Points": 620,
+            "Round 3 Books & Bonus Points": 500,
+            "Round 3 Card Points": 415,
+            "Round 4 Books & Bonus Points": 300,
+            "Round 4 Card Points": 395
+          }
+        }
+      ]
+    },
+    {
+      "importKey": "hand-and-foot-1:49",
+      "playedAt": 1712410020000,
+      "dateLine": "6 Apr 2024, 13:27",
+      "dateProvisional": true,
+      "entries": [
+        {
+          "playerName": "Jenna",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 1700,
+            "Round 1 Card Points": 540,
+            "Round 2 Books & Bonus Points": 1100,
+            "Round 2 Card Points": 425,
+            "Round 3 Books & Bonus Points": 900,
+            "Round 3 Card Points": 595,
+            "Round 4 Books & Bonus Points": 500,
+            "Round 4 Card Points": 505
+          }
+        },
+        {
+          "playerName": "Calvin",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 1500,
+            "Round 1 Card Points": 565,
+            "Round 2 Books & Bonus Points": 1500,
+            "Round 2 Card Points": 655,
+            "Round 3 Books & Bonus Points": 280,
+            "Round 3 Card Points": 0,
+            "Round 4 Books & Bonus Points": 1900,
+            "Round 4 Card Points": 525
+          }
+        }
+      ]
+    },
+    {
+      "importKey": "hand-and-foot-1:50",
+      "playedAt": 1712868540000,
+      "dateLine": "11 Apr 2024, 20:49",
+      "dateProvisional": true,
+      "entries": [
+        {
+          "playerName": "Jenna",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 1900,
+            "Round 1 Card Points": 620,
+            "Round 2 Books & Bonus Points": 900,
+            "Round 2 Card Points": 590,
+            "Round 3 Books & Bonus Points": 1200,
+            "Round 3 Card Points": 570,
+            "Round 4 Books & Bonus Points": 800,
+            "Round 4 Card Points": 455
+          }
+        },
+        {
+          "playerName": "Calvin",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 1300,
+            "Round 1 Card Points": 570,
+            "Round 2 Books & Bonus Points": 1800,
+            "Round 2 Card Points": 655,
+            "Round 3 Books & Bonus Points": 800,
+            "Round 3 Card Points": 480,
+            "Round 4 Books & Bonus Points": 1500,
+            "Round 4 Card Points": 590
+          }
+        }
+      ]
+    },
+    {
+      "importKey": "hand-and-foot-1:51",
+      "playedAt": 1712869080000,
+      "dateLine": "11 Apr 2024, 20:58",
+      "dateProvisional": true,
+      "entries": [
+        {
+          "playerName": "Jenna",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 1300,
+            "Round 1 Card Points": 625,
+            "Round 2 Books & Bonus Points": 1200,
+            "Round 2 Card Points": 585,
+            "Round 3 Books & Bonus Points": 600,
+            "Round 3 Card Points": 405,
+            "Round 4 Books & Bonus Points": 2000,
+            "Round 4 Card Points": 535
+          }
+        },
+        {
+          "playerName": "Calvin",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 1600,
+            "Round 1 Card Points": 375,
+            "Round 2 Books & Bonus Points": 1400,
+            "Round 2 Card Points": 270,
+            "Round 3 Books & Bonus Points": 2000,
+            "Round 3 Card Points": 655,
+            "Round 4 Books & Bonus Points": 2500,
+            "Round 4 Card Points": 870
+          }
+        }
+      ]
+    },
+    {
+      "importKey": "hand-and-foot-1:52",
+      "playedAt": 1712870040000,
+      "dateLine": "11 Apr 2024, 21:14",
+      "dateProvisional": true,
+      "entries": [
+        {
+          "playerName": "Jenna",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 1700,
+            "Round 1 Card Points": 530,
+            "Round 2 Books & Bonus Points": 800,
+            "Round 2 Card Points": 405,
+            "Round 3 Books & Bonus Points": 1900,
+            "Round 3 Card Points": 605,
+            "Round 4 Books & Bonus Points": 1200,
+            "Round 4 Card Points": 490
+          }
+        },
+        {
+          "playerName": "Calvin",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 600,
+            "Round 1 Card Points": 370,
+            "Round 2 Books & Bonus Points": 1200,
+            "Round 2 Card Points": 480,
+            "Round 3 Books & Bonus Points": 1000,
+            "Round 3 Card Points": 595,
+            "Round 4 Books & Bonus Points": 1000,
+            "Round 4 Card Points": 410
+          }
+        }
+      ]
+    },
+    {
+      "importKey": "hand-and-foot-1:53",
+      "playedAt": 1712870940000,
+      "dateLine": "11 Apr 2024, 21:29",
+      "dateProvisional": true,
+      "entries": [
+        {
+          "playerName": "Jenna",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 900,
+            "Round 1 Card Points": 465,
+            "Round 2 Books & Bonus Points": 1500,
+            "Round 2 Card Points": 590,
+            "Round 3 Books & Bonus Points": 1500,
+            "Round 3 Card Points": 650,
+            "Round 4 Books & Bonus Points": 1500,
+            "Round 4 Card Points": 635
+          }
+        },
+        {
+          "playerName": "Calvin",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 300,
+            "Round 1 Card Points": 240,
+            "Round 2 Books & Bonus Points": 1100,
+            "Round 2 Card Points": 685,
+            "Round 3 Books & Bonus Points": 1200,
+            "Round 3 Card Points": 580,
+            "Round 4 Books & Bonus Points": 300,
+            "Round 4 Card Points": 535
+          }
+        }
+      ]
+    },
+    {
+      "importKey": "hand-and-foot-1:54",
+      "playedAt": 1712872080000,
+      "dateLine": "11 Apr 2024, 21:48",
+      "dateProvisional": true,
+      "entries": [
+        {
+          "playerName": "Jenna",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 1300,
+            "Round 1 Card Points": 440,
+            "Round 2 Books & Bonus Points": 300,
+            "Round 2 Card Points": 425,
+            "Round 3 Books & Bonus Points": 1400,
+            "Round 3 Card Points": 510,
+            "Round 4 Books & Bonus Points": 1200,
+            "Round 4 Card Points": 500
+          }
+        },
+        {
+          "playerName": "Calvin",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 800,
+            "Round 1 Card Points": 555,
+            "Round 2 Books & Bonus Points": 1200,
+            "Round 2 Card Points": 540,
+            "Round 3 Books & Bonus Points": 1400,
+            "Round 3 Card Points": 550,
+            "Round 4 Books & Bonus Points": 300,
+            "Round 4 Card Points": 495
+          }
+        }
+      ]
+    },
+    {
+      "importKey": "hand-and-foot-1:55",
+      "playedAt": 1713016320000,
+      "dateLine": "13 Apr 2024, 13:52",
+      "dateProvisional": true,
+      "entries": [
+        {
+          "playerName": "Jenna",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 2000,
+            "Round 1 Card Points": 590,
+            "Round 2 Books & Bonus Points": 1100,
+            "Round 2 Card Points": 595,
+            "Round 3 Books & Bonus Points": 1200,
+            "Round 3 Card Points": 650,
+            "Round 4 Books & Bonus Points": 1500,
+            "Round 4 Card Points": 555
+          }
+        },
+        {
+          "playerName": "Calvin",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 1400,
+            "Round 1 Card Points": 695,
+            "Round 2 Books & Bonus Points": 2200,
+            "Round 2 Card Points": 685,
+            "Round 3 Books & Bonus Points": 500,
+            "Round 3 Card Points": 320,
+            "Round 4 Books & Bonus Points": 1500,
+            "Round 4 Card Points": 730
+          }
+        }
+      ]
+    },
+    {
+      "importKey": "hand-and-foot-1:56",
+      "playedAt": 1713016980000,
+      "dateLine": "13 Apr 2024, 14:03",
+      "dateProvisional": true,
+      "entries": [
+        {
+          "playerName": "Jenna",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 1700,
+            "Round 1 Card Points": 615,
+            "Round 2 Books & Bonus Points": 2000,
+            "Round 2 Card Points": 645,
+            "Round 3 Books & Bonus Points": 900,
+            "Round 3 Card Points": 615,
+            "Round 4 Books & Bonus Points": 900,
+            "Round 4 Card Points": 545
+          }
+        },
+        {
+          "playerName": "Calvin",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 1700,
+            "Round 1 Card Points": 625,
+            "Round 2 Books & Bonus Points": 1100,
+            "Round 2 Card Points": 540,
+            "Round 3 Books & Bonus Points": 1000,
+            "Round 3 Card Points": 380,
+            "Round 4 Books & Bonus Points": 600,
+            "Round 4 Card Points": 555
+          }
+        }
+      ]
+    },
+    {
+      "importKey": "hand-and-foot-1:57",
+      "playedAt": 1713017820000,
+      "dateLine": "13 Apr 2024, 14:17",
+      "dateProvisional": true,
+      "entries": [
+        {
+          "playerName": "Jenna",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 1700,
+            "Round 1 Card Points": 635,
+            "Round 2 Books & Bonus Points": 1800,
+            "Round 2 Card Points": 625,
+            "Round 3 Books & Bonus Points": 900,
+            "Round 3 Card Points": 590,
+            "Round 4 Books & Bonus Points": 600,
+            "Round 4 Card Points": 555
+          }
+        },
+        {
+          "playerName": "Calvin",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 1400,
+            "Round 1 Card Points": 545,
+            "Round 2 Books & Bonus Points": 1300,
+            "Round 2 Card Points": 410,
+            "Round 3 Books & Bonus Points": 500,
+            "Round 3 Card Points": 110,
+            "Round 4 Books & Bonus Points": 1800,
+            "Round 4 Card Points": 450
+          }
+        }
+      ]
+    },
+    {
+      "importKey": "hand-and-foot-1:58",
+      "playedAt": 1713018540000,
+      "dateLine": "13 Apr 2024, 14:29",
+      "dateProvisional": true,
+      "entries": [
+        {
+          "playerName": "Jenna",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 1200,
+            "Round 1 Card Points": 595,
+            "Round 2 Books & Bonus Points": 1500,
+            "Round 2 Card Points": 610,
+            "Round 3 Books & Bonus Points": 1300,
+            "Round 3 Card Points": 630,
+            "Round 4 Books & Bonus Points": 1200,
+            "Round 4 Card Points": 555
+          }
+        },
+        {
+          "playerName": "Calvin",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 100,
+            "Round 1 Card Points": 385,
+            "Round 2 Books & Bonus Points": 600,
+            "Round 2 Card Points": 660,
+            "Round 3 Books & Bonus Points": 1800,
+            "Round 3 Card Points": 730,
+            "Round 4 Books & Bonus Points": 2400,
+            "Round 4 Card Points": 710
+          }
+        }
+      ]
+    },
+    {
+      "importKey": "hand-and-foot-1:59",
+      "playedAt": 1713019260000,
+      "dateLine": "13 Apr 2024, 14:41",
+      "dateProvisional": true,
+      "entries": [
+        {
+          "playerName": "Jenna",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 2200,
+            "Round 1 Card Points": 690,
+            "Round 2 Books & Bonus Points": 1600,
+            "Round 2 Card Points": 670,
+            "Round 3 Books & Bonus Points": 1900,
+            "Round 3 Card Points": 690,
+            "Round 4 Books & Bonus Points": 2400,
+            "Round 4 Card Points": 545
+          }
+        },
+        {
+          "playerName": "Calvin",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 1700,
+            "Round 1 Card Points": 550,
+            "Round 2 Books & Bonus Points": 1100,
+            "Round 2 Card Points": 450,
+            "Round 3 Books & Bonus Points": 1300,
+            "Round 3 Card Points": 585,
+            "Round 4 Books & Bonus Points": 1700,
+            "Round 4 Card Points": 715
+          }
+        }
+      ]
+    },
+    {
+      "importKey": "hand-and-foot-1:60",
+      "playedAt": 1713020040000,
+      "dateLine": "13 Apr 2024, 14:54",
+      "dateProvisional": true,
+      "entries": [
+        {
+          "playerName": "Jenna",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 1800,
+            "Round 1 Card Points": 590,
+            "Round 2 Books & Bonus Points": 1000,
+            "Round 2 Card Points": 480,
+            "Round 3 Books & Bonus Points": 1800,
+            "Round 3 Card Points": 720,
+            "Round 4 Books & Bonus Points": 1500,
+            "Round 4 Card Points": 585
+          }
+        },
+        {
+          "playerName": "Calvin",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 1000,
+            "Round 1 Card Points": 585,
+            "Round 2 Books & Bonus Points": 800,
+            "Round 2 Card Points": 465,
+            "Round 3 Books & Bonus Points": 2100,
+            "Round 3 Card Points": 625,
+            "Round 4 Books & Bonus Points": 800,
+            "Round 4 Card Points": 415
+          }
+        }
+      ]
+    },
+    {
+      "importKey": "hand-and-foot-1:61",
+      "playedAt": 1713043980000,
+      "dateLine": "13 Apr 2024, 21:33",
+      "dateProvisional": true,
+      "entries": [
+        {
+          "playerName": "Jenna",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 1200,
+            "Round 1 Card Points": 465,
+            "Round 2 Books & Bonus Points": 300,
+            "Round 2 Card Points": 420,
+            "Round 3 Books & Bonus Points": 900,
+            "Round 3 Card Points": 380,
+            "Round 4 Books & Bonus Points": 2700,
+            "Round 4 Card Points": 615
+          }
+        },
+        {
+          "playerName": "Calvin",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 900,
+            "Round 1 Card Points": 515,
+            "Round 2 Books & Bonus Points": 900,
+            "Round 2 Card Points": 480,
+            "Round 3 Books & Bonus Points": 445,
+            "Round 3 Card Points": 0,
+            "Round 4 Books & Bonus Points": 1400,
+            "Round 4 Card Points": 670
+          }
+        }
+      ]
+    },
+    {
+      "importKey": "hand-and-foot-1:62",
+      "playedAt": 1713044640000,
+      "dateLine": "13 Apr 2024, 21:44",
+      "dateProvisional": true,
+      "entries": [
+        {
+          "playerName": "Jenna",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 2300,
+            "Round 1 Card Points": 605,
+            "Round 2 Books & Bonus Points": 1200,
+            "Round 2 Card Points": 570,
+            "Round 3 Books & Bonus Points": 2000,
+            "Round 3 Card Points": 570,
+            "Round 4 Books & Bonus Points": 1800,
+            "Round 4 Card Points": 590
+          }
+        },
+        {
+          "playerName": "Calvin",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 1700,
+            "Round 1 Card Points": 655,
+            "Round 2 Books & Bonus Points": 600,
+            "Round 2 Card Points": 435,
+            "Round 3 Books & Bonus Points": 1400,
+            "Round 3 Card Points": 490,
+            "Round 4 Books & Bonus Points": 1600,
+            "Round 4 Card Points": 535
+          }
+        }
+      ]
+    },
+    {
+      "importKey": "hand-and-foot-1:63",
+      "playedAt": 1713044880000,
+      "dateLine": "13 Apr 2024, 21:48",
+      "dateProvisional": true,
+      "entries": [
+        {
+          "playerName": "Jenna",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 1200,
+            "Round 1 Card Points": 520,
+            "Round 2 Books & Bonus Points": 1400,
+            "Round 2 Card Points": 640,
+            "Round 3 Books & Bonus Points": 1400,
+            "Round 3 Card Points": 515,
+            "Round 4 Books & Bonus Points": 1500,
+            "Round 4 Card Points": 585
+          }
+        },
+        {
+          "playerName": "Calvin",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 485,
+            "Round 1 Card Points": 0,
+            "Round 2 Books & Bonus Points": 800,
+            "Round 2 Card Points": -515,
+            "Round 3 Books & Bonus Points": 420,
+            "Round 3 Card Points": 0,
+            "Round 4 Books & Bonus Points": 300,
+            "Round 4 Card Points": 365
+          }
+        }
+      ]
+    },
+    {
+      "importKey": "hand-and-foot-1:64",
+      "playedAt": 1713045960000,
+      "dateLine": "13 Apr 2024, 22:06",
+      "dateProvisional": true,
+      "entries": [
+        {
+          "playerName": "Jenna",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 2200,
+            "Round 1 Card Points": 580,
+            "Round 2 Books & Bonus Points": 300,
+            "Round 2 Card Points": 365,
+            "Round 3 Books & Bonus Points": 900,
+            "Round 3 Card Points": 420,
+            "Round 4 Books & Bonus Points": 2200,
+            "Round 4 Card Points": 590
+          }
+        },
+        {
+          "playerName": "Calvin",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 500,
+            "Round 1 Card Points": 445,
+            "Round 2 Books & Bonus Points": 1300,
+            "Round 2 Card Points": 605,
+            "Round 3 Books & Bonus Points": 500,
+            "Round 3 Card Points": 5,
+            "Round 4 Books & Bonus Points": 600,
+            "Round 4 Card Points": 495
+          }
+        }
+      ]
+    },
+    {
+      "importKey": "hand-and-foot-1:65",
+      "playedAt": 1713117900000,
+      "dateLine": "14 Apr 2024, 18:05",
+      "dateProvisional": true,
+      "entries": [
+        {
+          "playerName": "Jenna",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 2200,
+            "Round 1 Card Points": 695,
+            "Round 2 Books & Bonus Points": 1500,
+            "Round 2 Card Points": 660,
+            "Round 3 Books & Bonus Points": 1800,
+            "Round 3 Card Points": 655,
+            "Round 4 Books & Bonus Points": 800,
+            "Round 4 Card Points": 385
+          }
+        },
+        {
+          "playerName": "Calvin",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 1800,
+            "Round 1 Card Points": 645,
+            "Round 2 Books & Bonus Points": 900,
+            "Round 2 Card Points": 535,
+            "Round 3 Books & Bonus Points": 1600,
+            "Round 3 Card Points": 635,
+            "Round 4 Books & Bonus Points": 1300,
+            "Round 4 Card Points": 515
+          }
+        }
+      ]
+    },
+    {
+      "importKey": "hand-and-foot-1:66",
+      "playedAt": 1713120180000,
+      "dateLine": "14 Apr 2024, 18:43",
+      "dateProvisional": true,
+      "entries": [
+        {
+          "playerName": "Jenna",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 400,
+            "Round 1 Card Points": 425,
+            "Round 2 Books & Bonus Points": 1400,
+            "Round 2 Card Points": 700,
+            "Round 3 Books & Bonus Points": 1300,
+            "Round 3 Card Points": 540,
+            "Round 4 Books & Bonus Points": 800,
+            "Round 4 Card Points": 435
+          }
+        },
+        {
+          "playerName": "Calvin",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 1200,
+            "Round 1 Card Points": 570,
+            "Round 2 Books & Bonus Points": 900,
+            "Round 2 Card Points": 585,
+            "Round 3 Books & Bonus Points": 100,
+            "Round 3 Card Points": 435,
+            "Round 4 Books & Bonus Points": 1400,
+            "Round 4 Card Points": 640
+          }
+        }
+      ]
+    },
+    {
+      "importKey": "hand-and-foot-1:67",
+      "playedAt": 1713121080000,
+      "dateLine": "14 Apr 2024, 18:58",
+      "dateProvisional": true,
+      "entries": [
+        {
+          "playerName": "Jenna",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 1800,
+            "Round 1 Card Points": 600,
+            "Round 2 Books & Bonus Points": 1400,
+            "Round 2 Card Points": 550,
+            "Round 3 Books & Bonus Points": 900,
+            "Round 3 Card Points": 525,
+            "Round 4 Books & Bonus Points": 300,
+            "Round 4 Card Points": 585
+          }
+        },
+        {
+          "playerName": "Calvin",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 300,
+            "Round 1 Card Points": 585,
+            "Round 2 Books & Bonus Points": 1700,
+            "Round 2 Card Points": 705,
+            "Round 3 Books & Bonus Points": 1100,
+            "Round 3 Card Points": 480,
+            "Round 4 Books & Bonus Points": 1400,
+            "Round 4 Card Points": 535
+          }
+        }
+      ]
+    },
+    {
+      "importKey": "hand-and-foot-1:68",
+      "playedAt": 1713121980000,
+      "dateLine": "14 Apr 2024, 19:13",
+      "dateProvisional": true,
+      "entries": [
+        {
+          "playerName": "Jenna",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 1800,
+            "Round 1 Card Points": 520,
+            "Round 2 Books & Bonus Points": 1200,
+            "Round 2 Card Points": 580,
+            "Round 3 Books & Bonus Points": 1200,
+            "Round 3 Card Points": 405,
+            "Round 4 Books & Bonus Points": 1300,
+            "Round 4 Card Points": 525
+          }
+        },
+        {
+          "playerName": "Calvin",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 550,
+            "Round 1 Card Points": 0,
+            "Round 2 Books & Bonus Points": 600,
+            "Round 2 Card Points": 520,
+            "Round 3 Books & Bonus Points": 480,
+            "Round 3 Card Points": 0,
+            "Round 4 Books & Bonus Points": 800,
+            "Round 4 Card Points": 350
+          }
+        }
+      ]
+    },
+    {
+      "importKey": "hand-and-foot-1:69",
+      "playedAt": 1713637440000,
+      "dateLine": "20 Apr 2024, 18:24",
+      "dateProvisional": true,
+      "entries": [
+        {
+          "playerName": "Jenna",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 1200,
+            "Round 1 Card Points": 555,
+            "Round 2 Books & Bonus Points": 1500,
+            "Round 2 Card Points": 645,
+            "Round 3 Books & Bonus Points": 2000,
+            "Round 3 Card Points": 760,
+            "Round 4 Books & Bonus Points": 2300,
+            "Round 4 Card Points": 630
+          }
+        },
+        {
+          "playerName": "Calvin",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 500,
+            "Round 1 Card Points": 490,
+            "Round 2 Books & Bonus Points": 1200,
+            "Round 2 Card Points": 575,
+            "Round 3 Books & Bonus Points": 1900,
+            "Round 3 Card Points": 580,
+            "Round 4 Books & Bonus Points": 1100,
+            "Round 4 Card Points": 540
+          }
+        }
+      ]
+    },
+    {
+      "importKey": "hand-and-foot-1:70",
+      "playedAt": 1713638340000,
+      "dateLine": "20 Apr 2024, 18:39",
+      "dateProvisional": true,
+      "entries": [
+        {
+          "playerName": "Jenna",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 2000,
+            "Round 1 Card Points": 525,
+            "Round 2 Books & Bonus Points": 1700,
+            "Round 2 Card Points": 615,
+            "Round 3 Books & Bonus Points": 900,
+            "Round 3 Card Points": 505,
+            "Round 4 Books & Bonus Points": 300,
+            "Round 4 Card Points": 435
+          }
+        },
+        {
+          "playerName": "Calvin",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 1800,
+            "Round 1 Card Points": 720,
+            "Round 2 Books & Bonus Points": 500,
+            "Round 2 Card Points": 0,
+            "Round 3 Books & Bonus Points": 300,
+            "Round 3 Card Points": 340,
+            "Round 4 Books & Bonus Points": 1200,
+            "Round 4 Card Points": 555
+          }
+        }
+      ]
+    },
+    {
+      "importKey": "hand-and-foot-1:71",
+      "playedAt": 1713709140000,
+      "dateLine": "21 Apr 2024, 14:19",
+      "dateProvisional": true,
+      "entries": [
+        {
+          "playerName": "Jenna",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 1200,
+            "Round 1 Card Points": 515,
+            "Round 2 Books & Bonus Points": 1200,
+            "Round 2 Card Points": 560,
+            "Round 3 Books & Bonus Points": 900,
+            "Round 3 Card Points": 480,
+            "Round 4 Books & Bonus Points": 1200,
+            "Round 4 Card Points": 540
+          }
+        },
+        {
+          "playerName": "Calvin",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 600,
+            "Round 1 Card Points": 485,
+            "Round 2 Books & Bonus Points": 1000,
+            "Round 2 Card Points": 565,
+            "Round 3 Books & Bonus Points": 600,
+            "Round 3 Card Points": 315,
+            "Round 4 Books & Bonus Points": 100,
+            "Round 4 Card Points": 500
+          }
+        }
+      ]
+    },
+    {
+      "importKey": "hand-and-foot-1:72",
+      "playedAt": 1713710040000,
+      "dateLine": "21 Apr 2024, 14:34",
+      "dateProvisional": true,
+      "entries": [
+        {
+          "playerName": "Jenna",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 900,
+            "Round 1 Card Points": 495,
+            "Round 2 Books & Bonus Points": 1200,
+            "Round 2 Card Points": 460,
+            "Round 3 Books & Bonus Points": 1800,
+            "Round 3 Card Points": 590,
+            "Round 4 Books & Bonus Points": 600,
+            "Round 4 Card Points": 380
+          }
+        },
+        {
+          "playerName": "Calvin",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 405,
+            "Round 1 Card Points": 0,
+            "Round 2 Books & Bonus Points": 600,
+            "Round 2 Card Points": 185,
+            "Round 3 Books & Bonus Points": 1300,
+            "Round 3 Card Points": 350,
+            "Round 4 Books & Bonus Points": 1000,
+            "Round 4 Card Points": 485
+          }
+        }
+      ]
+    },
+    {
+      "importKey": "hand-and-foot-1:73",
+      "playedAt": 1713711540000,
+      "dateLine": "21 Apr 2024, 14:59",
+      "dateProvisional": true,
+      "entries": [
+        {
+          "playerName": "Jenna",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 1500,
+            "Round 1 Card Points": 600,
+            "Round 2 Books & Bonus Points": 300,
+            "Round 2 Card Points": 325,
+            "Round 3 Books & Bonus Points": 1200,
+            "Round 3 Card Points": 430,
+            "Round 4 Books & Bonus Points": 1500,
+            "Round 4 Card Points": 560
+          }
+        },
+        {
+          "playerName": "Calvin",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 1200,
+            "Round 1 Card Points": 570,
+            "Round 2 Books & Bonus Points": 900,
+            "Round 2 Card Points": 480,
+            "Round 3 Books & Bonus Points": 325,
+            "Round 3 Card Points": 0,
+            "Round 4 Books & Bonus Points": 700,
+            "Round 4 Card Points": 495
+          }
+        }
+      ]
+    },
+    {
+      "importKey": "hand-and-foot-1:74",
+      "playedAt": 1713712380000,
+      "dateLine": "21 Apr 2024, 15:13",
+      "dateProvisional": true,
+      "entries": [
+        {
+          "playerName": "Jenna",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 1600,
+            "Round 1 Card Points": 485,
+            "Round 2 Books & Bonus Points": 2600,
+            "Round 2 Card Points": 805,
+            "Round 3 Books & Bonus Points": 1400,
+            "Round 3 Card Points": 660,
+            "Round 4 Books & Bonus Points": 1500,
+            "Round 4 Card Points": 640
+          }
+        },
+        {
+          "playerName": "Calvin",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 2000,
+            "Round 1 Card Points": 615,
+            "Round 2 Books & Bonus Points": 3000,
+            "Round 2 Card Points": 945,
+            "Round 3 Books & Bonus Points": 390,
+            "Round 3 Card Points": 0,
+            "Round 4 Books & Bonus Points": 1300,
+            "Round 4 Card Points": 550
+          }
+        }
+      ]
+    },
+    {
+      "importKey": "hand-and-foot-1:75",
+      "playedAt": 1714154640000,
+      "dateLine": "26 Apr 2024, 18:04",
+      "dateProvisional": true,
+      "entries": [
+        {
+          "playerName": "Jenna",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 1500,
+            "Round 1 Card Points": 480,
+            "Round 2 Books & Bonus Points": 2800,
+            "Round 2 Card Points": 740,
+            "Round 3 Books & Bonus Points": 1200,
+            "Round 3 Card Points": 470,
+            "Round 4 Books & Bonus Points": 1600,
+            "Round 4 Card Points": 580
+          }
+        },
+        {
+          "playerName": "Calvin",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 300,
+            "Round 1 Card Points": 405,
+            "Round 2 Books & Bonus Points": 2000,
+            "Round 2 Card Points": 755,
+            "Round 3 Books & Bonus Points": 1600,
+            "Round 3 Card Points": 405,
+            "Round 4 Books & Bonus Points": 800,
+            "Round 4 Card Points": 400
+          }
+        }
+      ]
+    },
+    {
+      "importKey": "hand-and-foot-1:76",
+      "playedAt": 1714155480000,
+      "dateLine": "26 Apr 2024, 18:18",
+      "dateProvisional": true,
+      "entries": [
+        {
+          "playerName": "Jenna",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 2500,
+            "Round 1 Card Points": 715,
+            "Round 2 Books & Bonus Points": 1800,
+            "Round 2 Card Points": 720,
+            "Round 3 Books & Bonus Points": 1500,
+            "Round 3 Card Points": 595,
+            "Round 4 Books & Bonus Points": 1700,
+            "Round 4 Card Points": 685
+          }
+        },
+        {
+          "playerName": "Calvin",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 3200,
+            "Round 1 Card Points": 700,
+            "Round 2 Books & Bonus Points": 1100,
+            "Round 2 Card Points": 645,
+            "Round 3 Books & Bonus Points": 1100,
+            "Round 3 Card Points": 570,
+            "Round 4 Books & Bonus Points": 1400,
+            "Round 4 Card Points": 525
+          }
+        }
+      ]
+    },
+    {
+      "importKey": "hand-and-foot-1:77",
+      "playedAt": 1714156740000,
+      "dateLine": "26 Apr 2024, 18:39",
+      "dateProvisional": true,
+      "entries": [
+        {
+          "playerName": "Jenna",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 2500,
+            "Round 1 Card Points": 860,
+            "Round 2 Books & Bonus Points": 900,
+            "Round 2 Card Points": 425,
+            "Round 3 Books & Bonus Points": 500,
+            "Round 3 Card Points": 235,
+            "Round 4 Books & Bonus Points": 1200,
+            "Round 4 Card Points": 395
+          }
+        },
+        {
+          "playerName": "Calvin",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 3200,
+            "Round 1 Card Points": 795,
+            "Round 2 Books & Bonus Points": 400,
+            "Round 2 Card Points": 495,
+            "Round 3 Books & Bonus Points": 1900,
+            "Round 3 Card Points": 495,
+            "Round 4 Books & Bonus Points": 300,
+            "Round 4 Card Points": 450
+          }
+        }
+      ]
+    },
+    {
+      "importKey": "hand-and-foot-1:78",
+      "playedAt": 1714230360000,
+      "dateLine": "27 Apr 2024, 15:06",
+      "dateProvisional": true,
+      "entries": [
+        {
+          "playerName": "Jenna",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 3000,
+            "Round 1 Card Points": 840,
+            "Round 2 Books & Bonus Points": 1000,
+            "Round 2 Card Points": 500,
+            "Round 3 Books & Bonus Points": 1200,
+            "Round 3 Card Points": 590,
+            "Round 4 Books & Bonus Points": 2300,
+            "Round 4 Card Points": 690
+          }
+        },
+        {
+          "playerName": "Calvin",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 2900,
+            "Round 1 Card Points": 865,
+            "Round 2 Books & Bonus Points": 340,
+            "Round 2 Card Points": 0,
+            "Round 3 Books & Bonus Points": 1300,
+            "Round 3 Card Points": 545,
+            "Round 4 Books & Bonus Points": 1600,
+            "Round 4 Card Points": 580
+          }
+        }
+      ]
+    },
+    {
+      "importKey": "hand-and-foot-1:79",
+      "playedAt": 1714231200000,
+      "dateLine": "27 Apr 2024, 15:20",
+      "dateProvisional": true,
+      "entries": [
+        {
+          "playerName": "Jenna",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 1700,
+            "Round 1 Card Points": 610,
+            "Round 2 Books & Bonus Points": 1500,
+            "Round 2 Card Points": 550,
+            "Round 3 Books & Bonus Points": 1800,
+            "Round 3 Card Points": 550,
+            "Round 4 Books & Bonus Points": 1700,
+            "Round 4 Card Points": 740
+          }
+        },
+        {
+          "playerName": "Calvin",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 1900,
+            "Round 1 Card Points": 500,
+            "Round 2 Books & Bonus Points": 500,
+            "Round 2 Card Points": 400,
+            "Round 3 Books & Bonus Points": 2000,
+            "Round 3 Card Points": 670,
+            "Round 4 Books & Bonus Points": 2800,
+            "Round 4 Card Points": 825
+          }
+        }
+      ]
+    },
+    {
+      "importKey": "hand-and-foot-1:80",
+      "playedAt": 1714232400000,
+      "dateLine": "27 Apr 2024, 15:40",
+      "dateProvisional": true,
+      "entries": [
+        {
+          "playerName": "Jenna",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 2100,
+            "Round 1 Card Points": 595,
+            "Round 2 Books & Bonus Points": 1800,
+            "Round 2 Card Points": 640,
+            "Round 3 Books & Bonus Points": 300,
+            "Round 3 Card Points": 385,
+            "Round 4 Books & Bonus Points": 2000,
+            "Round 4 Card Points": 670
+          }
+        },
+        {
+          "playerName": "Calvin",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 800,
+            "Round 1 Card Points": 585,
+            "Round 2 Books & Bonus Points": 1500,
+            "Round 2 Card Points": 885,
+            "Round 3 Books & Bonus Points": 1500,
+            "Round 3 Card Points": 600,
+            "Round 4 Books & Bonus Points": 1800,
+            "Round 4 Card Points": 685
+          }
+        }
+      ]
+    },
+    {
+      "importKey": "hand-and-foot-1:81",
+      "playedAt": 1714344300000,
+      "dateLine": "28 Apr 2024, 22:45",
+      "dateProvisional": true,
+      "entries": [
+        {
+          "playerName": "Jenna",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 2300,
+            "Round 1 Card Points": 755,
+            "Round 2 Books & Bonus Points": 1700,
+            "Round 2 Card Points": 770,
+            "Round 3 Books & Bonus Points": 1200,
+            "Round 3 Card Points": 495,
+            "Round 4 Books & Bonus Points": 1500,
+            "Round 4 Card Points": 565
+          }
+        },
+        {
+          "playerName": "Calvin",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 1200,
+            "Round 1 Card Points": 545,
+            "Round 2 Books & Bonus Points": 1300,
+            "Round 2 Card Points": 445,
+            "Round 3 Books & Bonus Points": 900,
+            "Round 3 Card Points": 520,
+            "Round 4 Books & Bonus Points": 800,
+            "Round 4 Card Points": 475
+          }
+        }
+      ]
+    },
+    {
+      "importKey": "hand-and-foot-1:82",
+      "playedAt": 1714344960000,
+      "dateLine": "28 Apr 2024, 22:56",
+      "dateProvisional": true,
+      "entries": [
+        {
+          "playerName": "Jenna",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 900,
+            "Round 1 Card Points": 490,
+            "Round 2 Books & Bonus Points": 1300,
+            "Round 2 Card Points": 525,
+            "Round 3 Books & Bonus Points": 1400,
+            "Round 3 Card Points": 490,
+            "Round 4 Books & Bonus Points": 1800,
+            "Round 4 Card Points": 735
+          }
+        },
+        {
+          "playerName": "Calvin",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 300,
+            "Round 1 Card Points": 160,
+            "Round 2 Books & Bonus Points": 500,
+            "Round 2 Card Points": 385,
+            "Round 3 Books & Bonus Points": 390,
+            "Round 3 Card Points": 0,
+            "Round 4 Books & Bonus Points": 1400,
+            "Round 4 Card Points": 565
+          }
+        }
+      ]
+    },
+    {
+      "importKey": "hand-and-foot-1:83",
+      "playedAt": 1714345680000,
+      "dateLine": "28 Apr 2024, 23:08",
+      "dateProvisional": true,
+      "entries": [
+        {
+          "playerName": "Jenna",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 2500,
+            "Round 1 Card Points": 800,
+            "Round 2 Books & Bonus Points": 900,
+            "Round 2 Card Points": 570,
+            "Round 3 Books & Bonus Points": 1200,
+            "Round 3 Card Points": 580,
+            "Round 4 Books & Bonus Points": 1700,
+            "Round 4 Card Points": 635
+          }
+        },
+        {
+          "playerName": "Calvin",
+          "componentScores": {
+            "Round 1 Books & Bonus Points": 3100,
+            "Round 1 Card Points": 780,
+            "Round 2 Books & Bonus Points": 1100,
+            "Round 2 Card Points": 440,
+            "Round 3 Books & Bonus Points": 1000,
+            "Round 3 Card Points": 525,
+            "Round 4 Books & Bonus Points": 1700,
+            "Round 4 Card Points": 730
+          }
+        }
+      ]
+    }
+  ]
+}

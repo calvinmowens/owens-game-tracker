@@ -48,7 +48,13 @@ export default defineSchema({
     status: v.optional(
       v.union(v.literal("in_progress"), v.literal("completed")),
     ),
+    /**
+     * Stable idempotency key for one-off historical imports
+     * (e.g. "hand-and-foot-1:42"). Not used by seed:seedAll.
+     */
+    importKey: v.optional(v.string()),
   })
     .index("by_playedAt", ["playedAt"])
-    .index("by_game", ["gameId"]),
+    .index("by_game", ["gameId"])
+    .index("by_importKey", ["importKey"]),
 });

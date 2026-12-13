@@ -65,7 +65,7 @@ npm run preview    # serve dist/
 
    | Name | Value |
    |------|-------|
-   | `VITE_CONVEX_URL` | `https://flippant-sturgeon-846.convex.cloud` |
+   | `VITE_CONVEX_URL` | `https://clean-curlew-421.convex.cloud` (production) |
    | `VITE_APP_PASSWORD` | your household password |
    | `CONVEX_DEPLOY_KEY` | Production deploy key from Convex Dashboard → Settings → Deploy Keys |
 

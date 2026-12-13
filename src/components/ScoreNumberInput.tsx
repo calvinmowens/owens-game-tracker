@@ -1,4 +1,10 @@
-import { useState, type ChangeEvent, type ClipboardEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type ClipboardEvent,
+} from "react";
 
 type Props = {
   id?: string;
@@ -42,6 +48,14 @@ export function ScoreNumberInput({
   const [text, setText] = useState(() =>
     value === undefined || value === 0 ? "" : String(value),
   );
+  const focusedRef = useRef(false);
+
+  // Sync from parent when not focused (resume hydrate / legacy key remap).
+  // Skip while focused so typing "-" / partial input is not wiped.
+  useEffect(() => {
+    if (focusedRef.current) return;
+    setText(value === undefined || value === 0 ? "" : String(value));
+  }, [value]);
 
   function commit(raw: string) {
     const cleaned = sanitizeScoreText(raw, allowNegative);
@@ -84,6 +98,13 @@ export function ScoreNumberInput({
         value={text}
         onChange={onChange}
         onPaste={onPaste}
+        onFocus={() => {
+          focusedRef.current = true;
+        }}
+        onBlur={() => {
+          focusedRef.current = false;
+          setText(value === undefined || value === 0 ? "" : String(value));
+        }}
         onWheel={(e) => e.currentTarget.blur()}
         autoComplete="off"
         enterKeyHint="next"

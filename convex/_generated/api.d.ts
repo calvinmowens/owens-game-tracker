@@ -9,6 +9,7 @@
  */
 
 import type * as games from "../games.js";
+import type * as importHistorical from "../importHistorical.js";
 import type * as players from "../players.js";
 import type * as scores from "../scores.js";
 import type * as seed from "../seed.js";
@@ -21,6 +22,7 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   games: typeof games;
+  importHistorical: typeof importHistorical;
   players: typeof players;
   scores: typeof scores;
   seed: typeof seed;

@@ -12,7 +12,9 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "convex:deploy": "npx convex deploy --yes",
-    "convex:seed": "npx convex run seed:seedAll"
+    "convex:seed": "npx convex run seed:seedAll",
+    "historical:parse-hand-foot": "node scripts/historical/parse-scores-rtf.mjs",
+    "historical:import": "node scripts/historical/run-import.mjs"
   },
   "dependencies": {
     "convex": "1.51.2",
