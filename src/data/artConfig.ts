@@ -1,11 +1,12 @@
 /**
  * How game icons render in the UI.
- * - `initials` — rounded square with initials + accent color (default)
+ * - `glyph` — custom white-on-color PNGs under /public/games/icons/ (default)
+ * - `initials` — rounded square with initials + accent color
  * - `cover` — official box art under /public/games/ (pixelated or original crop)
  */
-export type GameIconStyle = "initials" | "cover";
+export type GameIconStyle = "glyph" | "initials" | "cover";
 
-export const GAME_ICON_STYLE: GameIconStyle = "initials";
+export const GAME_ICON_STYLE: GameIconStyle = "glyph";
 
 /** Shared square size for Games, Settings, Log, etc. */
 export const GAME_ICON_SIZE = 56;
@@ -19,7 +20,8 @@ export const USE_PIXELATED_ART = true;
 export function resolveGameArtPath(slugOrUrl: string): string {
   if (
     slugOrUrl.startsWith("/games/") &&
-    !slugOrUrl.startsWith("/games/original/")
+    !slugOrUrl.startsWith("/games/original/") &&
+    !slugOrUrl.startsWith("/games/icons/")
   ) {
     if (USE_PIXELATED_ART) return slugOrUrl;
     const file = slugOrUrl.slice("/games/".length);
@@ -29,7 +31,7 @@ export function resolveGameArtPath(slugOrUrl: string): string {
   return slugOrUrl;
 }
 
-/** Explicit initials for seeded titles (2–3 chars). */
+/** Explicit initials for seeded titles (2–3 chars). Kept for initials mode / fallbacks. */
 const INITIAL_OVERRIDES: Record<string, string> = {
   "7 Wonders Duel": "7WD",
   "Hand & Foot": "H&F",
@@ -191,26 +193,47 @@ function hslToHex(h: number, s: number, l: number): string {
   return `#${to(r)}${to(g)}${to(b)}`;
 }
 
+/** Slugify a display name the same way seed cover paths do. */
+export function gameSlug(name: string): string {
+  return name
+    .toLowerCase()
+    .replace(/&/g, "and")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+/** Glyph PNGs under /public/games/icons/ (white-on-color squares). */
+export function gameGlyphPath(name: string): string {
+  return `/games/icons/${gameSlug(name)}.png`;
+}
+
+export const FALLBACK_GAME_GLYPH = "/games/icons/fallback.png";
+
 /**
- * Dominant/accent colors sampled from /public/games/original/*.png
- * (saturated-favoring pick). Used when GAME_ICON_STYLE === 'initials'.
+ * Accent colors sampled from each glyph icon’s solid background.
+ * Used for chrome that reads `accentColor` and for initials fallbacks.
  */
 export const SEED_GAME_COLORS: Record<
   string,
   { accentColor: string; textColor: string }
 > = {
-  "7 Wonders Duel": { accentColor: "#3c746b", textColor: "#ffffff" },
-  Carcassonne: { accentColor: "#85a23c", textColor: "#ffffff" },
-  Catan: { accentColor: "#b71f2e", textColor: "#ffffff" },
-  "Desperate Oasis": { accentColor: "#dd4402", textColor: "#ffffff" },
-  Doomlings: { accentColor: "#9d0e1b", textColor: "#ffffff" },
-  "Five Crowns": { accentColor: "#1e3a8a", textColor: "#ffffff" },
-  "Fruit Boss": { accentColor: "#018d02", textColor: "#ffffff" },
-  "Hand & Foot": { accentColor: "#2a4d75", textColor: "#ffffff" },
-  Jaipur: { accentColor: "#c45a12", textColor: "#ffffff" },
-  "Lost Cities": { accentColor: "#a4743b", textColor: "#ffffff" },
-  "Ticket to Ride": { accentColor: "#3d246b", textColor: "#ffffff" },
+  "7 Wonders Duel": { accentColor: "#45936e", textColor: "#ffffff" },
+  Carcassonne: { accentColor: "#8db628", textColor: "#ffffff" },
+  Catan: { accentColor: "#d4a12d", textColor: "#ffffff" },
+  "Desperate Oasis": { accentColor: "#f87d17", textColor: "#ffffff" },
+  Doomlings: { accentColor: "#fd567e", textColor: "#ffffff" },
+  "Five Crowns": { accentColor: "#903d99", textColor: "#ffffff" },
+  "Fruit Boss": { accentColor: "#4822c7", textColor: "#ffffff" },
+  "Hand & Foot": { accentColor: "#f42a2a", textColor: "#ffffff" },
+  Jaipur: { accentColor: "#e17bbf", textColor: "#ffffff" },
+  "Lost Cities": { accentColor: "#9a3e3a", textColor: "#ffffff" },
+  "Ticket to Ride": { accentColor: "#94d5ff", textColor: "#111111" },
 };
+
+/** Seeded titles that ship a dedicated glyph asset. */
+export const SEED_GAME_GLYPHS: ReadonlySet<string> = new Set(
+  Object.keys(SEED_GAME_COLORS),
+);
 
 export function resolveGameAccent(
   name: string,
