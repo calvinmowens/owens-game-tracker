@@ -202,9 +202,23 @@ export function gameSlug(name: string): string {
     .replace(/^-|-$/g, "");
 }
 
+/**
+ * Legacy Convex / local titles → current seed catalog names.
+ * Prod still had `Oasis` after the catalog renamed it to `Desperate Oasis`,
+ * which broke exact-name glyph lookup (initials "OAS" instead of the palm).
+ */
+export const GAME_NAME_ALIASES: Readonly<Record<string, string>> = {
+  Oasis: "Desperate Oasis",
+};
+
+/** Map a stored game name to the catalog title used for glyphs / accents. */
+export function canonicalGameName(name: string): string {
+  return GAME_NAME_ALIASES[name.trim()] ?? name;
+}
+
 /** Glyph PNGs under /public/games/icons/ (white-on-color squares). */
 export function gameGlyphPath(name: string): string {
-  return `/games/icons/${gameSlug(name)}.png`;
+  return `/games/icons/${gameSlug(canonicalGameName(name))}.png`;
 }
 
 export const FALLBACK_GAME_GLYPH = "/games/icons/fallback.png";
@@ -235,6 +249,10 @@ export const SEED_GAME_GLYPHS: ReadonlySet<string> = new Set(
   Object.keys(SEED_GAME_COLORS),
 );
 
+export function hasSeedGlyph(name: string): boolean {
+  return SEED_GAME_GLYPHS.has(canonicalGameName(name));
+}
+
 export function resolveGameAccent(
   name: string,
   accentColor?: string,
@@ -242,7 +260,7 @@ export function resolveGameAccent(
   if (accentColor && /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(accentColor)) {
     return { bg: accentColor, fg: contrastTextColor(accentColor) };
   }
-  const seeded = SEED_GAME_COLORS[name];
+  const seeded = SEED_GAME_COLORS[canonicalGameName(name)];
   if (seeded) {
     return { bg: seeded.accentColor, fg: seeded.textColor };
   }

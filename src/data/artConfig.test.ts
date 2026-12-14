@@ -7,10 +7,12 @@ import {
   GAME_ICON_STYLE,
   SEED_GAME_COLORS,
   SEED_GAME_GLYPHS,
+  canonicalGameName,
   colorFromName,
   contrastTextColor,
   gameGlyphPath,
   gameInitials,
+  hasSeedGlyph,
   readableInkColor,
   resolveGameAccent,
 } from "./artConfig";
@@ -66,6 +68,21 @@ describe("game glyph icons", () => {
         SEED_GAME_COLORS[game.name].textColor,
       );
     }
+  });
+
+  it("maps legacy Oasis title to Desperate Oasis glyph + accent", () => {
+    expect(canonicalGameName("Oasis")).toBe("Desperate Oasis");
+    expect(hasSeedGlyph("Oasis")).toBe(true);
+    expect(gameGlyphPath("Oasis")).toBe("/games/icons/desperate-oasis.png");
+    expect(gameGlyphPath("Desperate Oasis")).toBe(
+      "/games/icons/desperate-oasis.png",
+    );
+    expect(resolveGameAccent("Oasis").bg).toBe(
+      SEED_GAME_COLORS["Desperate Oasis"].accentColor,
+    );
+    expect(
+      existsSync(path.join(iconsDir, "desperate-oasis.png")),
+    ).toBe(true);
   });
 });
 
