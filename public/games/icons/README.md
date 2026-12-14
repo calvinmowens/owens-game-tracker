@@ -23,3 +23,7 @@ changes.
 
 `fallback.png` is a copy of the meeple glyph for custom / unknown games.
 Accent colors on seed games match each icon’s background hex.
+
+Legacy title: Convex rows still named `Oasis` resolve to the Desperate Oasis
+glyph via `GAME_NAME_ALIASES` / `canonicalGameName` in `src/data/artConfig.ts`.
+`seed:seedAll` renames that row when safe.

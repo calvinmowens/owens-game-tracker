@@ -240,6 +240,26 @@ export const seedAll = mutation({
     const existingGames = await ctx.db.query("games").collect();
     const byName = new Map(existingGames.map((g) => [g.name, g]));
 
+    // Rename legacy titles onto current catalog names before upsert.
+    // Example: early seeds used "Oasis"; catalog is now "Desperate Oasis".
+    const GAME_RENAMES: Record<string, string> = {
+      Oasis: "Desperate Oasis",
+    };
+    let renamed = 0;
+    for (const [from, to] of Object.entries(GAME_RENAMES)) {
+      const prior = byName.get(from);
+      if (!prior) continue;
+      if (byName.has(to)) {
+        // Canonical row already exists — leave the legacy row alone so we
+        // don't orphan scores; Settings can delete the duplicate later.
+        continue;
+      }
+      await ctx.db.patch(prior._id, { name: to });
+      byName.delete(from);
+      byName.set(to, { ...prior, name: to });
+      renamed += 1;
+    }
+
     let inserted = 0;
     let updated = 0;
 
@@ -268,6 +288,7 @@ export const seedAll = mutation({
       ok: true,
       inserted,
       updated,
+      renamed,
       playersInserted,
       playersUpdated,
     };

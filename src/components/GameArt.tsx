@@ -2,10 +2,10 @@ import {
   FALLBACK_GAME_GLYPH,
   GAME_ICON_SIZE,
   GAME_ICON_STYLE,
-  SEED_GAME_GLYPHS,
   USE_PIXELATED_ART,
   gameGlyphPath,
   gameInitials,
+  hasSeedGlyph,
   resolveGameAccent,
 } from "../data/artConfig";
 import { FALLBACK_GAME_ART, resolveSeedArtUrl } from "../data/seedGames";
@@ -65,8 +65,8 @@ export function GameArt({
   }
 
   if (GAME_ICON_STYLE === "glyph") {
-    const hasSeedGlyph = SEED_GAME_GLYPHS.has(name);
-    if (!hasSeedGlyph && !imageUrl?.startsWith("/games/icons/")) {
+    const seededGlyph = hasSeedGlyph(name);
+    if (!seededGlyph && !imageUrl?.startsWith("/games/icons/")) {
       const { bg, fg } = resolveGameAccent(name, accentColor);
       const initials = gameInitials(name);
       const fontSize =
@@ -98,7 +98,7 @@ export function GameArt({
       );
     }
 
-    const src = hasSeedGlyph
+    const src = seededGlyph
       ? gameGlyphPath(name)
       : imageUrl!.startsWith("/games/icons/")
         ? imageUrl!
