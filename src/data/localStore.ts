@@ -3,6 +3,7 @@ import {
   handFootComponentNames,
   normalizeComponentScores,
 } from "../lib/componentScores";
+import { sortScoresByDatetime } from "../lib/dates";
 import { defaultPlayerColor } from "../lib/playerColor";
 import { computeTotal, computeWinners, finalizeScore } from "../lib/scoring";
 import { FALLBACK_GAME_ART, SEED_GAMES, SEED_PLAYERS } from "./seedGames";
@@ -184,7 +185,7 @@ export const localApi = {
   },
 
   listScores(): Score[] {
-    return [...load().scores].sort((a, b) => b.playedAt - a.playedAt);
+    return sortScoresByDatetime(load().scores);
   },
 
   getScore(scoreId: string): Score | undefined {
@@ -206,6 +207,7 @@ export const localApi = {
       _id: id("score"),
       gameId: input.gameId,
       playedAt: input.playedAt,
+      startedAt: input.startedAt ?? Date.now(),
       entries: finalized.entries,
       winnerIds: finalized.winnerIds,
       notes: input.notes,
@@ -234,6 +236,9 @@ export const localApi = {
       ...db.scores[idx],
       gameId: input.gameId,
       playedAt: input.playedAt,
+      ...(input.startedAt !== undefined
+        ? { startedAt: input.startedAt }
+        : {}),
       entries: finalized.entries,
       winnerIds: finalized.winnerIds,
       notes: input.notes,
@@ -313,11 +318,16 @@ export const localApi = {
     notify();
   },
 
-  setScorePlayedAt(scoreId: string, playedAt: number): void {
+  setScorePlayedAt(
+    scoreId: string,
+    playedAt: number,
+    startedAt?: number,
+  ): void {
     const db = load();
     const score = db.scores.find((s) => s._id === scoreId);
     if (!score) throw new Error("Score not found");
     score.playedAt = playedAt;
+    if (startedAt !== undefined) score.startedAt = startedAt;
     save(db);
     notify();
   },

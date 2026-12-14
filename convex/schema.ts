@@ -34,6 +34,13 @@ export default defineSchema({
   scores: defineTable({
     gameId: v.id("games"),
     playedAt: v.number(),
+    /**
+     * Hidden start timestamp (epoch ms). Set to Date.now() on create; when the
+     * play date is moved earlier, reset to midnight America/New_York of that
+     * date. Omitted on legacy/historical rows — clients fall back to playedAt.
+     * Not shown in the score UI.
+     */
+    startedAt: v.optional(v.number()),
     entries: v.array(
       v.object({
         playerId: v.id("players"),
@@ -57,4 +64,16 @@ export default defineSchema({
     .index("by_playedAt", ["playedAt"])
     .index("by_game", ["gameId"])
     .index("by_importKey", ["importKey"]),
+
+  /**
+   * Who is currently on a score screen. Heartbeat-only rows — never patch the
+   * scores document, so score list/detail queries do not refire on presence.
+   */
+  scorePresence: defineTable({
+    scoreId: v.id("scores"),
+    sessionId: v.string(),
+    lastSeenAt: v.number(),
+  })
+    .index("by_score", ["scoreId"])
+    .index("by_score_session", ["scoreId", "sessionId"]),
 });

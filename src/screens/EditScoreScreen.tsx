@@ -1,13 +1,18 @@
-import { ArrowLeft, Check, Trash2 } from "lucide-react";
+import { ArrowLeft, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { ComponentScoreFields } from "../components/ComponentScoreFields";
-import { IconButton } from "../components/IconButton";
 import { InstantVictoryBadge } from "../components/InstantVictoryBadge";
 import { PlayerAvatar } from "../components/PlayerAvatar";
+import { ScoreSaveStatus } from "../components/ScoreSaveStatus";
 import { useData } from "../data/DataProvider";
 import { isInProgress } from "../data/types";
 import { useLiveScoreCells } from "../hooks/useLiveScoreCells";
+import {
+  calendarDateInTimeZone,
+  noonEtMs,
+  startedAtForDateEdit,
+} from "../lib/dates";
 import { finalizeScore } from "../lib/scoring";
 
 export function EditScoreScreen() {
@@ -29,6 +34,7 @@ export function EditScoreScreen() {
 
   const [playedAt, setPlayedAt] = useState("");
   const [busy, setBusy] = useState(false);
+  const [extraSaving, setExtraSaving] = useState(0);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [remoteCompleted, setRemoteCompleted] = useState(false);
   const sawAsDraftRef = useRef(false);
@@ -42,6 +48,7 @@ export function EditScoreScreen() {
     blurCell,
     isHighlighted,
     flushCells,
+    cellsBusy,
   } = useLiveScoreCells({
     score,
     components: game?.components ?? [],
@@ -51,8 +58,8 @@ export function EditScoreScreen() {
 
   useEffect(() => {
     if (!score) return;
-    setPlayedAt(new Date(score.playedAt).toISOString().slice(0, 10));
-  }, [score?._id, score?.playedAt]);
+    setPlayedAt(calendarDateInTimeZone(score.playedAt));
+  }, [score?._id, score?.playedAt, score]);
 
   useEffect(() => {
     if (!score) return;
@@ -92,14 +99,31 @@ export function EditScoreScreen() {
     );
   }
 
+  const saving = cellsBusy || extraSaving > 0 || busy;
+
   async function setInstantVictory(playerId: string, label: string, on: boolean) {
-    await setScoreInstantVictory(score!._id, playerId, on ? label : null);
+    setExtraSaving((n) => n + 1);
+    try {
+      await setScoreInstantVictory(score!._id, playerId, on ? label : null);
+    } finally {
+      setExtraSaving((n) => Math.max(0, n - 1));
+    }
   }
 
   async function onPlayedAtChange(next: string) {
     setPlayedAt(next);
-    const ts = new Date((next || "1970-01-01") + "T12:00:00").getTime();
-    await setScorePlayedAt(score!._id, ts);
+    const ts = noonEtMs(next || "1970-01-01");
+    const nextStartedAt = startedAtForDateEdit({
+      previousPlayedAt: score!.playedAt,
+      nextYmd: next || "1970-01-01",
+      previousStartedAt: score!.startedAt,
+    });
+    setExtraSaving((n) => n + 1);
+    try {
+      await setScorePlayedAt(score!._id, ts, nextStartedAt);
+    } finally {
+      setExtraSaving((n) => Math.max(0, n - 1));
+    }
   }
 
   async function onSubmit(e: FormEvent) {
@@ -109,17 +133,6 @@ export function EditScoreScreen() {
       await flushCells();
       await setScoreStatus(score!._id, "completed");
       navigate("/history");
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function onSaveAndExit() {
-    setBusy(true);
-    try {
-      await flushCells();
-      await setScoreStatus(score!._id, "in_progress");
-      navigate("/");
     } finally {
       setBusy(false);
     }
@@ -144,41 +157,8 @@ export function EditScoreScreen() {
           <h1>
             {drafting ? "Resume" : "Edit"} {game.name}
           </h1>
-          {drafting && (
-            <p className="muted tight">Live · updates on every device</p>
-          )}
+          <ScoreSaveStatus scoreId={score._id} saving={saving} />
         </div>
-        {drafting ? (
-          <IconButton
-            label="Delete draft"
-            tone="danger"
-            onClick={() => void onDelete()}
-          >
-            <Trash2 size={18} aria-hidden />
-          </IconButton>
-        ) : confirmDelete ? (
-          <span className="confirm-row">
-            Delete?
-            <button type="button" className="btn-danger-text" onClick={onDelete}>
-              Yes
-            </button>
-            <button
-              type="button"
-              className="text-link"
-              onClick={() => setConfirmDelete(false)}
-            >
-              No
-            </button>
-          </span>
-        ) : (
-          <IconButton
-            label="Delete"
-            tone="danger"
-            onClick={() => setConfirmDelete(true)}
-          >
-            <Trash2 size={18} aria-hidden />
-          </IconButton>
-        )}
       </header>
 
       {remoteCompleted && (
@@ -215,7 +195,7 @@ export function EditScoreScreen() {
                 <span className="score-block__end">
                   <InstantVictoryBadge label={entry.instantVictory} />
                   <span className={isWinner ? "tag tag-win" : "tag"}>
-                    Total {entry.total}
+                    Total: {entry.total}
                   </span>
                 </span>
               </div>
@@ -258,14 +238,41 @@ export function EditScoreScreen() {
         <button type="submit" className="btn-primary" disabled={busy}>
           {busy ? "Saving…" : drafting ? "Submit score" : "Save changes"}
         </button>
-        {drafting && (
+        {drafting ? (
           <button
             type="button"
-            className="btn-secondary icon-inline"
+            className="btn-delete-score icon-inline"
             disabled={busy}
-            onClick={() => void onSaveAndExit()}
+            onClick={() => void onDelete()}
           >
-            <Check size={16} aria-hidden /> Save and exit
+            <Trash2 size={16} aria-hidden /> Delete
+          </button>
+        ) : confirmDelete ? (
+          <div className="delete-confirm-row">
+            <span>Delete this score?</span>
+            <button
+              type="button"
+              className="btn-danger-text"
+              onClick={() => void onDelete()}
+            >
+              Yes
+            </button>
+            <button
+              type="button"
+              className="text-link"
+              onClick={() => setConfirmDelete(false)}
+            >
+              No
+            </button>
+          </div>
+        ) : (
+          <button
+            type="button"
+            className="btn-delete-score icon-inline"
+            disabled={busy}
+            onClick={() => setConfirmDelete(true)}
+          >
+            <Trash2 size={16} aria-hidden /> Delete
           </button>
         )}
       </form>

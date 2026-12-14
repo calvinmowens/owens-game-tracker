@@ -39,7 +39,11 @@ export type DataApi = {
     playerId: string,
     label: string | null,
   ) => Promise<void>;
-  setScorePlayedAt: (scoreId: string, playedAt: number) => Promise<void>;
+  setScorePlayedAt: (
+    scoreId: string,
+    playedAt: number,
+    startedAt?: number,
+  ) => Promise<void>;
   setScoreStatus: (
     scoreId: string,
     status: "in_progress" | "completed",
@@ -103,8 +107,8 @@ export function LocalDataProvider({ children }: { children: ReactNode }) {
         localApi.setScoreComponent(scoreId, playerId, component, value),
       setScoreInstantVictory: async (scoreId, playerId, label) =>
         localApi.setScoreInstantVictory(scoreId, playerId, label),
-      setScorePlayedAt: async (scoreId, playedAt) =>
-        localApi.setScorePlayedAt(scoreId, playedAt),
+      setScorePlayedAt: async (scoreId, playedAt, startedAt) =>
+        localApi.setScorePlayedAt(scoreId, playedAt, startedAt),
       setScoreStatus: async (scoreId, status) =>
         localApi.setScoreStatus(scoreId, status),
       setScorePlayers: async (scoreId, playerIds) =>

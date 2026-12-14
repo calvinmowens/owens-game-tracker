@@ -12,7 +12,7 @@ import {
   type Game,
   type Score,
 } from "../data/types";
-import { formatDraftStarted } from "../lib/dates";
+import { formatDraftStarted, sortScoresByDatetime } from "../lib/dates";
 
 export function LogScreen() {
   const { games, scores, players, mode, deleteScore } = useData();
@@ -20,8 +20,7 @@ export function LogScreen() {
   const [pendingGame, setPendingGame] = useState<Game | null>(null);
 
   const inProgress = useMemo(
-    () =>
-      [...scores.filter(isInProgress)].sort((a, b) => b.playedAt - a.playedAt),
+    () => sortScoresByDatetime(scores.filter(isInProgress)),
     [scores],
   );
 

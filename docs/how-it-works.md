@@ -70,9 +70,18 @@ Defined in `convex/schema.ts`:
 
 - **`games`** — name, optional art, ordered `components` (score lines), min/max players, `winnerRule` (`highest` | `lowest`).
 - **`players`** — name, optional photo URL / Convex storage id. Seed Calvin & Jenna.
-- **`scores`** — one play: `gameId`, `playedAt`, `entries[]` (per player: component map + total), `winnerIds[]`.
+- **`scores`** — one play: `gameId`, `playedAt`, optional hidden `startedAt` (epoch ms), `entries[]` (per player: component map + total), `winnerIds[]`.
+- **`scorePresence`** — who is on a score screen right now (`scoreId` + anonymous `sessionId` + `lastSeenAt`). Heartbeats only; never patches the score document.
 
 Totals are **sum of components**. Winners are computed when saving (not left as a client-only guess).
+
+### Play dates and `startedAt`
+
+- New games use **today’s calendar date in `America/New_York` (ET)** for the date field — not UTC and not the device’s local zone.
+- At create time the server/client also stores **`startedAt`** = `Date.now()` (hidden; not shown on the score screen).
+- Log / History sort by **datetime**: ET calendar date descending, then `startedAt` (falling back to `playedAt` for legacy rows without `startedAt`) so the most recent game stays on top.
+- If the user moves a play to an **earlier** date, `startedAt` resets to **midnight ET** of that date. Same/later date edits leave `startedAt` alone.
+- Pure helpers live in `src/lib/dates.ts` (unit-tested for ET today, DST edges, midnight ET, and sort order).
 
 ## Queries, mutations, and subscriptions
 
@@ -130,12 +139,18 @@ Calvin and Jenna can open the **same in-progress draft** on two phones (start on
 
 - Each box is saved with a **targeted mutation** that re-reads the score document and updates only that player’s that component (then recomputes totals/winners). The client no longer sends a full “replace every score” snapshot on every keystroke.
 - The field you’re typing in keeps your local draft; other fields follow the live server values. Same box on both phones: last write wins, without flicker from a stale full-document save.
-- Totals and the winning tag update live. If the other phone submits or deletes the draft, this phone shows a short notice or “Score not found.”
+- Each player card shows a live **`Total: X`** (colon, no “winning” suffix). The current leader’s total stays green via `tag-win`. If the other phone submits or deletes the draft, this phone shows a short notice or “Score not found.”
 - Optional: a cell briefly highlights when the other phone changed it.
 
-**Manual check:** open the same draft in two browser windows (or phone + laptop), type different components, confirm both stick and both UIs update without refresh.
+### Save indicator and presence
 
-**Deploy note:** backend mutations changed—run `npx convex deploy` (or your usual Convex production deploy) after merging, then let Vercel ship the frontend.
+- The score screen header shows **`Saved ✓`** or **`Saving...`** from real in-flight cell/other mutations (debounced so it does not flicker). There is no “Save and exit” control — drafts already autosave; use the back link or Submit.
+- When one or more **other** devices are on the same score screen, the status appends **` · 1 other player active`** / **` · N other players active`**.
+- Presence uses the **`scorePresence`** table: anonymous per-device session id, heartbeat about every 12s, active if last seen &lt; ~30s, leave on unmount, stale rows pruned on heartbeat. Heartbeats **do not** touch the score document, so score list/detail queries do not refire.
+
+**Manual check:** open the same draft in two browser windows (or phone + laptop), type different components, confirm both stick, both UIs update without refresh, and the status shows the other player as active.
+
+**Deploy note (order matters):** Convex schema/functions must reach **production before** (or with) the frontend that calls them. Prefer `npx convex deploy --prod` from the PR branch once CI is green, then merge so Vercel never ships UI that hits missing `presence.*` / `startedAt` args. Schema adds are optional fields + a new table — backward compatible with existing score rows.
 
 ## Deployment: Vercel + Convex
 
@@ -176,7 +191,8 @@ GitHub also runs `npm test` on every push (see `.github/workflows/test.yml`) so 
 | **Score by component** | When Analytics is filtered to one game, average and high per scoring line (and game total) for the two compared players. Missing lines count as 0. |
 | **Multi-device score cells** | Live merge keeps the focused input local; pending writes avoid flicker; remote cell changes can highlight. |
 | **Player colors** | Chart colors (`resolvePlayerColor`) and making a neon swatch dark enough to read as text (`readableInkColor`). |
-| **Dates** | How play dates show up in History and on in-progress Log cards. |
+| **Dates** | How play dates show up in History and on in-progress Log cards; ET today / midnight / DST; Log sort by date then `startedAt`. |
+| **Save status copy** | Singular/plural for “other player(s) active”. |
 | **Historical import** | Old score sheets: unique `importKey` so a rerun does not duplicate a game; dates paired to rounds; RTF/text lines parsed with small sample sheets. JSON files in `scripts/historical` must have dates, scores for every player, unique keys, and totals that add up. |
 | **Game catalog** | Every seeded game has a unique name, at least one scoring line, and no duplicated scoring-line names. Tests **read those line names from the seed** instead of hard-coding them, so renaming a component does not force a test rewrite. `seed:seedAll` patches component lists by game name (scores stay); legacy keys remap via `normalizeComponentScores` (Desperate Oasis → Round 1; Doomlings `Final score` → `Trait score`; Catan `Victory points` → `Cities`). Score fields accept negatives (Doomlings **Negative opponent effects**); totals are a plain sum. |
 
