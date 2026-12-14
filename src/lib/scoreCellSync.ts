@@ -112,6 +112,17 @@ export function reconcilePendingWithServer(
   return next;
 }
 
+/** True when both pending maps have the same keys and values. */
+export function pendingMapsEqual(
+  a: Readonly<Record<string, number>>,
+  b: Readonly<Record<string, number>>,
+): boolean {
+  const keysA = Object.keys(a);
+  const keysB = Object.keys(b);
+  if (keysA.length !== keysB.length) return false;
+  return keysA.every((key) => a[key] === b[key]);
+}
+
 /** Cell keys whose server value changed vs the previous server snapshot. */
 export function changedServerCells(
   prevServer: ScoreValues,

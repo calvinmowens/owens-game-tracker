@@ -3,6 +3,7 @@ import {
   changedServerCells,
   instantMapFromEntries,
   mergeLiveScoreValues,
+  pendingMapsEqual,
   reconcilePendingWithServer,
   remoteHighlightKeys,
   scoreCellKey,
@@ -117,9 +118,12 @@ describe("reconcilePendingWithServer / highlights", () => {
       ],
       components,
     );
-    expect(reconcilePendingWithServer(pending, server)).toEqual({
+    const next = reconcilePendingWithServer(pending, server);
+    expect(next).toEqual({
       [scoreCellKey("jenna", "Round 1")]: 9,
     });
+    expect(pendingMapsEqual(next, next)).toBe(true);
+    expect(pendingMapsEqual(next, pending)).toBe(false);
   });
 
   it("lists remote highlight keys excluding focused and pending", () => {

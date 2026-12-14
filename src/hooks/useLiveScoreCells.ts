@@ -5,6 +5,7 @@ import {
   changedServerCells,
   instantMapFromEntries,
   mergeLiveScoreValues,
+  pendingMapsEqual,
   reconcilePendingWithServer,
   remoteHighlightKeys,
   scoreCellKey,
@@ -55,16 +56,17 @@ export function useLiveScoreCells({
   const [highlightKeys, setHighlightKeys] = useState<string[]>([]);
 
   const prevServerRef = useRef<ScoreValues | null>(null);
+  const hydratedIdRef = useRef<string | null>(null);
   const focusedRef = useRef(focused);
   const pendingRef = useRef(pending);
   focusedRef.current = focused;
   pendingRef.current = pending;
 
   const highlightTimers = useRef<ReturnType<typeof setTimeout>[]>([]);
-  const scoreIdRef = useRef<string | null>(score?._id ?? null);
-  scoreIdRef.current = score?._id ?? null;
+  const scoreIdRef = useRef<string | null>(null);
   const setComponentRef = useRef(setScoreComponent);
   setComponentRef.current = setScoreComponent;
+  scoreIdRef.current = score?._id ?? null;
 
   const controllerRef = useRef<CellAutosaveController | null>(null);
   if (controllerRef.current === null) {
@@ -87,6 +89,7 @@ export function useLiveScoreCells({
             delete next[key];
             return next;
           }
+          if (prev[key] === value) return prev;
           return { ...prev, [key]: value };
         });
       },
@@ -101,18 +104,40 @@ export function useLiveScoreCells({
     };
   }, []);
 
-  // Initial hydrate + reconcile pending / remote highlights when the live
-  // score document changes.
+  const scoreId = score?._id ?? null;
+  const serverSnap = useMemo(
+    () => (score ? JSON.stringify(score.entries) : ""),
+    [score],
+  );
+
+  // Hydrate / reconcile when the score id or entry payload changes.
   useEffect(() => {
-    if (!score) return;
+    if (!score || !scoreId) {
+      hydratedIdRef.current = null;
+      prevServerRef.current = null;
+      return;
+    }
+
     const nextServer = valuesFromEntries(score.entries, components);
-    const prevServer = prevServerRef.current;
+    const switched = hydratedIdRef.current !== scoreId;
 
-    setPending((prev) => reconcilePendingWithServer(prev, nextServer));
-
-    if (!prevServer) {
+    if (switched) {
+      hydratedIdRef.current = scoreId;
+      prevServerRef.current = nextServer;
+      setFocused(null);
+      setHighlightKeys([]);
+      setPending({});
       setLocalValues(nextServer);
-    } else {
+      return;
+    }
+
+    const prevServer = prevServerRef.current;
+    setPending((prev) => {
+      const next = reconcilePendingWithServer(prev, nextServer);
+      return pendingMapsEqual(prev, next) ? prev : next;
+    });
+
+    if (prevServer) {
       const changed = changedServerCells(
         prevServer,
         nextServer,
@@ -132,17 +157,9 @@ export function useLiveScoreCells({
         highlightTimers.current.push(timer);
       }
     }
-    prevServerRef.current = nextServer;
-  }, [score, components]);
 
-  // Reset hydrate tracking when navigating to a different score id.
-  useEffect(() => {
-    prevServerRef.current = null;
-    setLocalValues({});
-    setPending({});
-    setFocused(null);
-    setHighlightKeys([]);
-  }, [score?._id]);
+    prevServerRef.current = nextServer;
+  }, [score, scoreId, components, serverSnap]);
 
   const displayValues = useMemo(
     () =>

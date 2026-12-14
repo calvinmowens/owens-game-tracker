@@ -50,7 +50,9 @@ export function NewScoreScreen() {
   const [newPlayerName, setNewPlayerName] = useState("");
 
   useEffect(() => {
-    setSelected(defaults);
+    setSelected((prev) =>
+      prev.join(",") === defaults.join(",") ? prev : defaults,
+    );
   }, [defaults]);
 
   const sessionKey = `new:${gameId ?? "unknown"}`;
@@ -102,18 +104,16 @@ export function NewScoreScreen() {
     setScoreComponent,
   });
 
+  const serverPlayerKey = score
+    ? score.entries.map((e) => e.playerId).join(",")
+    : "";
+
   // Keep roster in sync without whole-document score RMW from the client.
   useEffect(() => {
     if (!draftId || !score) return;
-    const current = score.entries.map((e) => e.playerId);
-    if (
-      current.length === selected.length &&
-      current.every((id, i) => id === selected[i])
-    ) {
-      return;
-    }
+    if (serverPlayerKey === selectedKey) return;
     void setScorePlayers(draftId, selected);
-  }, [draftId, score, selected, setScorePlayers]);
+  }, [draftId, score, selected, selectedKey, serverPlayerKey, setScorePlayers]);
 
   const draft = useMemo(() => {
     if (!game || selected.length === 0) return null;
@@ -185,7 +185,7 @@ export function NewScoreScreen() {
       await flushCells();
       await setScoreStatus(draftId, "in_progress");
       releaseDraftCreate(sessionKey);
-      navigate("/");
+      navigate("/in-progress");
     } finally {
       setBusy(false);
     }

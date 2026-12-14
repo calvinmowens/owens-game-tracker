@@ -7,7 +7,7 @@ export type GameIconStyle = "initials" | "cover";
 
 export const GAME_ICON_STYLE: GameIconStyle = "initials";
 
-/** Shared square size for Log, Manage games, History, etc. */
+/** Shared square size for Games, Settings, Log, etc. */
 export const GAME_ICON_SIZE = 56;
 
 /**

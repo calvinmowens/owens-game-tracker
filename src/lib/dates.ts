@@ -37,7 +37,7 @@ export function formatHistoryDate(
   );
 }
 
-/** In-progress card on Log, e.g. "Started Jan 15". */
+/** In-progress card, e.g. "Started Jan 15". */
 export function formatDraftStarted(
   ts: number,
   options?: DateFormatOptions,

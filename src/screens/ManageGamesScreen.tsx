@@ -200,9 +200,9 @@ export function ManageGamesScreen() {
       <header className="page-header">
         <div>
           <Link to="/" className="text-link icon-inline">
-            <ArrowLeft size={16} aria-hidden /> Log
+            <ArrowLeft size={16} aria-hidden /> Games
           </Link>
-          <h1>Manage games</h1>
+          <h1>Settings</h1>
         </div>
         <IconButton label="Add game" onClick={startCreate}>
           <Plus size={20} aria-hidden />

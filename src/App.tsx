@@ -3,8 +3,9 @@ import { BottomNav } from "./components/BottomNav";
 import { ScrollToTop } from "./components/ScrollToTop";
 import { AnalyticsScreen } from "./screens/AnalyticsScreen";
 import { EditScoreScreen } from "./screens/EditScoreScreen";
+import { GamesScreen } from "./screens/GamesScreen";
 import { HistoryScreen } from "./screens/HistoryScreen";
-import { LogScreen } from "./screens/LogScreen";
+import { InProgressScreen } from "./screens/InProgressScreen";
 import { ManageGamesScreen } from "./screens/ManageGamesScreen";
 import { NewScoreScreen } from "./screens/NewScoreScreen";
 
@@ -14,7 +15,8 @@ export default function App() {
       <ScrollToTop />
       <main className="app-main">
         <Routes>
-          <Route path="/" element={<LogScreen />} />
+          <Route path="/" element={<GamesScreen />} />
+          <Route path="/in-progress" element={<InProgressScreen />} />
           <Route path="/log/:gameId" element={<NewScoreScreen />} />
           <Route path="/analytics" element={<AnalyticsScreen />} />
           <Route path="/history" element={<HistoryScreen />} />
