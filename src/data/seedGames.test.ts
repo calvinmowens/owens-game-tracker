@@ -56,6 +56,16 @@ describe("SEED_GAMES catalog integrity", () => {
     ]);
   });
 
+  it("splits Catan into five victory-point sources", () => {
+    expect(SEED_GAMES.find((g) => g.name === "Catan")!.components).toEqual([
+      "Cities",
+      "Settlements",
+      "Development cards",
+      "Longest road",
+      "Largest army",
+    ]);
+  });
+
   it("gives every game at least one scoring component", () => {
     for (const game of SEED_GAMES) {
       expect(game.components.length, game.name).toBeGreaterThan(0);

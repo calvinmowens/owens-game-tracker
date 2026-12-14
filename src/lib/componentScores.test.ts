@@ -115,6 +115,35 @@ describe("Hand & Foot component split", () => {
   });
 });
 
+describe("Catan component split", () => {
+  const components = SEED_GAMES.find((g) => g.name === "Catan")!.components;
+
+  it("uses five sentence-case victory-point lines", () => {
+    expect(components).toEqual([
+      "Cities",
+      "Settlements",
+      "Development cards",
+      "Longest road",
+      "Largest army",
+    ]);
+  });
+
+  it("maps legacy Victory points into Cities", () => {
+    const normalized = normalizeComponentScores(
+      { "Victory points": 10 },
+      components,
+    );
+    expect(normalized.Cities).toBe(10);
+    expect(normalized.Settlements).toBeUndefined();
+    const result = finalizeScore(
+      [{ playerId: "a", componentScores: { "Victory points": 10 } }],
+      "highest",
+      components,
+    );
+    expect(result.entries[0]?.total).toBe(10);
+  });
+});
+
 describe("Doomlings component split", () => {
   const components = SEED_GAMES.find((g) => g.name === "Doomlings")!.components;
 
