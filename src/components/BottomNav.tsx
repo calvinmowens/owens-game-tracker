@@ -5,12 +5,13 @@ import {
   ChartIcon,
   ClockIcon,
   GearIcon,
-  MeepleIcon,
   MenuIcon,
+  PawnIcon,
 } from "./navIcons";
 
+/** Order: Games · In progress · Analytics · Log · Settings */
 const TABS = [
-  { to: "/", label: "Games", end: true, Icon: MeepleIcon },
+  { to: "/", label: "Games", end: true, Icon: PawnIcon },
   {
     to: "/in-progress",
     label: "In progress",
@@ -18,8 +19,8 @@ const TABS = [
     Icon: ClockIcon,
     badge: "inProgress" as const,
   },
-  { to: "/history", label: "Log", end: true, Icon: MenuIcon },
   { to: "/analytics", label: "Analytics", end: true, Icon: ChartIcon },
+  { to: "/history", label: "Log", end: true, Icon: MenuIcon },
   { to: "/games", label: "Settings", end: true, Icon: GearIcon },
 ] as const;
 

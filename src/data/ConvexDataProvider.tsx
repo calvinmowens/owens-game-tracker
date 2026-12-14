@@ -68,6 +68,7 @@ function asScore(doc: {
   _id: Id<"scores">;
   gameId: Id<"games">;
   playedAt: number;
+  startedAt?: number;
   entries: Score["entries"];
   winnerIds: Id<"players">[];
   notes?: string;
@@ -77,6 +78,7 @@ function asScore(doc: {
     _id: doc._id,
     gameId: doc.gameId,
     playedAt: doc.playedAt,
+    startedAt: doc.startedAt,
     entries: doc.entries.map((e) => ({
       playerId: e.playerId,
       componentScores: e.componentScores,
@@ -262,6 +264,7 @@ export function ConvexDataProvider({ children }: { children: ReactNode }) {
         const id = await createScoreMut({
           gameId: input.gameId as Id<"games">,
           playedAt: input.playedAt,
+          startedAt: input.startedAt,
           entries: input.entries.map((e) => ({
             playerId: e.playerId as Id<"players">,
             componentScores: e.componentScores,
@@ -277,6 +280,7 @@ export function ConvexDataProvider({ children }: { children: ReactNode }) {
           scoreId: scoreId as Id<"scores">,
           gameId: input.gameId as Id<"games">,
           playedAt: input.playedAt,
+          startedAt: input.startedAt,
           entries: input.entries.map((e) => ({
             playerId: e.playerId as Id<"players">,
             componentScores: e.componentScores,
@@ -304,10 +308,11 @@ export function ConvexDataProvider({ children }: { children: ReactNode }) {
           label,
         });
       },
-      setScorePlayedAt: async (scoreId, playedAt) => {
+      setScorePlayedAt: async (scoreId, playedAt, startedAt) => {
         await setPlayedAtMut({
           scoreId: scoreId as Id<"scores">,
           playedAt,
+          ...(startedAt !== undefined ? { startedAt } : {}),
         });
       },
       setScoreStatus: async (scoreId, status) => {

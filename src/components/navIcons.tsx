@@ -10,7 +10,8 @@ const stroke = {
   strokeLinejoin: "round" as const,
 };
 
-export function MeepleIcon({ className }: IconProps) {
+/** Chess-style pawn for the Games catalog tab. */
+export function PawnIcon({ className }: IconProps) {
   return (
     <svg
       className={className}
@@ -19,12 +20,16 @@ export function MeepleIcon({ className }: IconProps) {
       height="22"
       aria-hidden
     >
-      <circle cx="12" cy="6.5" r="2.75" {...stroke} />
+      <circle cx="12" cy="6.25" r="2.6" {...stroke} />
       <path
-        d="M8.2 11.2c1.1-1.2 2.4-1.8 3.8-1.8s2.7.6 3.8 1.8c1.3 1.4 2 3.2 2.2 5.3H6c.2-2.1.9-3.9 2.2-5.3Z"
+        d="M9.6 10.4c.7-.55 1.5-.85 2.4-.85s1.7.3 2.4.85c1.05.85 1.7 2.15 1.85 3.85H7.75c.15-1.7.8-3 1.85-3.85Z"
         {...stroke}
       />
-      <path d="M9.2 21h5.6l-1-4.2h-3.6L9.2 21Z" {...stroke} />
+      <path d="M8.2 14.25h7.6" {...stroke} />
+      <path
+        d="M7.5 20.5h9l-1.15-4.6H8.65L7.5 20.5Z"
+        {...stroke}
+      />
     </svg>
   );
 }
@@ -77,6 +82,7 @@ export function ChartIcon({ className }: IconProps) {
   );
 }
 
+/** Classic cog/gear for Settings. */
 export function GearIcon({ className }: IconProps) {
   return (
     <svg
@@ -86,9 +92,9 @@ export function GearIcon({ className }: IconProps) {
       height="22"
       aria-hidden
     >
-      <circle cx="12" cy="12" r="3" {...stroke} />
+      <circle cx="12" cy="12" r="2.75" {...stroke} />
       <path
-        d="M12 3.75v2.1M12 18.15v2.1M4.98 6.75l1.48 1.48M17.54 15.77l1.48 1.48M3.75 12h2.1M18.15 12h2.1M4.98 17.25l1.48-1.48M17.54 8.23l1.48-1.48"
+        d="M19.4 13.1a1.2 1.2 0 0 0 .24 1.32l.06.06a1.45 1.45 0 0 1-2.05 2.05l-.06-.06a1.2 1.2 0 0 0-1.32-.24 1.2 1.2 0 0 0-.73 1.1V17.5a1.45 1.45 0 0 1-2.9 0v-.09a1.2 1.2 0 0 0-.73-1.1 1.2 1.2 0 0 0-1.32.24l-.06.06a1.45 1.45 0 1 1-2.05-2.05l.06-.06a1.2 1.2 0 0 0 .24-1.32 1.2 1.2 0 0 0-1.1-.73H6.5a1.45 1.45 0 0 1 0-2.9h.09a1.2 1.2 0 0 0 1.1-.73 1.2 1.2 0 0 0-.24-1.32l-.06-.06a1.45 1.45 0 1 1 2.05-2.05l.06.06a1.2 1.2 0 0 0 1.32.24 1.2 1.2 0 0 0 .73-1.1V6.5a1.45 1.45 0 0 1 2.9 0v.09a1.2 1.2 0 0 0 .73 1.1 1.2 1.2 0 0 0 1.32-.24l.06-.06a1.45 1.45 0 1 1 2.05 2.05l-.06.06a1.2 1.2 0 0 0-.24 1.32 1.2 1.2 0 0 0 1.1.73H17.5a1.45 1.45 0 0 1 0 2.9h-.09a1.2 1.2 0 0 0-1.1.73Z"
         {...stroke}
       />
     </svg>

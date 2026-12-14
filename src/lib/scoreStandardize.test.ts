@@ -36,7 +36,13 @@ const games: Game[] = [
   {
     _id: "catan",
     name: "Catan",
-    components: ["Victory points"],
+    components: [
+      "Cities",
+      "Settlements",
+      "Development cards",
+      "Longest road",
+      "Largest army",
+    ],
     minPlayers: 3,
     maxPlayers: 4,
     winnerRule: "highest",

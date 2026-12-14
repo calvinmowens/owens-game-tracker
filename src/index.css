@@ -318,6 +318,26 @@ a {
   border: 1px solid var(--line);
 }
 
+.btn-delete-score {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #fff;
+  border: 1px solid var(--red);
+  border-radius: 10px;
+  padding: 12px 16px;
+  color: var(--red);
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.btn-delete-score:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 .btn-danger-text {
   background: none;
   border: none;
@@ -325,6 +345,17 @@ a {
   font-weight: 650;
   cursor: pointer;
   padding: 0;
+}
+
+.delete-confirm-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  padding: 8px 0;
+  color: var(--red);
+  font-weight: 650;
 }
 
 .score-form {

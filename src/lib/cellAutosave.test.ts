@@ -72,4 +72,36 @@ describe("CellAutosaveController", () => {
     expect(pending[scoreCellKey("a", "X")]).toBeUndefined();
     controller.dispose();
   });
+
+  it("reports busy while a write is queued or in flight", async () => {
+    vi.useFakeTimers();
+    const busyFlags: boolean[] = [];
+    let resolveWrite: (() => void) | undefined;
+    const controller = new CellAutosaveController({
+      writeCell: () =>
+        new Promise<void>((resolve) => {
+          resolveWrite = resolve;
+        }),
+      onPending: () => {},
+      onBusyChange: (busy) => busyFlags.push(busy),
+    });
+
+    expect(controller.isBusy).toBe(false);
+    controller.scheduleWrite({
+      playerId: "a",
+      component: "X",
+      value: 1,
+    });
+    expect(controller.isBusy).toBe(true);
+    expect(busyFlags.at(-1)).toBe(true);
+
+    await vi.advanceTimersByTimeAsync(CELL_AUTOSAVE_DEBOUNCE_MS);
+    expect(controller.isBusy).toBe(true);
+    resolveWrite?.();
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(controller.isBusy).toBe(false);
+    expect(busyFlags.at(-1)).toBe(false);
+    controller.dispose();
+  });
 });

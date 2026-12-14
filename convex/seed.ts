@@ -55,10 +55,18 @@ const GAMES = [
     imageUrl: "/games/catan.png",
     accentColor: "#b71f2e",
     avgPlayMinutes: 75,
-    components: ["Victory points"],
+    components: [
+      "Cities",
+      "Settlements",
+      "Development cards",
+      "Longest road",
+      "Largest army",
+    ],
     minPlayers: 3,
     maxPlayers: 4,
     winnerRule: "highest" as const,
+    notes:
+      "Enter VP from each source (cities 2, settlements 1, VP cards, longest road 2, largest army 2). Highest total wins.",
   },
   {
     name: "Desperate Oasis",

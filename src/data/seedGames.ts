@@ -86,12 +86,18 @@ export const SEED_GAMES: GameInput[] = (
     {
       name: "Catan",
       imageUrl: gameArtPath("Catan"),
-      components: ["Victory points"],
+      components: [
+        "Cities",
+        "Settlements",
+        "Development cards",
+        "Longest road",
+        "Largest army",
+      ],
       minPlayers: 3,
       maxPlayers: 4,
       winnerRule: "highest",
       notes:
-        "Settlements 1, cities 2, longest road 2, largest army 2, VP cards 1 each. First to 10 wins.",
+        "Enter VP from each source (cities 2, settlements 1, VP cards, longest road 2, largest army 2). Highest total wins.",
     },
     {
       name: "Desperate Oasis",

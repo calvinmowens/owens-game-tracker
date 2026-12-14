@@ -63,6 +63,15 @@ export function normalizeComponentScores(
     return next;
   }
 
+  // Catan: legacy single Victory points → Cities (other lines stay 0).
+  if (
+    components.includes("Cities") &&
+    components.includes("Settlements") &&
+    components.includes("Development cards")
+  ) {
+    copyIfMissing(next, "Victory points", "Cities");
+  }
+
   // Doomlings: legacy single Final score → Trait score (other lines stay 0).
   if (
     components.includes("Trait score") &&
