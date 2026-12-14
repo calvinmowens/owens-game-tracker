@@ -10,7 +10,10 @@ const stroke = {
   strokeLinejoin: "round" as const,
 };
 
-/** Chess-style pawn for the Games catalog tab. */
+/**
+ * Classic chess pawn: round head, collar, tapered body, flared pedestal base.
+ * Symmetric about x=12; head/collar/body do not overlap.
+ */
 export function PawnIcon({ className }: IconProps) {
   return (
     <svg
@@ -20,14 +23,10 @@ export function PawnIcon({ className }: IconProps) {
       height="22"
       aria-hidden
     >
-      <circle cx="12" cy="6.25" r="2.6" {...stroke} />
+      <circle cx="12" cy="4.9" r="2.2" {...stroke} />
+      <path d="M9 7.85h6" {...stroke} />
       <path
-        d="M9.6 10.4c.7-.55 1.5-.85 2.4-.85s1.7.3 2.4.85c1.05.85 1.7 2.15 1.85 3.85H7.75c.15-1.7.8-3 1.85-3.85Z"
-        {...stroke}
-      />
-      <path d="M8.2 14.25h7.6" {...stroke} />
-      <path
-        d="M7.5 20.5h9l-1.15-4.6H8.65L7.5 20.5Z"
+        d="M10.35 7.85c-1.7 2.25-2.6 5.1-2.75 7.9H6.2v2.7h11.6v-2.7h-1.4c-.15-2.8-1.05-5.65-2.75-7.9"
         {...stroke}
       />
     </svg>
@@ -82,7 +81,10 @@ export function ChartIcon({ className }: IconProps) {
   );
 }
 
-/** Classic cog/gear for Settings. */
+/** 8 evenly spaced teeth + center hole (programmatic gear geometry). */
+const GEAR_8_PATH =
+  "M 10.732 3.09 L 13.268 3.09 L 12.867 5.911 A 6.15 6.15 0 0 1 15.693 7.082 L 17.404 4.803 L 19.197 6.596 L 16.918 8.307 A 6.15 6.15 0 0 1 18.089 11.133 L 20.91 10.732 L 20.91 13.268 L 18.089 12.867 A 6.15 6.15 0 0 1 16.918 15.693 L 19.197 17.404 L 17.404 19.197 L 15.693 16.918 A 6.15 6.15 0 0 1 12.867 18.089 L 13.268 20.91 L 10.732 20.91 L 11.133 18.089 A 6.15 6.15 0 0 1 8.307 16.918 L 6.596 19.197 L 4.803 17.404 L 7.082 15.693 A 6.15 6.15 0 0 1 5.911 12.867 L 3.09 13.268 L 3.09 10.732 L 5.911 11.133 A 6.15 6.15 0 0 1 7.082 8.307 L 4.803 6.596 L 6.596 4.803 L 8.307 7.082 A 6.15 6.15 0 0 1 11.133 5.911 L 10.732 3.09 Z";
+
 export function GearIcon({ className }: IconProps) {
   return (
     <svg
@@ -92,11 +94,8 @@ export function GearIcon({ className }: IconProps) {
       height="22"
       aria-hidden
     >
-      <circle cx="12" cy="12" r="2.75" {...stroke} />
-      <path
-        d="M19.4 13.1a1.2 1.2 0 0 0 .24 1.32l.06.06a1.45 1.45 0 0 1-2.05 2.05l-.06-.06a1.2 1.2 0 0 0-1.32-.24 1.2 1.2 0 0 0-.73 1.1V17.5a1.45 1.45 0 0 1-2.9 0v-.09a1.2 1.2 0 0 0-.73-1.1 1.2 1.2 0 0 0-1.32.24l-.06.06a1.45 1.45 0 1 1-2.05-2.05l.06-.06a1.2 1.2 0 0 0 .24-1.32 1.2 1.2 0 0 0-1.1-.73H6.5a1.45 1.45 0 0 1 0-2.9h.09a1.2 1.2 0 0 0 1.1-.73 1.2 1.2 0 0 0-.24-1.32l-.06-.06a1.45 1.45 0 1 1 2.05-2.05l.06.06a1.2 1.2 0 0 0 1.32.24 1.2 1.2 0 0 0 .73-1.1V6.5a1.45 1.45 0 0 1 2.9 0v.09a1.2 1.2 0 0 0 .73 1.1 1.2 1.2 0 0 0 1.32-.24l.06-.06a1.45 1.45 0 1 1 2.05 2.05l-.06.06a1.2 1.2 0 0 0-.24 1.32 1.2 1.2 0 0 0 1.1.73H17.5a1.45 1.45 0 0 1 0 2.9h-.09a1.2 1.2 0 0 0-1.1.73Z"
-        {...stroke}
-      />
+      <path d={GEAR_8_PATH} {...stroke} />
+      <circle cx="12" cy="12" r="2.85" {...stroke} />
     </svg>
   );
 }
