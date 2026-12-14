@@ -21,7 +21,7 @@ const GAMES = [
   {
     name: "7 Wonders Duel",
     imageUrl: "/games/7-wonders-duel.png",
-    accentColor: "#3c746b",
+    accentColor: "#45936e",
     avgPlayMinutes: 30,
     instantVictories: ["Military victory", "Science victory"],
     components: [
@@ -43,7 +43,7 @@ const GAMES = [
   {
     name: "Carcassonne",
     imageUrl: "/games/carcassonne.png",
-    accentColor: "#85a23c",
+    accentColor: "#8db628",
     avgPlayMinutes: 40,
     components: ["Final score"],
     minPlayers: 2,
@@ -53,7 +53,7 @@ const GAMES = [
   {
     name: "Catan",
     imageUrl: "/games/catan.png",
-    accentColor: "#b71f2e",
+    accentColor: "#d4a12d",
     avgPlayMinutes: 75,
     components: [
       "Cities",
@@ -71,7 +71,7 @@ const GAMES = [
   {
     name: "Desperate Oasis",
     imageUrl: "/games/desperate-oasis.png",
-    accentColor: "#dd4402",
+    accentColor: "#f87d17",
     avgPlayMinutes: 25,
     components: [
       "Round 1 oasis cards",
@@ -90,7 +90,7 @@ const GAMES = [
   {
     name: "Doomlings",
     imageUrl: "/games/doomlings.png",
-    accentColor: "#9d0e1b",
+    accentColor: "#fd567e",
     avgPlayMinutes: 45,
     components: [
       "Trait score",
@@ -109,7 +109,7 @@ const GAMES = [
   {
     name: "Five Crowns",
     imageUrl: "/games/five-crowns.png",
-    accentColor: "#1e3a8a",
+    accentColor: "#903d99",
     avgPlayMinutes: 30,
     components: [
       "Round 1",
@@ -133,7 +133,7 @@ const GAMES = [
   {
     name: "Fruit Boss",
     imageUrl: "/games/fruit-boss.png",
-    accentColor: "#018d02",
+    accentColor: "#4822c7",
     avgPlayMinutes: 30,
     components: ["Round 1", "Round 2", "Round 3", "Round 4"],
     minPlayers: 2,
@@ -144,7 +144,7 @@ const GAMES = [
   {
     name: "Hand & Foot",
     imageUrl: "/games/hand-and-foot.png",
-    accentColor: "#2a4d75",
+    accentColor: "#f42a2a",
     avgPlayMinutes: 90,
     components: [
       "Round 1 Books & bonus points",
@@ -165,7 +165,7 @@ const GAMES = [
   {
     name: "Jaipur",
     imageUrl: "/games/jaipur.png",
-    accentColor: "#c45a12",
+    accentColor: "#e17bbf",
     avgPlayMinutes: 30,
     components: ["Round 1", "Round 2", "Round 3", "Round 4"],
     minPlayers: 2,
@@ -176,7 +176,7 @@ const GAMES = [
   {
     name: "Lost Cities",
     imageUrl: "/games/lost-cities.png",
-    accentColor: "#a4743b",
+    accentColor: "#9a3e3a",
     avgPlayMinutes: 30,
     components: ["Round 1", "Round 2", "Round 3"],
     minPlayers: 2,
@@ -186,7 +186,7 @@ const GAMES = [
   {
     name: "Ticket to Ride",
     imageUrl: "/games/ticket-to-ride.png",
-    accentColor: "#3d246b",
+    accentColor: "#94d5ff",
     avgPlayMinutes: 60,
     components: [
       "Completed routes",

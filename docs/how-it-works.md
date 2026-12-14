@@ -118,7 +118,7 @@ await createScore({ gameId, playedAt, entries }); // mutation
 
 Keeping the pure math in `src/lib/scoring.ts` means Convex mutations and the local store share one definition of “total” and “winner.”
 
-Official box art: see `docs/art-credits.md`. Toggle pixelation with `USE_PIXELATED_ART` in `src/data/artConfig.ts`.
+**Game icons:** default is custom glyph PNGs (`GAME_ICON_STYLE = 'glyph'` in `src/data/artConfig.ts`) under `public/games/icons/` — white glyphs on solid color squares, with accents sampled from those backgrounds. UUID originals stay in `public/games/icons/source/`. Custom games without a glyph fall back to initials. Flip the same flag to `'initials'` or `'cover'` for the older looks; cover pixelation is `USE_PIXELATED_ART`. Mapping and credits: `docs/art-credits.md` and `public/games/icons/README.md`.
 
 ## Scoring data flow
 

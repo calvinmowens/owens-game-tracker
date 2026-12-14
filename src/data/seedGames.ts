@@ -1,15 +1,14 @@
-import { resolveGameArtPath, SEED_GAME_COLORS } from "./artConfig";
+import {
+  gameSlug,
+  resolveGameArtPath,
+  SEED_GAME_COLORS,
+} from "./artConfig";
 import { DEFAULT_PLAYER_PHOTOS } from "./playerPhotos";
 import type { GameInput } from "./types";
 
-/** Map display name → static asset under /public/games/ (kept for cover mode). */
+/** Map display name → cover art under /public/games/ (cover mode). */
 export function gameArtPath(name: string): string {
-  const slug = name
-    .toLowerCase()
-    .replace(/&/g, "and")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
-  return `/games/${slug}.png`;
+  return `/games/${gameSlug(name)}.png`;
 }
 
 /** Apply artConfig toggle (pixelated vs original crop). */

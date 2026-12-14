@@ -1,25 +1,27 @@
 # Game art credits
 
-**Default UI:** initials icons (`GAME_ICON_STYLE = 'initials'` in `src/data/artConfig.ts`) on rounded squares. Accent hexes were sampled from the official cover crops below (saturated-favoring dominant color) and stored as `accentColor` on each seed game.
+**Default UI:** custom glyph icons (`GAME_ICON_STYLE = 'glyph'` in `src/data/artConfig.ts`) — white glyphs on solid color squares under `public/games/icons/`. Accent hexes match each glyph’s background and are stored as `accentColor` on each seed game. UUID-named originals stay in `public/games/icons/source/`. See that folder’s README for the game ↔ glyph mapping.
+
+Flip `GAME_ICON_STYLE` to `'initials'` (letter badges) or `'cover'` (box art) if you want the older looks.
 
 Cover PNGs remain in the repo for `GAME_ICON_STYLE = 'cover'`:
 
 - **Pixelated:** `public/games/<slug>.png` — 64→256 nearest-neighbor + 32-color quantize.
 - **Original crops:** `public/games/original/<slug>.png` — unpixelated 256×256 (`USE_PIXELATED_ART` toggles when in cover mode).
-- User-added games without a stored color get a deterministic hue from the name; without cover art they use `public/games/fallback.png` in cover mode.
+- User-added games without a glyph fall back to initials (deterministic hue from the name). In cover mode they use `public/games/fallback.png`; glyph mode’s fallback is the meeple at `public/games/icons/fallback.png`.
 
-| Game | Source | Notes |
-|------|--------|-------|
-| 7 Wonders Duel | [English Wikipedia](https://en.wikipedia.org/wiki/7_Wonders_Duel) box art (`7_Wonders_Duel_cover.png`) | Repos Production |
-| Carcassonne | [English Wikipedia](https://en.wikipedia.org/wiki/Carcassonne_(board_game)) (`Carcassonne-game.jpg`) | Hans im Glück |
-| Catan | [English Wikipedia](https://en.wikipedia.org/wiki/Catan) (`Catan-2015-boxart.jpg`) | Catan Studio / Kosmos |
-| Desperate Oasis | [Weast Coast product photos](https://weastcoast.games/products/desperate-oasis) (Shopify CDN `Oasis_Ecomm_2.jpg`) | Box front cropped from product shot |
-| Doomlings | [Doomlings Base Game Remastered](https://www.doomlings.com/products/base-game) (Shopify CDN `Doomlings_2026Remastered_Box0.jpg`) | Official remastered box |
-| Five Crowns | — (initials icon) | Royal navy accent `#1e3a8a`; no cover crop in repo yet |
-| Fruit Boss | [Weast Coast product photos](https://weastcoast.games/products/fruit-boss) (Shopify CDN `FruitBoss_Web_8_hero.jpg`) | Box front cropped from hero shot |
-| Hand & Foot | [Gray Dog Games](https://www.graydoggames.com/products/hand-foot-remastered-game) (Shopify CDN packaging PNG) | Hand & Foot Remastered packaging |
-| Jaipur | — (initials icon) | Saffron accent `#c45a12` (classic box); no cover crop in repo yet |
-| Lost Cities | [English Wikipedia](https://en.wikipedia.org/wiki/Lost_Cities) (`Lostcities250px.jpg`) | Kosmos / Rio Grande |
-| Ticket to Ride | [English Wikipedia](https://en.wikipedia.org/wiki/Ticket_to_Ride_(board_game)) (`Ticket_to_Ride_Board_Game_Box_EN.jpg`) | Days of Wonder |
+| Game | Glyph | Cover source (optional mode) |
+|------|-------|------------------------------|
+| 7 Wonders Duel | Swords + shield (teal) | [English Wikipedia](https://en.wikipedia.org/wiki/7_Wonders_Duel) box art |
+| Carcassonne | Meeple (lime) | [English Wikipedia](https://en.wikipedia.org/wiki/Carcassonne_(board_game)) |
+| Catan | Hexagon (mustard) | [English Wikipedia](https://en.wikipedia.org/wiki/Catan) |
+| Desperate Oasis | Palm tree (orange) | [Weast Coast product photos](https://weastcoast.games/products/desperate-oasis) |
+| Doomlings | Three faces (coral) | [Doomlings Base Game Remastered](https://www.doomlings.com/products/base-game) |
+| Five Crowns | Crown + suits (purple) | — (no cover crop in repo yet) |
+| Fruit Boss | Fruit bowl (indigo) | [Weast Coast product photos](https://weastcoast.games/products/fruit-boss) |
+| Hand & Foot | Two spades (red) | [Gray Dog Games](https://www.graydoggames.com/products/hand-foot-remastered-game) |
+| Jaipur | Camel (pink) | — (no cover crop in repo yet) |
+| Lost Cities | Handshake (brick red) | [English Wikipedia](https://en.wikipedia.org/wiki/Lost_Cities) |
+| Ticket to Ride | Train car (light blue) | [English Wikipedia](https://en.wikipedia.org/wiki/Ticket_to_Ride_(board_game)) |
 
 Packaging art remains copyright of the respective publishers; used here as recognizable icons for a private household app. Replace with licensed assets if you publish publicly.

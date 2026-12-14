@@ -8,7 +8,7 @@ export type Game = {
   _id: string;
   name: string;
   imageUrl?: string;
-  /** Hex accent for initials icons (from cover or name hash). */
+  /** Hex accent (glyph background, cover sample, or name hash). */
   accentColor?: string;
   /** Typical play time in minutes; omit when unknown. */
   avgPlayMinutes?: number;
