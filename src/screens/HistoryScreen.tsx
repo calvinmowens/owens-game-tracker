@@ -7,7 +7,7 @@ import { GameArt } from "../components/GameArt";
 import { IconButton } from "../components/IconButton";
 import { HistoryEntries } from "../components/HistoryEntries";
 import { useData } from "../data/DataProvider";
-import { isInProgress } from "../data/types";
+import { isCompleted, isInProgress } from "../data/types";
 import { filterScores, type DateRangeKey } from "../lib/analytics";
 import { formatHistoryDate } from "../lib/dates";
 
@@ -25,7 +25,8 @@ export function HistoryScreen() {
       filterScores(scores, {
         range,
         gameIds: gameFilter === "all" ? null : [gameFilter],
-        includeDrafts: true,
+        // Drafts live on the In progress tab.
+        includeDrafts: false,
       }),
     [scores, range, gameFilter],
   );
@@ -47,12 +48,16 @@ export function HistoryScreen() {
       <header className="page-header">
         <div>
           <p className="eyebrow">{APP_DISPLAY_NAME}</p>
-          <h1>History</h1>
+          <h1>Log</h1>
         </div>
       </header>
 
-      {scores.length === 0 ? (
-        <p className="lede">No scores yet. Log a game from the Log tab.</p>
+      {filtered.length === 0 ? (
+        <p className="lede">
+          {scores.some(isCompleted)
+            ? "No scores match these filters."
+            : "No completed scores yet. Start a game from the Games tab."}
+        </p>
       ) : (
         <>
           <div className="filters filters--history">

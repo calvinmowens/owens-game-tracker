@@ -56,7 +56,9 @@ export function NewScoreScreen() {
   const [newPlayerName, setNewPlayerName] = useState("");
 
   useEffect(() => {
-    setSelected(defaults);
+    setSelected((prev) =>
+      prev.join(",") === defaults.join(",") ? prev : defaults,
+    );
   }, [defaults]);
 
   const sessionKey = `new:${gameId ?? "unknown"}`;

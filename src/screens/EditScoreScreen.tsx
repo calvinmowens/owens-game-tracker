@@ -140,7 +140,7 @@ export function EditScoreScreen() {
 
   async function onDelete() {
     await deleteScore(score!._id);
-    navigate(drafting ? "/" : "/history");
+    navigate(drafting ? "/in-progress" : "/history");
   }
 
   return (
@@ -148,11 +148,11 @@ export function EditScoreScreen() {
       <header className="page-header">
         <div>
           <Link
-            to={drafting ? "/" : "/history"}
+            to={drafting ? "/in-progress" : "/history"}
             className="text-link icon-inline"
           >
             <ArrowLeft size={16} aria-hidden />{" "}
-            {drafting ? "Games" : "History"}
+            {drafting ? "In progress" : "Log"}
           </Link>
           <h1>
             {drafting ? "Resume" : "Edit"} {game.name}

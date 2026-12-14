@@ -40,7 +40,7 @@ export function filterScores(
   opts: {
     range: DateRangeKey;
     gameIds: string[] | null;
-    /** When true, in-progress drafts are included (History tab). */
+    /** When true, in-progress drafts are included (In progress tab). */
     includeDrafts?: boolean;
     /** Injected clock for tests; defaults to now. */
     now?: number;

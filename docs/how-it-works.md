@@ -53,14 +53,15 @@ Routing uses **React Router** (`BrowserRouter` in `main.tsx`).
 
 | Path | Screen | Tab |
 |------|--------|-----|
-| `/` | Log (game list) | Log |
-| `/log/:gameId` | New score form | (from Log) |
+| `/` | Game catalog (start a new score) | Games |
+| `/in-progress` | In-progress drafts | In progress |
+| `/log/:gameId` | New score form | (from Games) |
+| `/history` | Completed scores | Log |
+| `/history/:scoreId/edit` | Edit / resume a score | (from Log or In progress) |
 | `/analytics` | Compare players | Analytics |
-| `/history` | Past scores | History |
-| `/history/:scoreId/edit` | Edit a score | (from History) |
-| `/games` | Add/edit games + player photos | (from Log) |
+| `/games` | Manage games + player photos | Settings |
 
-`BottomNav` is fixed at the bottom (Log · Analytics · History). Nested flows hide behind those tabs so the mobile chrome stays simple.
+`BottomNav` is a floating frosted tab bar (Games · In progress · Analytics · Log · Settings) with icon + sentence-case label, active capsule highlight, and `env(safe-area-inset-bottom)` padding so it clears the iOS home indicator. Nested flows keep the same chrome.
 
 Screens call `useData()` for games/players/scores. That hook is the only place UI cares about “where data lives.”
 
@@ -121,17 +122,17 @@ Official box art: see `docs/art-credits.md`. Toggle pixelation with `USE_PIXELAT
 
 ## Scoring data flow
 
-1. User taps a game on **Log** → `/log/:gameId`.
+1. User taps a game on **Games** → `/log/:gameId`.
 2. Select players (default Calvin + Jenna; add more up to `maxPlayers`).
 3. Enter each scoring **component** (e.g. Hand & Foot Round 1–4).
 4. UI shows **running totals** and current winner via `finalizeScore`.
-5. Starting a game creates an **in-progress draft** immediately; each score box saves with its own Convex mutation (`setComponentScore`). Submit marks the draft completed (`setStatus`).
-6. **History** lists plays; edit recalculates; delete asks for confirm.
+5. Starting a game creates an **in-progress draft** immediately; each score box saves with its own Convex mutation (`setComponentScore`). Submit marks the draft completed (`setStatus`). Drafts appear under **In progress**; completed plays under **Log**.
+6. **Log** lists completed plays; edit recalculates; delete asks for confirm.
 7. **Analytics** filters by date/game (completed plays only), then computes wins, win rate, streaks, head-to-head, and a **Score trend** of per-game z-scores (each total vs that game’s own mean and population SD over all players in the filter; 0 = typical). Filtering to one game still plots z-scores so the axis stays “standard deviations from game average”. The chart shows faint dots for each play and a thicker rolling-average line (last 8 of that player’s games in the filter); slide or tap to pick a game for date, raw score, and z-score in a readout under the chart (nearest play at that x). Values beyond ±3 SD are pinned to the edge. A **Score by component** card (average and high per scoring line plus game total) appears only when a single game is selected.
 
 ## Multiple devices
 
-Calvin and Jenna can open the **same in-progress draft** on two phones (start on one device, resume from Log/History on the other) and type into different score boxes at the same time.
+Calvin and Jenna can open the **same in-progress draft** on two phones (start on one device, resume from In progress on the other) and type into different score boxes at the same time.
 
 **What already helped:** Convex `useQuery` is live, so once a write lands, every open screen can see it within about a second—no refresh.
 
@@ -191,7 +192,7 @@ GitHub also runs `npm test` on every push (see `.github/workflows/test.yml`) so 
 | **Score by component** | When Analytics is filtered to one game, average and high per scoring line (and game total) for the two compared players. Missing lines count as 0. |
 | **Multi-device score cells** | Live merge keeps the focused input local; pending writes avoid flicker; remote cell changes can highlight. |
 | **Player colors** | Chart colors (`resolvePlayerColor`) and making a neon swatch dark enough to read as text (`readableInkColor`). |
-| **Dates** | How play dates show up in History and on in-progress Log cards; ET today / midnight / DST; Log sort by date then `startedAt`. |
+| **Dates** | How play dates show up in Log and on In progress cards; ET today / midnight / DST; sort by date then `startedAt`. |
 | **Save status copy** | Singular/plural for “other player(s) active”. |
 | **Historical import** | Old score sheets: unique `importKey` so a rerun does not duplicate a game; dates paired to rounds; RTF/text lines parsed with small sample sheets. JSON files in `scripts/historical` must have dates, scores for every player, unique keys, and totals that add up. |
 | **Game catalog** | Every seeded game has a unique name, at least one scoring line, and no duplicated scoring-line names. Tests **read those line names from the seed** instead of hard-coding them, so renaming a component does not force a test rewrite. `seed:seedAll` patches component lists by game name (scores stay); legacy keys remap via `normalizeComponentScores` (Desperate Oasis → Round 1; Doomlings `Final score` → `Trait score`; Catan `Victory points` → `Cities`). Score fields accept negatives (Doomlings **Negative opponent effects**); totals are a plain sum. |
