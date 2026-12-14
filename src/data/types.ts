@@ -43,6 +43,11 @@ export type Score = {
   _id: string;
   gameId: string;
   playedAt: number;
+  /**
+   * Hidden start timestamp (epoch ms). Set at create; reset to midnight ET when
+   * the play date moves earlier. Omitted on legacy rows — sort falls back to playedAt.
+   */
+  startedAt?: number;
   entries: ScoreEntry[];
   winnerIds: string[];
   notes?: string;
@@ -66,6 +71,7 @@ export type GameInput = {
 export type ScoreInput = {
   gameId: string;
   playedAt: number;
+  startedAt?: number;
   entries: Array<{
     playerId: string;
     componentScores: Record<string, number>;

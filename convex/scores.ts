@@ -6,6 +6,34 @@ import {
 } from "./componentKeys";
 import { mutation, query } from "./_generated/server";
 
+/** Newest first: ET calendar date, then startedAt (or playedAt fallback). */
+function compareScoresByDatetime(
+  a: { _id: Id<"scores">; playedAt: number; startedAt?: number },
+  b: { _id: Id<"scores">; playedAt: number; startedAt?: number },
+): number {
+  const dateA = etCalendarDate(a.playedAt);
+  const dateB = etCalendarDate(b.playedAt);
+  if (dateA !== dateB) return dateB.localeCompare(dateA);
+  const timeA = a.startedAt ?? a.playedAt;
+  const timeB = b.startedAt ?? b.playedAt;
+  if (timeA !== timeB) return timeB - timeA;
+  return String(b._id).localeCompare(String(a._id));
+}
+
+function etCalendarDate(ts: number): string {
+  const fmt = new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/New_York",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  });
+  const parts = fmt.formatToParts(new Date(ts));
+  const year = parts.find((p) => p.type === "year")?.value ?? "0000";
+  const month = parts.find((p) => p.type === "month")?.value ?? "01";
+  const day = parts.find((p) => p.type === "day")?.value ?? "01";
+  return `${year}-${month}-${day}`;
+}
+
 function sumComponents(
   componentScores: Record<string, number>,
   components: string[],
@@ -71,7 +99,7 @@ export const list = query({
         })),
       };
     });
-    return mapped.sort((a, b) => b.playedAt - a.playedAt);
+    return mapped.sort(compareScoresByDatetime);
   },
 });
 
@@ -84,6 +112,8 @@ export const create = mutation({
   args: {
     gameId: v.id("games"),
     playedAt: v.number(),
+    /** Hidden start time; defaults to now when omitted. */
+    startedAt: v.optional(v.number()),
     entries: v.array(entryValidator),
     notes: v.optional(v.string()),
     status: statusValidator,
@@ -108,6 +138,7 @@ export const create = mutation({
     return await ctx.db.insert("scores", {
       gameId: args.gameId,
       playedAt: args.playedAt,
+      startedAt: args.startedAt ?? Date.now(),
       entries,
       winnerIds: winners(entries, game.winnerRule),
       notes: args.notes,
@@ -121,6 +152,7 @@ export const update = mutation({
     scoreId: v.id("scores"),
     gameId: v.id("games"),
     playedAt: v.number(),
+    startedAt: v.optional(v.number()),
     entries: v.array(entryValidator),
     notes: v.optional(v.string()),
     status: statusValidator,
@@ -147,6 +179,7 @@ export const update = mutation({
     await ctx.db.patch(args.scoreId, {
       gameId: args.gameId,
       playedAt: args.playedAt,
+      ...(args.startedAt !== undefined ? { startedAt: args.startedAt } : {}),
       entries,
       winnerIds: winners(entries, game.winnerRule),
       notes: args.notes,
@@ -158,6 +191,13 @@ export const update = mutation({
 export const remove = mutation({
   args: { scoreId: v.id("scores") },
   handler: async (ctx, { scoreId }) => {
+    const presence = await ctx.db
+      .query("scorePresence")
+      .withIndex("by_score", (q) => q.eq("scoreId", scoreId))
+      .collect();
+    for (const row of presence) {
+      await ctx.db.delete(row._id);
+    }
     await ctx.db.delete(scoreId);
   },
 });
@@ -245,11 +285,22 @@ export const setPlayedAt = mutation({
   args: {
     scoreId: v.id("scores"),
     playedAt: v.number(),
+    /**
+     * When the play date moves earlier, clients pass midnight ET of that date.
+     * Omit to leave startedAt unchanged (same/later date edits).
+     */
+    startedAt: v.optional(v.number()),
   },
   handler: async (ctx, args) => {
     const score = await ctx.db.get(args.scoreId);
     if (!score) throw new Error("Score not found");
-    await ctx.db.patch(args.scoreId, { playedAt: args.playedAt });
+    const patch: { playedAt: number; startedAt?: number } = {
+      playedAt: args.playedAt,
+    };
+    if (args.startedAt !== undefined) {
+      patch.startedAt = args.startedAt;
+    }
+    await ctx.db.patch(args.scoreId, patch);
   },
 });
 

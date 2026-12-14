@@ -83,7 +83,7 @@ npm run preview    # serve dist/
 ## App map
 
 - **Log** — game list with initials icons, avg play time, player count; in-progress drafts on top; settings cog → Manage games.
-- **Score entry** — autosaves drafts, Save and exit, Submit completes; empty score fields with `0` placeholder (plain text, no spinners); +/- for negatives; optional instant victories (7 Wonders Duel Military/Science).
+- **Score entry** — autosaves drafts with a Saved ✓ / Saving... indicator (+ other-players-active presence), Submit completes; Delete under Submit; empty score fields with `0` placeholder (plain text, no spinners); +/- for negatives; optional instant victories (7 Wonders Duel Military/Science). Play dates use America/New_York.
 - **Analytics** — completed games only (drafts excluded).
 - **History** — completed + in-progress with badges; edit/resume/delete.
 

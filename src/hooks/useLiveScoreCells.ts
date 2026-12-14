@@ -53,6 +53,7 @@ export function useLiveScoreCells({
   const [focused, setFocused] = useState<FocusedScoreCell | null>(null);
   const [pending, setPending] = useState<Record<string, number>>({});
   const [highlightKeys, setHighlightKeys] = useState<string[]>([]);
+  const [cellsBusy, setCellsBusy] = useState(false);
 
   const prevServerRef = useRef<ScoreValues | null>(null);
   const focusedRef = useRef(focused);
@@ -90,6 +91,7 @@ export function useLiveScoreCells({
           return { ...prev, [key]: value };
         });
       },
+      onBusyChange: setCellsBusy,
     });
   }
 
@@ -203,5 +205,7 @@ export function useLiveScoreCells({
     blurCell,
     isHighlighted,
     flushCells,
+    /** True while debounced/queued/in-flight cell writes are outstanding. */
+    cellsBusy,
   };
 }

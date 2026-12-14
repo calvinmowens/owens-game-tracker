@@ -1,16 +1,23 @@
-import { ArrowLeft, Check, Plus, Trash2 } from "lucide-react";
+import { ArrowLeft, Plus, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { ComponentScoreFields } from "../components/ComponentScoreFields";
 import { IconButton } from "../components/IconButton";
 import { InstantVictoryBadge } from "../components/InstantVictoryBadge";
 import { PlayerAvatar } from "../components/PlayerAvatar";
+import { ScoreSaveStatus } from "../components/ScoreSaveStatus";
 import { useData } from "../data/DataProvider";
 import { useLiveScoreCells } from "../hooks/useLiveScoreCells";
 import {
   ensureDraftCreate,
   releaseDraftCreate,
 } from "../lib/draftAutosave";
+import {
+  calendarDateInTimeZone,
+  noonEtMs,
+  startedAtForDateEdit,
+  todayDateInTimeZone,
+} from "../lib/dates";
 import { finalizeScore } from "../lib/scoring";
 
 export function NewScoreScreen() {
@@ -42,11 +49,10 @@ export function NewScoreScreen() {
   }, [players, game]);
 
   const [selected, setSelected] = useState<string[]>(defaults);
-  const [playedAt, setPlayedAt] = useState(
-    () => new Date().toISOString().slice(0, 10),
-  );
+  const [playedAt, setPlayedAt] = useState(() => todayDateInTimeZone());
   const [draftId, setDraftId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [extraSaving, setExtraSaving] = useState(0);
   const [newPlayerName, setNewPlayerName] = useState("");
 
   useEffect(() => {
@@ -61,7 +67,8 @@ export function NewScoreScreen() {
   // History/Log resume link; later edits are per-cell.
   useEffect(() => {
     if (!game || selected.length === 0 || draftId) return;
-    const playedAtTs = new Date(playedAt + "T12:00:00").getTime();
+    const startedAt = Date.now();
+    const playedAtTs = noonEtMs(playedAt);
     const entries = selected.map((playerId) => ({
       playerId,
       componentScores: Object.fromEntries(
@@ -74,6 +81,7 @@ export function NewScoreScreen() {
       createScore({
         gameId: game._id,
         playedAt: playedAtTs,
+        startedAt,
         entries,
         status: "in_progress",
       }),
@@ -95,6 +103,7 @@ export function NewScoreScreen() {
     blurCell,
     isHighlighted,
     flushCells,
+    cellsBusy,
   } = useLiveScoreCells({
     score,
     components: game?.components ?? [],
@@ -112,7 +121,10 @@ export function NewScoreScreen() {
     ) {
       return;
     }
-    void setScorePlayers(draftId, selected);
+    setExtraSaving((n) => n + 1);
+    void setScorePlayers(draftId, selected).finally(() => {
+      setExtraSaving((n) => Math.max(0, n - 1));
+    });
   }, [draftId, score, selected, setScorePlayers]);
 
   const draft = useMemo(() => {
@@ -130,6 +142,13 @@ export function NewScoreScreen() {
     );
   }, [game, selected, displayValues, instantByPlayer]);
 
+  // Keep the date input aligned if another device changed playedAt.
+  useEffect(() => {
+    if (!score) return;
+    const ymd = calendarDateInTimeZone(score.playedAt);
+    setPlayedAt((prev) => (prev === ymd ? prev : ymd));
+  }, [score?.playedAt, score]);
+
   if (!game || !draft) {
     return (
       <div className="page">
@@ -140,6 +159,7 @@ export function NewScoreScreen() {
   }
 
   const canAddMore = selected.length < game.maxPlayers;
+  const saving = cellsBusy || extraSaving > 0 || busy;
 
   function togglePlayer(id: string) {
     setSelected((prev) => {
@@ -154,14 +174,29 @@ export function NewScoreScreen() {
 
   async function onPlayedAtChange(next: string) {
     setPlayedAt(next);
-    if (!draftId) return;
-    const ts = new Date(next + "T12:00:00").getTime();
-    await setScorePlayedAt(draftId, ts);
+    if (!draftId || !score) return;
+    const ts = noonEtMs(next);
+    const nextStartedAt = startedAtForDateEdit({
+      previousPlayedAt: score.playedAt,
+      nextYmd: next,
+      previousStartedAt: score.startedAt,
+    });
+    setExtraSaving((n) => n + 1);
+    try {
+      await setScorePlayedAt(draftId, ts, nextStartedAt);
+    } finally {
+      setExtraSaving((n) => Math.max(0, n - 1));
+    }
   }
 
   async function setInstantVictory(playerId: string, label: string, on: boolean) {
     if (!draftId) return;
-    await setScoreInstantVictory(draftId, playerId, on ? label : null);
+    setExtraSaving((n) => n + 1);
+    try {
+      await setScoreInstantVictory(draftId, playerId, on ? label : null);
+    } finally {
+      setExtraSaving((n) => Math.max(0, n - 1));
+    }
   }
 
   async function onSubmit(e: FormEvent) {
@@ -173,19 +208,6 @@ export function NewScoreScreen() {
       await setScoreStatus(draftId, "completed");
       releaseDraftCreate(sessionKey);
       navigate("/history");
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function onSaveAndExit() {
-    if (!draftId) return;
-    setBusy(true);
-    try {
-      await flushCells();
-      await setScoreStatus(draftId, "in_progress");
-      releaseDraftCreate(sessionKey);
-      navigate("/");
     } finally {
       setBusy(false);
     }
@@ -215,21 +237,8 @@ export function NewScoreScreen() {
             <ArrowLeft size={16} aria-hidden /> Games
           </Link>
           <h1>{game.name}</h1>
-          <p className="muted tight">
-            {draftId
-              ? "Live · both phones can edit this draft"
-              : "Starting draft…"}
-          </p>
+          <ScoreSaveStatus scoreId={draftId} saving={saving} />
         </div>
-        {draftId && (
-          <IconButton
-            label="Delete draft"
-            tone="danger"
-            onClick={() => void onDelete()}
-          >
-            <Trash2 size={18} aria-hidden />
-          </IconButton>
-        )}
       </header>
 
       <form onSubmit={onSubmit} className="score-form">
@@ -291,8 +300,7 @@ export function NewScoreScreen() {
                 <span className="score-block__end">
                   <InstantVictoryBadge label={entry.instantVictory} />
                   <span className={isWinner ? "tag tag-win" : "tag"}>
-                    Total {entry.total}
-                    {isWinner ? " · winning" : ""}
+                    Total: {entry.total}
                   </span>
                 </span>
               </div>
@@ -339,14 +347,16 @@ export function NewScoreScreen() {
         >
           {busy ? "Saving…" : "Submit score"}
         </button>
-        <button
-          type="button"
-          className="btn-secondary icon-inline"
-          disabled={busy || !draftId}
-          onClick={() => void onSaveAndExit()}
-        >
-          <Check size={16} aria-hidden /> Save and exit
-        </button>
+        {draftId && (
+          <button
+            type="button"
+            className="btn-delete-score icon-inline"
+            disabled={busy}
+            onClick={() => void onDelete()}
+          >
+            <Trash2 size={16} aria-hidden /> Delete
+          </button>
+        )}
       </form>
     </div>
   );
