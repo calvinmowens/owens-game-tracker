@@ -29,8 +29,8 @@ describe("PlayerScoreBlock", () => {
     expect(screen.getByText("Round 1")).toBeTruthy();
   });
 
-  it("defaults to expanded for two-player games", () => {
-    render(
+  it("defaults to expanded and shows down chevron when open", () => {
+    const { container } = render(
       <PlayerScoreBlock
         player={player}
         total={0}
@@ -38,7 +38,6 @@ describe("PlayerScoreBlock", () => {
         instantVictory={null}
         components={["Points"]}
         values={{ Points: 0 }}
-        playerCount={2}
         onChange={() => {}}
       />,
     );
@@ -49,5 +48,25 @@ describe("PlayerScoreBlock", () => {
         "aria-expanded",
       ),
     ).toBe("true");
+    expect(container.querySelector(".lucide-chevron-down")).toBeTruthy();
+    expect(container.querySelector(".lucide-chevron-right")).toBeNull();
+  });
+
+  it("shows right chevron when collapsed", () => {
+    const { container } = render(
+      <PlayerScoreBlock
+        player={player}
+        total={7}
+        isWinner={false}
+        instantVictory={null}
+        components={["Points"]}
+        values={{ Points: 7 }}
+        defaultExpanded={false}
+        onChange={() => {}}
+      />,
+    );
+
+    expect(container.querySelector(".lucide-chevron-right")).toBeTruthy();
+    expect(container.querySelector(".lucide-chevron-down")).toBeNull();
   });
 });

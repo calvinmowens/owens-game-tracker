@@ -592,11 +592,6 @@ a {
 .score-block__chevron {
   flex-shrink: 0;
   color: var(--muted);
-  transition: transform 0.15s ease;
-}
-
-.score-block__chevron.is-expanded {
-  transform: rotate(180deg);
 }
 
 .tag {

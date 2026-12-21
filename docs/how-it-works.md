@@ -124,7 +124,7 @@ Keeping the pure math in `src/lib/scoring.ts` means Convex mutations and the loc
 
 1. User taps a game on **Games**. If that title already has an **in-progress draft**, a bottom sheet asks to **Resume** (opens `/history/:scoreId/edit`) or **Start new game anyway** (continues to `/log/:gameId`). Otherwise navigation goes straight to `/log/:gameId`.
 2. Select players (default Calvin + Jenna; add more up to `maxPlayers`).
-3. Enter each scoring **component** (e.g. Hand & Foot Round 1–4). Each player card is an **accordion**: tap the header to collapse or expand inputs while **`Total: X`** stays visible in the header (for three or more players, only the first card starts expanded).
+3. Enter each scoring **component** (e.g. Hand & Foot Round 1–4). Each player card is an **accordion**: tap the header to collapse or expand inputs while **`Total: X`** stays visible in the header (all cards start expanded; a right chevron means collapsed, down means open).
 4. UI shows **running totals** and current winner via `finalizeScore`.
 5. Starting a game creates an **in-progress draft** immediately; each score box saves with its own Convex mutation (`setComponentScore`). Submit marks the draft completed (`setStatus`). Drafts appear under **In progress**; completed plays under **Log**.
 6. **Log** lists completed plays; edit recalculates; delete asks for confirm.

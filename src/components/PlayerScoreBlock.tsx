@@ -1,4 +1,4 @@
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, ChevronRight } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { ComponentScoreFields } from "./ComponentScoreFields";
 import { InstantVictoryBadge } from "./InstantVictoryBadge";
@@ -17,9 +17,8 @@ type Props = {
   onBlurCell?: () => void;
   isHighlighted?: (component: string) => boolean;
   instantVictoryControls?: ReactNode;
-  /** When omitted, expanded if at most two players in the round. */
+  /** When omitted, the card starts expanded. */
   defaultExpanded?: boolean;
-  playerCount?: number;
 };
 
 export function PlayerScoreBlock({
@@ -34,12 +33,9 @@ export function PlayerScoreBlock({
   onBlurCell,
   isHighlighted,
   instantVictoryControls,
-  defaultExpanded,
-  playerCount = 2,
+  defaultExpanded = true,
 }: Props) {
-  const initialExpanded =
-    defaultExpanded ?? playerCount <= 2;
-  const [expanded, setExpanded] = useState(initialExpanded);
+  const [expanded, setExpanded] = useState(defaultExpanded);
   const panelId = `score-panel-${player._id}`;
 
   return (
@@ -59,15 +55,11 @@ export function PlayerScoreBlock({
           <span className={isWinner ? "tag tag-win" : "tag"}>
             Total: {total}
           </span>
-          <ChevronDown
-            size={18}
-            aria-hidden
-            className={
-              expanded
-                ? "score-block__chevron is-expanded"
-                : "score-block__chevron"
-            }
-          />
+          {expanded ? (
+            <ChevronDown size={18} aria-hidden className="score-block__chevron" />
+          ) : (
+            <ChevronRight size={18} aria-hidden className="score-block__chevron" />
+          )}
         </span>
       </button>
       {expanded ? (

@@ -285,7 +285,7 @@ export function NewScoreScreen() {
           )}
         </fieldset>
 
-        {selected.map((playerId, index) => {
+        {selected.map((playerId) => {
           const player = players.find((p) => p._id === playerId)!;
           const entry = draft.entries.find((e) => e.playerId === playerId)!;
           const isWinner = draft.winnerIds.includes(playerId);
@@ -298,8 +298,6 @@ export function NewScoreScreen() {
               instantVictory={entry.instantVictory ?? null}
               components={game.components}
               values={displayValues[playerId] ?? {}}
-              playerCount={selected.length}
-              defaultExpanded={selected.length <= 2 || index === 0}
               onChange={(component, n) =>
                 setComponent(playerId, component, n)
               }
