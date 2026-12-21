@@ -1,6 +1,7 @@
 import { ArrowLeft, Camera, Pencil, Plus, Trash2 } from "lucide-react";
 import { useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
+import { ConfirmDialog } from "../components/ConfirmDialog";
 import { ColorPicker } from "../components/ColorPicker";
 import { GameArt } from "../components/GameArt";
 import { IconButton } from "../components/IconButton";
@@ -40,6 +41,11 @@ type PlayerForm = {
   color: string;
 };
 
+type PendingDelete =
+  | { kind: "game"; id: string; name: string }
+  | { kind: "player"; id: string; name: string }
+  | null;
+
 export function ManageGamesScreen() {
   const {
     games,
@@ -56,6 +62,7 @@ export function ManageGamesScreen() {
   const [form, setForm] = useState<GameInput>(emptyForm());
   const [showForm, setShowForm] = useState(false);
 
+  const [pendingDelete, setPendingDelete] = useState<PendingDelete>(null);
   const [editingPlayer, setEditingPlayer] = useState<Player | null>(null);
   const [playerForm, setPlayerForm] = useState<PlayerForm>({
     name: "",
@@ -397,15 +404,13 @@ export function ManageGamesScreen() {
                 <IconButton
                   label="Delete"
                   tone="danger"
-                  onClick={() => {
-                    if (
-                      confirm(
-                        `Delete ${game.name}? Related scores will be removed.`,
-                      )
-                    ) {
-                      void deleteGame(game._id);
-                    }
-                  }}
+                  onClick={() =>
+                    setPendingDelete({
+                      kind: "game",
+                      id: game._id,
+                      name: game.name,
+                    })
+                  }
                 >
                   <Trash2 size={18} aria-hidden />
                 </IconButton>
@@ -509,11 +514,13 @@ export function ManageGamesScreen() {
                   <IconButton
                     label="Delete"
                     tone="danger"
-                    onClick={() => {
-                      if (confirm(`Delete ${p.name}?`)) {
-                        void deletePlayer(p._id);
-                      }
-                    }}
+                    onClick={() =>
+                      setPendingDelete({
+                        kind: "player",
+                        id: p._id,
+                        name: p.name,
+                      })
+                    }
                   >
                     <Trash2 size={18} aria-hidden />
                   </IconButton>
@@ -523,6 +530,31 @@ export function ManageGamesScreen() {
           })}
         </ul>
       </section>
+
+      <ConfirmDialog
+        open={pendingDelete?.kind === "game"}
+        title={`Delete ${pendingDelete?.name ?? ""}?`}
+        description="Related scores will be removed. This cannot be undone."
+        onCancel={() => setPendingDelete(null)}
+        onConfirm={() => {
+          if (pendingDelete?.kind === "game") {
+            void deleteGame(pendingDelete.id);
+          }
+          setPendingDelete(null);
+        }}
+      />
+      <ConfirmDialog
+        open={pendingDelete?.kind === "player"}
+        title={`Delete ${pendingDelete?.name ?? ""}?`}
+        description="They will be removed from the roster. This cannot be undone."
+        onCancel={() => setPendingDelete(null)}
+        onConfirm={() => {
+          if (pendingDelete?.kind === "player") {
+            void deletePlayer(pendingDelete.id);
+          }
+          setPendingDelete(null);
+        }}
+      />
     </div>
   );
 }

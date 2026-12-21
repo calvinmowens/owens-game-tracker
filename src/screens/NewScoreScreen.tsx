@@ -1,10 +1,9 @@
 import { ArrowLeft, Plus, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { ComponentScoreFields } from "../components/ComponentScoreFields";
 import { IconButton } from "../components/IconButton";
-import { InstantVictoryBadge } from "../components/InstantVictoryBadge";
 import { PlayerAvatar } from "../components/PlayerAvatar";
+import { PlayerScoreBlock } from "../components/PlayerScoreBlock";
 import { ScoreSaveStatus } from "../components/ScoreSaveStatus";
 import { useData } from "../data/DataProvider";
 import { useLiveScoreCells } from "../hooks/useLiveScoreCells";
@@ -291,54 +290,45 @@ export function NewScoreScreen() {
           const entry = draft.entries.find((e) => e.playerId === playerId)!;
           const isWinner = draft.winnerIds.includes(playerId);
           return (
-            <section key={playerId} className="score-block">
-              <div className="score-block__head">
-                <PlayerAvatar
-                  name={player.name}
-                  photoUrl={player.photoUrl}
-                  size={32}
-                />
-                <strong>{player.name}</strong>
-                <span className="score-block__end">
-                  <InstantVictoryBadge label={entry.instantVictory} />
-                  <span className={isWinner ? "tag tag-win" : "tag"}>
-                    Total: {entry.total}
-                  </span>
-                </span>
-              </div>
-              {(game.instantVictories?.length ?? 0) > 0 && (
-                <div className="instant-checks">
-                  {game.instantVictories!.map((label) => (
-                    <label key={label} className="check-row">
-                      <input
-                        type="checkbox"
-                        checked={instantByPlayer[playerId] === label}
-                        onChange={(e) =>
-                          void setInstantVictory(
-                            playerId,
-                            label,
-                            e.target.checked,
-                          )
-                        }
-                      />
-                      {label}
-                    </label>
-                  ))}
-                </div>
-              )}
-              <ComponentScoreFields
-                components={game.components}
-                values={displayValues[playerId] ?? {}}
-                onChange={(component, n) =>
-                  setComponent(playerId, component, n)
-                }
-                onFocusCell={(component) => focusCell(playerId, component)}
-                onBlurCell={blurCell}
-                isHighlighted={(component) =>
-                  isHighlighted(playerId, component)
-                }
-              />
-            </section>
+            <PlayerScoreBlock
+              key={playerId}
+              player={player}
+              total={entry.total}
+              isWinner={isWinner}
+              instantVictory={entry.instantVictory ?? null}
+              components={game.components}
+              values={displayValues[playerId] ?? {}}
+              onChange={(component, n) =>
+                setComponent(playerId, component, n)
+              }
+              onFocusCell={(component) => focusCell(playerId, component)}
+              onBlurCell={blurCell}
+              isHighlighted={(component) =>
+                isHighlighted(playerId, component)
+              }
+              instantVictoryControls={
+                (game.instantVictories?.length ?? 0) > 0 ? (
+                  <div className="instant-checks">
+                    {game.instantVictories!.map((label) => (
+                      <label key={label} className="check-row">
+                        <input
+                          type="checkbox"
+                          checked={instantByPlayer[playerId] === label}
+                          onChange={(e) =>
+                            void setInstantVictory(
+                              playerId,
+                              label,
+                              e.target.checked,
+                            )
+                          }
+                        />
+                        {label}
+                      </label>
+                    ))}
+                  </div>
+                ) : undefined
+              }
+            />
           );
         })}
 
