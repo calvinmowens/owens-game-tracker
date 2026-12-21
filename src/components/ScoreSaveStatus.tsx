@@ -10,21 +10,22 @@ type Props = {
   scoreId: string | null;
   /** True while cell writes or other score mutations are in flight. */
   saving: boolean;
-  /** Shown before the draft id exists. */
-  startingLabel?: string;
+  /** Shown before the draft id exists; omit or empty to hide the line. */
+  startingLabel?: string | null;
 };
 
 /**
- * "Saved ✓" / "Saving..." plus optional "· N other player(s) active".
+ * "Saved" / "Saving..." plus optional "· N other player(s) active".
  * Presence only runs under Convex (separate table; does not touch scores).
  */
 export function ScoreSaveStatus({
   scoreId,
   saving,
-  startingLabel = "Starting draft…",
+  startingLabel = null,
 }: Props) {
   const { mode } = useData();
   if (!scoreId) {
+    if (!startingLabel) return null;
     return <p className="muted tight">{startingLabel}</p>;
   }
   if (mode === "convex") {

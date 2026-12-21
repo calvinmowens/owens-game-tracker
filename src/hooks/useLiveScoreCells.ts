@@ -17,6 +17,11 @@ import {
 type Args = {
   score: Score | undefined;
   components: string[];
+  /**
+   * When starting a new game before the draft row exists, merge/display values
+   * for these players with zeroed server cells.
+   */
+  ephemeralPlayerIds?: readonly string[];
   /** When false, do not schedule cell writes (e.g. score not created yet). */
   enabled: boolean;
   setScoreComponent: (
@@ -34,21 +39,33 @@ type Args = {
 export function useLiveScoreCells({
   score,
   components,
+  ephemeralPlayerIds,
   enabled,
   setScoreComponent,
 }: Args) {
   const playerIds = useMemo(
-    () => (score ? score.entries.map((e) => e.playerId) : []),
-    [score],
-  );
-
-  const serverValues = useMemo(
     () =>
       score
-        ? valuesFromEntries(score.entries, components)
-        : ({} as ScoreValues),
-    [score, components],
+        ? score.entries.map((e) => e.playerId)
+        : (ephemeralPlayerIds ?? []),
+    [score, ephemeralPlayerIds],
   );
+
+  const serverValues = useMemo(() => {
+    if (score) return valuesFromEntries(score.entries, components);
+    if (ephemeralPlayerIds?.length) {
+      return valuesFromEntries(
+        ephemeralPlayerIds.map((playerId) => ({
+          playerId,
+          componentScores: Object.fromEntries(
+            components.map((c) => [c, 0]),
+          ),
+        })),
+        components,
+      );
+    }
+    return {} as ScoreValues;
+  }, [score, components, ephemeralPlayerIds]);
 
   const [localValues, setLocalValues] = useState<ScoreValues>({});
   const [focused, setFocused] = useState<FocusedScoreCell | null>(null);

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
-export type SaveIndicatorLabel = "Saved ✓" | "Saving...";
+export type SaveIndicatorLabel = "Saved" | "Saving...";
 
 /** Delay before showing Saving… so brief queued writes do not flicker. */
 export const SAVE_INDICATOR_SHOW_DELAY_MS = 180;
@@ -8,11 +8,11 @@ export const SAVE_INDICATOR_SHOW_DELAY_MS = 180;
 export const SAVE_INDICATOR_MIN_SAVING_MS = 400;
 
 /**
- * Debounced Saved ✓ / Saving... label from a busy flag (cell writes + other
+ * Debounced Saved / Saving... label from a busy flag (cell writes + other
  * in-flight score mutations).
  */
 export function useSaveIndicator(busy: boolean): SaveIndicatorLabel {
-  const [label, setLabel] = useState<SaveIndicatorLabel>("Saved ✓");
+  const [label, setLabel] = useState<SaveIndicatorLabel>("Saved");
   const showTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const savingShownAt = useRef<number | null>(null);
@@ -38,7 +38,7 @@ export function useSaveIndicator(busy: boolean): SaveIndicatorLabel {
       showTimer.current = null;
     }
     if (label !== "Saving...") {
-      setLabel("Saved ✓");
+      setLabel("Saved");
       return;
     }
     const shownAt = savingShownAt.current ?? Date.now();
@@ -49,7 +49,7 @@ export function useSaveIndicator(busy: boolean): SaveIndicatorLabel {
     hideTimer.current = setTimeout(() => {
       hideTimer.current = null;
       savingShownAt.current = null;
-      setLabel("Saved ✓");
+      setLabel("Saved");
     }, wait);
 
     return () => {
