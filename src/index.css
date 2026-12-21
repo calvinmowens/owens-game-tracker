@@ -358,6 +358,74 @@ a {
   font-weight: 650;
 }
 
+/* Resume-draft sheet from Games (mobile-first). */
+.modal-root {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 16px;
+  padding-bottom: calc(16px + var(--nav-safe));
+}
+
+.modal-backdrop {
+  position: absolute;
+  inset: 0;
+  border: none;
+  padding: 0;
+  margin: 0;
+  background: rgba(17, 17, 17, 0.45);
+  cursor: pointer;
+}
+
+.modal-sheet {
+  position: relative;
+  width: min(100%, var(--max));
+  background: var(--bg-elevated);
+  border-radius: 16px;
+  padding: 20px 20px 16px;
+  box-shadow: 0 12px 40px rgba(17, 17, 17, 0.18);
+}
+
+.modal-sheet__title {
+  margin: 0 0 8px;
+  font-size: 1.25rem;
+  line-height: 1.25;
+}
+
+.modal-sheet__lede {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+.modal-sheet__meta {
+  margin: 0 0 20px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.modal-sheet__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.modal-sheet__secondary {
+  width: 100%;
+  padding: 12px 16px;
+}
+
+@media (min-width: 480px) {
+  .modal-root {
+    align-items: center;
+  }
+}
+
 .score-form {
   display: flex;
   flex-direction: column;

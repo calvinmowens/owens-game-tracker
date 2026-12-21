@@ -1,13 +1,45 @@
+import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { APP_DISPLAY_NAME } from "../brand";
 import { GameArt } from "../components/GameArt";
+import { ResumeDraftModal } from "../components/ResumeDraftModal";
 import { useData } from "../data/DataProvider";
 import { formatAvgPlayTime, formatPlayerCount } from "../data/types";
+import { findLatestInProgressForGame } from "../lib/inProgressForGame";
 
 /** Catalog of games — start scoring a new play from here. */
 export function GamesScreen() {
-  const { games, mode } = useData();
+  const { games, players, scores, mode } = useData();
   const navigate = useNavigate();
+  const [resumePromptGameId, setResumePromptGameId] = useState<string | null>(
+    null,
+  );
+
+  const resumePromptGame = useMemo(
+    () => games.find((g) => g._id === resumePromptGameId),
+    [games, resumePromptGameId],
+  );
+  const resumePromptDraft = useMemo(
+    () =>
+      resumePromptGameId
+        ? findLatestInProgressForGame(scores, resumePromptGameId)
+        : undefined,
+    [scores, resumePromptGameId],
+  );
+
+  function startNewScore(gameId: string) {
+    setResumePromptGameId(null);
+    navigate(`/log/${gameId}`);
+  }
+
+  function onGameTap(gameId: string) {
+    const draft = findLatestInProgressForGame(scores, gameId);
+    if (draft) {
+      setResumePromptGameId(gameId);
+      return;
+    }
+    startNewScore(gameId);
+  }
 
   return (
     <div className="page">
@@ -42,7 +74,7 @@ export function GamesScreen() {
                 <button
                   type="button"
                   className="game-row game-row--button"
-                  onClick={() => navigate(`/log/${game._id}`)}
+                  onClick={() => onGameTap(game._id)}
                 >
                   <GameArt
                     name={game.name}
@@ -69,6 +101,20 @@ export function GamesScreen() {
           })}
         </ul>
       )}
+
+      {resumePromptGame && resumePromptDraft ? (
+        <ResumeDraftModal
+          game={resumePromptGame}
+          draft={resumePromptDraft}
+          players={players}
+          onResume={() => {
+            setResumePromptGameId(null);
+            navigate(`/history/${resumePromptDraft._id}/edit`);
+          }}
+          onStartNew={() => startNewScore(resumePromptGame._id)}
+          onDismiss={() => setResumePromptGameId(null)}
+        />
+      ) : null}
     </div>
   );
 }
