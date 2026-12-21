@@ -4,6 +4,7 @@ import { api } from "../../convex/_generated/api";
 import type { Id } from "../../convex/_generated/dataModel";
 import { StatusPage } from "../components/StatusPage";
 import { defaultPlayerColor } from "../lib/playerColor";
+import { sortPlayersByDisplayOrder } from "../lib/playerOrder";
 import {
   clearStoredPlayerColor,
   getStoredPlayerColor,
@@ -161,7 +162,7 @@ export function ConvexDataProvider({ children }: { children: ReactNode }) {
     [gamesRaw],
   );
   const players = useMemo(
-    () => (playersRaw ?? []).map(asPlayer),
+    () => sortPlayersByDisplayOrder((playersRaw ?? []).map(asPlayer)),
     // colorEpoch: re-read localStorage overlay after a color save fallback
     // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional
     [playersRaw, colorEpoch],

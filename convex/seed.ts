@@ -11,8 +11,8 @@ import { mutation } from "./_generated/server";
  * Run: `npx convex run seed:seedAll` (dev) or `… --prod` (production).
  */
 const PLAYERS = [
-  { name: "Calvin", color: "#1a1a1a", photoUrl: "/players/calvin.jpg" },
   { name: "Jenna", color: "#2d6a4f", photoUrl: "/players/jenna.jpg" },
+  { name: "Calvin", color: "#1a1a1a", photoUrl: "/players/calvin.jpg" },
 ];
 
 const SEED_PHOTO_PREFIX = "/players/";

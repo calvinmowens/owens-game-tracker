@@ -34,6 +34,7 @@ import {
   formatScoreStat,
 } from "../lib/componentStats";
 import { resolvePlayerColor } from "../lib/playerColor";
+import { DEFAULT_HOUSEHOLD_PLAYER_NAMES } from "../lib/playerOrder";
 import {
   distributionsByGame,
   evenlySpacedPicks,
@@ -50,13 +51,15 @@ import {
 export function AnalyticsScreen() {
   const { scores, games, players } = useData();
 
-  const calvin = players.find((p) => p.name === "Calvin");
-  const jenna = players.find((p) => p.name === "Jenna");
+  const defaultAName = DEFAULT_HOUSEHOLD_PLAYER_NAMES[0];
+  const defaultBName = DEFAULT_HOUSEHOLD_PLAYER_NAMES[1];
+  const defaultA = players.find((p) => p.name === defaultAName);
+  const defaultB = players.find((p) => p.name === defaultBName);
 
   const [range, setRange] = useState<DateRangeKey>("all");
   const [gameFilter, setGameFilter] = useState<string>("all");
-  const [aId, setAId] = useState(calvin?._id ?? players[0]?._id ?? "");
-  const [bId, setBId] = useState(jenna?._id ?? players[1]?._id ?? "");
+  const [aId, setAId] = useState(defaultA?._id ?? players[0]?._id ?? "");
+  const [bId, setBId] = useState(defaultB?._id ?? players[1]?._id ?? "");
 
   const filtered = useMemo(
     () =>

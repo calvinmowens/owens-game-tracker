@@ -17,6 +17,7 @@ import {
   startedAtForDateEdit,
   todayDateInTimeZone,
 } from "../lib/dates";
+import { DEFAULT_HOUSEHOLD_PLAYER_NAMES } from "../lib/playerOrder";
 import { finalizeScore } from "../lib/scoring";
 
 export function NewScoreScreen() {
@@ -38,7 +39,7 @@ export function NewScoreScreen() {
   const game = games.find((g) => g._id === gameId);
 
   const defaults = useMemo(() => {
-    const named = ["Calvin", "Jenna"]
+    const named = [...DEFAULT_HOUSEHOLD_PLAYER_NAMES]
       .map((n) => players.find((p) => p.name === n)?._id)
       .filter(Boolean) as string[];
     if (named.length >= 2) {
