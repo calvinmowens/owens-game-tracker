@@ -10,6 +10,7 @@ import { useData } from "../data/DataProvider";
 import { isCompleted, isInProgress } from "../data/types";
 import { filterScores, type DateRangeKey } from "../lib/analytics";
 import { formatHistoryDate } from "../lib/dates";
+import { sortByPlayerDisplayOrder } from "../lib/playerOrder";
 
 const PAGE_SIZE = 40;
 
@@ -115,7 +116,11 @@ export function HistoryScreen() {
                     </div>
 
                     <HistoryEntries
-                      entries={score.entries.map((entry) => {
+                      entries={sortByPlayerDisplayOrder(
+                        score.entries,
+                        (entry) =>
+                          players.find((x) => x._id === entry.playerId)?.name,
+                      ).map((entry) => {
                         const p = players.find(
                           (x) => x._id === entry.playerId,
                         );

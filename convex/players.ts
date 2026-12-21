@@ -1,12 +1,14 @@
 import { v } from "convex/values";
 import { mutation, query } from "./_generated/server";
+import { sortPlayersByDisplayOrder } from "./playerOrder";
 
 export const list = query({
   args: {},
   handler: async (ctx) => {
     const players = await ctx.db.query("players").collect();
+    const ordered = sortPlayersByDisplayOrder(players);
     return Promise.all(
-      players.map(async (p) => {
+      ordered.map(async (p) => {
         let photoUrl = p.photoUrl;
         if (p.photoStorageId) {
           photoUrl =

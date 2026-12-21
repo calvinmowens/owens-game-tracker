@@ -5,6 +5,7 @@ import {
 } from "../lib/componentScores";
 import { sortScoresByDatetime } from "../lib/dates";
 import { defaultPlayerColor } from "../lib/playerColor";
+import { sortPlayersByDisplayOrder } from "../lib/playerOrder";
 import { computeTotal, computeWinners, finalizeScore } from "../lib/scoring";
 import { FALLBACK_GAME_ART, SEED_GAMES, SEED_PLAYERS } from "./seedGames";
 import type { Game, GameInput, Player, Score, ScoreInput } from "./types";
@@ -66,6 +67,16 @@ function migrateHandFoot(db: Db): Db {
   return db;
 }
 
+function migratePlayerOrder(db: Db): Db {
+  const sorted = sortPlayersByDisplayOrder(db.players);
+  const changed = sorted.some((p, i) => p._id !== db.players[i]?._id);
+  if (changed) {
+    db.players = sorted;
+    save(db);
+  }
+  return db;
+}
+
 function load(): Db {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -74,7 +85,7 @@ function load(): Db {
       save(seeded);
       return seeded;
     }
-    return migrateHandFoot(JSON.parse(raw) as Db);
+    return migratePlayerOrder(migrateHandFoot(JSON.parse(raw) as Db));
   } catch {
     const seeded = defaultDb();
     save(seeded);
@@ -144,7 +155,7 @@ export const localApi = {
   },
 
   listPlayers(): Player[] {
-    return [...load().players];
+    return sortPlayersByDisplayOrder(load().players);
   },
 
   updatePlayer(
