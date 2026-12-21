@@ -122,7 +122,7 @@ Keeping the pure math in `src/lib/scoring.ts` means Convex mutations and the loc
 
 ## Scoring data flow
 
-1. User taps a game on **Games** → `/log/:gameId`.
+1. User taps a game on **Games**. If that title already has an **in-progress draft**, a bottom sheet asks to **Resume** (opens `/history/:scoreId/edit`) or **Start new game anyway** (continues to `/log/:gameId`). Otherwise navigation goes straight to `/log/:gameId`.
 2. Select players (default Calvin + Jenna; add more up to `maxPlayers`).
 3. Enter each scoring **component** (e.g. Hand & Foot Round 1–4).
 4. UI shows **running totals** and current winner via `finalizeScore`.
