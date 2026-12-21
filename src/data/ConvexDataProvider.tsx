@@ -27,6 +27,7 @@ function asGame(doc: {
   minPlayers: number;
   maxPlayers: number;
   winnerRule: "highest" | "lowest";
+  tiebreakerComponent?: string;
   notes?: string;
   instantVictories?: string[];
 }): Game {
@@ -40,6 +41,7 @@ function asGame(doc: {
     minPlayers: doc.minPlayers,
     maxPlayers: doc.maxPlayers,
     winnerRule: doc.winnerRule,
+    tiebreakerComponent: doc.tiebreakerComponent,
     notes: doc.notes,
     instantVictories: doc.instantVictories,
   };

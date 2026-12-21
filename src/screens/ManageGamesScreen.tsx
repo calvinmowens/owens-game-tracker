@@ -12,6 +12,7 @@ import {
   formatPlayerCount,
   type Game,
   type GameInput,
+  type GameUpdateInput,
   type Player,
   type WinnerRule,
 } from "../data/types";
@@ -31,6 +32,7 @@ const emptyForm = (): GameInput => ({
   minPlayers: 2,
   maxPlayers: 4,
   winnerRule: "highest",
+  tiebreakerComponent: undefined,
   notes: "",
   avgPlayMinutes: undefined,
   instantVictories: [],
@@ -90,6 +92,7 @@ export function ManageGamesScreen() {
       minPlayers: game.minPlayers,
       maxPlayers: game.maxPlayers,
       winnerRule: game.winnerRule,
+      tiebreakerComponent: game.tiebreakerComponent,
       notes: game.notes ?? "",
       imageUrl: game.imageUrl,
       accentColor: game.accentColor,
@@ -113,11 +116,20 @@ export function ManageGamesScreen() {
       instantVictories: (form.instantVictories ?? [])
         .map((s) => s.trim())
         .filter(Boolean),
+      tiebreakerComponent:
+        form.tiebreakerComponent &&
+        form.components.includes(form.tiebreakerComponent)
+          ? form.tiebreakerComponent
+          : undefined,
     };
     if (!cleaned.name || cleaned.components.length === 0) return;
 
     if (editing) {
-      await updateGame(editing._id, cleaned);
+      const patch: GameUpdateInput = {
+        ...cleaned,
+        tiebreakerComponent: cleaned.tiebreakerComponent ?? null,
+      };
+      await updateGame(editing._id, patch);
     } else {
       await createGame(cleaned);
     }
@@ -293,6 +305,28 @@ export function ManageGamesScreen() {
               >
                 <option value="highest">Highest total</option>
                 <option value="lowest">Lowest total</option>
+              </select>
+            </label>
+            <label className="field">
+              <span>Tiebreaker (when totals tie)</span>
+              <select
+                value={form.tiebreakerComponent ?? ""}
+                onChange={(e) =>
+                  setForm({
+                    ...form,
+                    tiebreakerComponent: e.target.value || undefined,
+                  })
+                }
+              >
+                <option value="">No tiebreaker (shared win)</option>
+                {form.components
+                  .map((c) => c.trim())
+                  .filter(Boolean)
+                  .map((name) => (
+                    <option key={name} value={name}>
+                      {name}
+                    </option>
+                  ))}
               </select>
             </label>
           </div>

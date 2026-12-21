@@ -66,6 +66,12 @@ describe("SEED_GAMES catalog integrity", () => {
     ]);
   });
 
+  it("seeds 7 Wonders Duel with Blue cards as tiebreaker", () => {
+    const duel = SEED_GAMES.find((g) => g.name === "7 Wonders Duel")!;
+    expect(duel.tiebreakerComponent).toBe("Blue cards");
+    expect(duel.components).toContain("Blue cards");
+  });
+
   it("gives every game at least one scoring component", () => {
     for (const game of SEED_GAMES) {
       expect(game.components.length, game.name).toBeGreaterThan(0);

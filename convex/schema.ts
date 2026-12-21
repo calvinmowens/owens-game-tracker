@@ -18,6 +18,8 @@ export default defineSchema({
     minPlayers: v.number(),
     maxPlayers: v.number(),
     winnerRule: v.union(v.literal("highest"), v.literal("lowest")),
+    /** When totals tie, this component breaks the tie (same highest/lowest rule). */
+    tiebreakerComponent: v.optional(v.string()),
     notes: v.optional(v.string()),
     /** Optional instant-win checkbox labels (e.g. 7WD Military / Science). */
     instantVictories: v.optional(v.array(v.string())),

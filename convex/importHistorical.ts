@@ -1,7 +1,7 @@
 import { v } from "convex/values";
-import type { Id } from "./_generated/dataModel";
 import { normalizeComponentScores } from "./componentKeys";
 import { mutation } from "./_generated/server";
+import { computeWinnerIds } from "./winners";
 
 /**
  * One-off historical score importer — separate from seed:seedAll.
@@ -37,26 +37,6 @@ function sumComponents(
     (sum, name) => sum + (Number(scores[name]) || 0),
     0,
   );
-}
-
-function winners(
-  entries: Array<{
-    playerId: Id<"players">;
-    total: number;
-    instantVictory?: string | null;
-  }>,
-  rule: "highest" | "lowest",
-): Id<"players">[] {
-  if (entries.length === 0) return [];
-  const instant = entries.filter(
-    (e) => typeof e.instantVictory === "string" && e.instantVictory.length > 0,
-  );
-  if (instant.length > 0) return instant.map((e) => e.playerId);
-  const target =
-    rule === "lowest"
-      ? Math.min(...entries.map((e) => e.total))
-      : Math.max(...entries.map((e) => e.total));
-  return entries.filter((e) => e.total === target).map((e) => e.playerId);
 }
 
 export const importBatch = mutation({
@@ -123,7 +103,11 @@ export const importBatch = mutation({
         gameId: game._id,
         playedAt: item.playedAt,
         entries,
-        winnerIds: winners(entries, game.winnerRule),
+        winnerIds: computeWinnerIds(
+          entries,
+          game.winnerRule,
+          game.tiebreakerComponent,
+        ),
         notes: item.notes,
         status: "completed",
         importKey: item.importKey,

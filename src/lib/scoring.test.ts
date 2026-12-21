@@ -78,12 +78,75 @@ describe("computeWinners", () => {
     ).toEqual(["calvin"]);
   });
 
-  it("returns every tied player", () => {
+  it("returns every tied player when no tiebreaker is set", () => {
     expect(
       computeWinners([
         { playerId: "calvin", total: 100 },
         { playerId: "jenna", total: 100 },
       ]),
+    ).toEqual(["calvin", "jenna"]);
+  });
+
+  it("breaks total ties with the configured component (highest game)", () => {
+    expect(
+      computeWinners(
+        [
+          {
+            playerId: "calvin",
+            total: 100,
+            componentScores: { blue: 30, green: 10 },
+          },
+          {
+            playerId: "jenna",
+            total: 100,
+            componentScores: { blue: 40, green: 5 },
+          },
+        ],
+        "highest",
+        "blue",
+      ),
+    ).toEqual(["jenna"]);
+  });
+
+  it("uses lowest-wins direction on tiebreaker for lowest games", () => {
+    expect(
+      computeWinners(
+        [
+          {
+            playerId: "calvin",
+            total: 50,
+            componentScores: { r11: 8, r10: 3 },
+          },
+          {
+            playerId: "jenna",
+            total: 50,
+            componentScores: { r11: 4, r10: 9 },
+          },
+        ],
+        "lowest",
+        "r11",
+      ),
+    ).toEqual(["jenna"]);
+  });
+
+  it("keeps shared win when tiebreaker values also tie", () => {
+    expect(
+      computeWinners(
+        [
+          {
+            playerId: "calvin",
+            total: 100,
+            componentScores: { blue: 20 },
+          },
+          {
+            playerId: "jenna",
+            total: 100,
+            componentScores: { blue: 20 },
+          },
+        ],
+        "highest",
+        "blue",
+      ),
     ).toEqual(["calvin", "jenna"]);
   });
 
