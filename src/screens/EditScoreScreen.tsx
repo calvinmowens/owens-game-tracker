@@ -1,6 +1,7 @@
 import { ArrowLeft, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
+import { ConfirmDialog } from "../components/ConfirmDialog";
 import { PlayerScoreBlock } from "../components/PlayerScoreBlock";
 import { ScoreSaveStatus } from "../components/ScoreSaveStatus";
 import { useData } from "../data/DataProvider";
@@ -11,6 +12,10 @@ import {
   noonEtMs,
   startedAtForDateEdit,
 } from "../lib/dates";
+import {
+  IN_PROGRESS_DELETE_DESCRIPTION,
+  inProgressDeleteDialogTitle,
+} from "../lib/inProgressDeleteDialog";
 import { finalizeScore } from "../lib/scoring";
 
 export function EditScoreScreen() {
@@ -34,6 +39,7 @@ export function EditScoreScreen() {
   const [busy, setBusy] = useState(false);
   const [extraSaving, setExtraSaving] = useState(0);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [draftDeleteConfirmOpen, setDraftDeleteConfirmOpen] = useState(false);
   const [remoteCompleted, setRemoteCompleted] = useState(false);
   const sawAsDraftRef = useRef(false);
 
@@ -137,6 +143,8 @@ export function EditScoreScreen() {
   }
 
   async function onDelete() {
+    setDraftDeleteConfirmOpen(false);
+    setConfirmDelete(false);
     await deleteScore(score!._id);
     navigate(drafting ? "/in-progress" : "/history");
   }
@@ -232,7 +240,7 @@ export function EditScoreScreen() {
             type="button"
             className="btn-delete-score icon-inline"
             disabled={busy}
-            onClick={() => void onDelete()}
+            onClick={() => setDraftDeleteConfirmOpen(true)}
           >
             <Trash2 size={16} aria-hidden /> Delete
           </button>
@@ -265,6 +273,14 @@ export function EditScoreScreen() {
           </button>
         )}
       </form>
+
+      <ConfirmDialog
+        open={drafting && draftDeleteConfirmOpen}
+        title={inProgressDeleteDialogTitle(game.name)}
+        description={IN_PROGRESS_DELETE_DESCRIPTION}
+        onCancel={() => setDraftDeleteConfirmOpen(false)}
+        onConfirm={() => void onDelete()}
+      />
     </div>
   );
 }

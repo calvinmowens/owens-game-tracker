@@ -8,6 +8,7 @@ import {
   type FormEvent,
 } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
+import { ConfirmDialog } from "../components/ConfirmDialog";
 import { IconButton } from "../components/IconButton";
 import { PlayerAvatar } from "../components/PlayerAvatar";
 import { PlayerScoreBlock } from "../components/PlayerScoreBlock";
@@ -25,6 +26,10 @@ import {
   startedAtForDateEdit,
   todayDateInTimeZone,
 } from "../lib/dates";
+import {
+  IN_PROGRESS_DELETE_DESCRIPTION,
+  inProgressDeleteDialogTitle,
+} from "../lib/inProgressDeleteDialog";
 import { finalizeScore } from "../lib/scoring";
 import type { ScoreValues } from "../lib/scoreCellSync";
 
@@ -63,6 +68,7 @@ export function NewScoreScreen() {
   const [busy, setBusy] = useState(false);
   const [extraSaving, setExtraSaving] = useState(0);
   const [newPlayerName, setNewPlayerName] = useState("");
+  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [localInstant, setLocalInstant] = useState<Record<string, string | null>>(
     {},
   );
@@ -293,7 +299,8 @@ export function NewScoreScreen() {
     }
   }
 
-  async function onDelete() {
+  async function performDelete() {
+    setDeleteConfirmOpen(false);
     if (draftId) await deleteScore(draftId);
     releaseDraftCreate(sessionKey);
     navigate("/");
@@ -421,12 +428,20 @@ export function NewScoreScreen() {
             type="button"
             className="btn-delete-score icon-inline"
             disabled={busy}
-            onClick={() => void onDelete()}
+            onClick={() => setDeleteConfirmOpen(true)}
           >
             <Trash2 size={16} aria-hidden /> Delete
           </button>
         )}
       </form>
+
+      <ConfirmDialog
+        open={deleteConfirmOpen}
+        title={inProgressDeleteDialogTitle(game.name)}
+        description={IN_PROGRESS_DELETE_DESCRIPTION}
+        onCancel={() => setDeleteConfirmOpen(false)}
+        onConfirm={() => void performDelete()}
+      />
     </div>
   );
 }
