@@ -20,6 +20,7 @@ import {
   assertPlayerPhotoFile,
   cropImageToSquare,
 } from "../lib/imageCrop";
+import { prepareGameInput } from "../lib/gameForm";
 import {
   defaultPlayerColor,
   normalizeHexColor,
@@ -75,16 +76,20 @@ export function ManageGamesScreen() {
   const [photoError, setPhotoError] = useState<string | null>(null);
   const [playerSaveError, setPlayerSaveError] = useState<string | null>(null);
   const [playerSaving, setPlayerSaving] = useState(false);
+  const [gameSaveError, setGameSaveError] = useState<string | null>(null);
+  const [gameSaving, setGameSaving] = useState(false);
   const photoInputRef = useRef<HTMLInputElement>(null);
   const [photoTargetId, setPhotoTargetId] = useState<string | null>(null);
 
   function startCreate() {
     setEditing(null);
     setForm(emptyForm());
+    setGameSaveError(null);
     setShowForm(true);
   }
 
   function startEdit(game: Game) {
+    setGameSaveError(null);
     setEditing(game);
     setForm({
       name: game.name,
@@ -104,37 +109,33 @@ export function ManageGamesScreen() {
 
   async function onSave(e: FormEvent) {
     e.preventDefault();
-    const cleaned: GameInput = {
-      ...form,
-      name: form.name.trim(),
-      components: form.components.map((c) => c.trim()).filter(Boolean),
-      notes: form.notes?.trim() || undefined,
-      avgPlayMinutes:
-        form.avgPlayMinutes && form.avgPlayMinutes > 0
-          ? Math.round(form.avgPlayMinutes)
-          : undefined,
-      instantVictories: (form.instantVictories ?? [])
-        .map((s) => s.trim())
-        .filter(Boolean),
-      tiebreakerComponent:
-        form.tiebreakerComponent &&
-        form.components.includes(form.tiebreakerComponent)
-          ? form.tiebreakerComponent
-          : undefined,
-    };
-    if (!cleaned.name || cleaned.components.length === 0) return;
-
-    if (editing) {
-      const patch: GameUpdateInput = {
-        ...cleaned,
-        tiebreakerComponent: cleaned.tiebreakerComponent ?? null,
-      };
-      await updateGame(editing._id, patch);
-    } else {
-      await createGame(cleaned);
+    const cleaned = prepareGameInput(form);
+    if (!cleaned) {
+      setGameSaveError("Add a name and at least one scoring component.");
+      return;
     }
-    setShowForm(false);
-    setEditing(null);
+
+    setGameSaving(true);
+    setGameSaveError(null);
+    try {
+      if (editing) {
+        const patch: GameUpdateInput = {
+          ...cleaned,
+          tiebreakerComponent: cleaned.tiebreakerComponent ?? null,
+        };
+        await updateGame(editing._id, patch);
+      } else {
+        await createGame(cleaned);
+      }
+      setShowForm(false);
+      setEditing(null);
+    } catch (err) {
+      setGameSaveError(
+        err instanceof Error ? err.message : "Could not save game.",
+      );
+    } finally {
+      setGameSaving(false);
+    }
   }
 
   function startCreatePlayer() {
@@ -240,6 +241,9 @@ export function ManageGamesScreen() {
       {showForm && (
         <form className="panel score-form" onSubmit={onSave}>
           <h2>{editing ? "Edit game" : "New game"}</h2>
+          {gameSaveError && (
+            <p className="banner banner--error">{gameSaveError}</p>
+          )}
           <label className="field">
             <span>Name</span>
             <input
@@ -396,12 +400,17 @@ export function ManageGamesScreen() {
           </label>
 
           <div className="history-actions">
-            <button type="submit" className="btn-primary">
-              Save game
+            <button
+              type="submit"
+              className="btn-primary"
+              disabled={gameSaving}
+            >
+              {gameSaving ? "Saving…" : "Save game"}
             </button>
             <button
               type="button"
               className="text-link"
+              disabled={gameSaving}
               onClick={() => setShowForm(false)}
             >
               Cancel
