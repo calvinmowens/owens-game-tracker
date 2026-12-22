@@ -5,75 +5,7 @@ import {
   remapEntryComponentScores,
 } from "./componentKeys";
 import { mutation, query } from "./_generated/server";
-import { computeWinnerIds, sameWinnerIds } from "./winners";
-
-type GameForWinners = {
-  components: string[];
-  winnerRule: "highest" | "lowest";
-  tiebreakerComponent?: string;
-};
-
-function entriesForWinners(
-  entries: Array<{
-    playerId: Id<"players">;
-    componentScores: Record<string, number>;
-    total: number;
-    instantVictory?: string | null;
-  }>,
-  game: GameForWinners,
-) {
-  return entries.map((entry) => {
-    const componentScores = normalizeComponentScores(
-      entry.componentScores,
-      game.components,
-    );
-    return {
-      playerId: entry.playerId,
-      componentScores,
-      instantVictory: entry.instantVictory ?? null,
-      total: entry.total,
-    };
-  });
-}
-
-function winnerIdsForGame(
-  entries: Parameters<typeof entriesForWinners>[0],
-  game: GameForWinners,
-): Id<"players">[] {
-  return computeWinnerIds(
-    entriesForWinners(entries, game),
-    game.winnerRule,
-    game.tiebreakerComponent,
-  );
-}
-
-type ScoreDoc = {
-  _id: Id<"scores">;
-  gameId: Id<"games">;
-  playedAt: number;
-  startedAt?: number;
-  entries: Array<{
-    playerId: Id<"players">;
-    componentScores: Record<string, number>;
-    total: number;
-    instantVictory?: string | null;
-  }>;
-  winnerIds: Id<"players">[];
-  notes?: string;
-  status?: "in_progress" | "completed";
-  importKey?: string;
-};
-
-function presentScore(score: ScoreDoc, game: GameForWinners | undefined) {
-  if (!game) return score;
-  const entries = entriesForWinners(score.entries, game);
-  const winnerIds = computeWinnerIds(
-    entries,
-    game.winnerRule,
-    game.tiebreakerComponent,
-  );
-  return { ...score, entries, winnerIds };
-}
+import { computeWinnerIds } from "./winners";
 
 /** Newest first: ET calendar date, then startedAt (or playedAt fallback). */
 function compareScoresByDatetime(
@@ -133,21 +65,27 @@ export const list = query({
       .collect();
     const games = await ctx.db.query("games").collect();
     const byId = new Map(games.map((g) => [g._id, g]));
-    const mapped = scores.map((score) =>
-      presentScore(score, byId.get(score.gameId)),
-    );
+    const mapped = scores.map((score) => {
+      const game = byId.get(score.gameId);
+      if (!game) return score;
+      return {
+        ...score,
+        entries: score.entries.map((entry) => ({
+          ...entry,
+          componentScores: normalizeComponentScores(
+            entry.componentScores,
+            game.components,
+          ),
+        })),
+      };
+    });
     return mapped.sort(compareScoresByDatetime);
   },
 });
 
 export const get = query({
   args: { scoreId: v.id("scores") },
-  handler: async (ctx, { scoreId }) => {
-    const score = await ctx.db.get(scoreId);
-    if (!score) return null;
-    const game = await ctx.db.get(score.gameId);
-    return presentScore(score, game ?? undefined);
-  },
+  handler: async (ctx, { scoreId }) => ctx.db.get(scoreId),
 });
 
 export const create = mutation({
@@ -182,7 +120,7 @@ export const create = mutation({
       playedAt: args.playedAt,
       startedAt: args.startedAt ?? Date.now(),
       entries,
-      winnerIds: winnerIdsForGame(entries, game),
+      winnerIds: computeWinnerIds(entries, game.winnerRule),
       notes: args.notes,
       status: args.status ?? "completed",
     });
@@ -223,7 +161,7 @@ export const update = mutation({
       playedAt: args.playedAt,
       ...(args.startedAt !== undefined ? { startedAt: args.startedAt } : {}),
       entries,
-      winnerIds: winnerIdsForGame(entries, game),
+      winnerIds: computeWinnerIds(entries, game.winnerRule),
       notes: args.notes,
       status: args.status ?? existing.status ?? "completed",
     });
@@ -284,7 +222,7 @@ export const setComponentScore = mutation({
 
     await ctx.db.patch(args.scoreId, {
       entries,
-      winnerIds: winnerIdsForGame(entries, game),
+      winnerIds: computeWinnerIds(entries, game.winnerRule),
     });
   },
 });
@@ -318,7 +256,7 @@ export const setInstantVictory = mutation({
 
     await ctx.db.patch(args.scoreId, {
       entries,
-      winnerIds: winnerIdsForGame(entries, game),
+      winnerIds: computeWinnerIds(entries, game.winnerRule),
     });
   },
 });
@@ -354,41 +292,7 @@ export const setStatus = mutation({
   handler: async (ctx, args) => {
     const score = await ctx.db.get(args.scoreId);
     if (!score) throw new Error("Score not found");
-    const game = await ctx.db.get(score.gameId);
-    if (!game) throw new Error("Game not found");
-
-    const patch: {
-      status: typeof args.status;
-      winnerIds?: Id<"players">[];
-    } = { status: args.status };
-    if (args.status === "completed") {
-      patch.winnerIds = winnerIdsForGame(score.entries, game);
-    }
-    await ctx.db.patch(args.scoreId, patch);
-  },
-});
-
-/**
- * Rewrite stored winnerIds from current entries + game tiebreaker settings.
- * Idempotent; safe to run after deploy or seed:seedAll.
- */
-export const recomputeStoredWinners = mutation({
-  args: {},
-  handler: async (ctx) => {
-    const games = await ctx.db.query("games").collect();
-    const byId = new Map(games.map((g) => [g._id, g]));
-    const scores = await ctx.db.query("scores").collect();
-    let patched = 0;
-    for (const score of scores) {
-      const game = byId.get(score.gameId);
-      if (!game) continue;
-      const winnerIds = winnerIdsForGame(score.entries, game);
-      if (!sameWinnerIds(score.winnerIds, winnerIds)) {
-        await ctx.db.patch(score._id, { winnerIds });
-        patched += 1;
-      }
-    }
-    return { ok: true, scanned: scores.length, patched };
+    await ctx.db.patch(args.scoreId, { status: args.status });
   },
 });
 
@@ -439,7 +343,7 @@ export const setPlayers = mutation({
 
     await ctx.db.patch(args.scoreId, {
       entries,
-      winnerIds: winnerIdsForGame(entries, game),
+      winnerIds: computeWinnerIds(entries, game.winnerRule),
     });
   },
 });

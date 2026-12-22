@@ -88,7 +88,6 @@ export function EditScoreScreen() {
       })),
       game.winnerRule,
       game.components,
-      game.tiebreakerComponent,
     );
   }, [game, selected, displayValues, instantByPlayer]);
 

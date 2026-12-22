@@ -16,8 +16,6 @@ export type Game = {
   minPlayers: number;
   maxPlayers: number;
   winnerRule: WinnerRule;
-  /** Scoring line used when totals tie (same highest/lowest rule). */
-  tiebreakerComponent?: string;
   notes?: string;
   /** Instant-win checkbox labels for this game (e.g. Military / Science). */
   instantVictories?: string[];
@@ -63,17 +61,11 @@ export type GameInput = {
   minPlayers: number;
   maxPlayers: number;
   winnerRule: WinnerRule;
-  tiebreakerComponent?: string;
   notes?: string;
   imageUrl?: string;
   accentColor?: string;
   avgPlayMinutes?: number;
   instantVictories?: string[];
-};
-
-/** `tiebreakerComponent: null` clears a stored tiebreaker on update. */
-export type GameUpdateInput = Omit<Partial<GameInput>, "tiebreakerComponent"> & {
-  tiebreakerComponent?: string | null;
 };
 
 export type ScoreInput = {

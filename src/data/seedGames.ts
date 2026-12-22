@@ -69,7 +69,6 @@ export const SEED_GAMES: GameInput[] = (
       minPlayers: 2,
       maxPlayers: 2,
       winnerRule: "highest",
-      tiebreakerComponent: "Blue cards",
       notes:
         "Civilian endgame. Coins VP = 1 per 3 coins. Military 0/2/5/10 by Conflict pawn. Blue VP breaks ties. Military or Science victory ends the game early.",
     },

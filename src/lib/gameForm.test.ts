@@ -10,25 +10,14 @@ const base = (): GameInput => ({
   winnerRule: "highest",
 });
 
-describe("prepareGameInput tiebreaker", () => {
-  it("keeps tiebreaker when dropdown value matches trimmed components", () => {
+describe("prepareGameInput", () => {
+  it("trims component names", () => {
     const form: GameInput = {
       ...base(),
       components: [" Blue cards ", "Military"],
-      tiebreakerComponent: "Blue cards",
     };
     const cleaned = prepareGameInput(form);
-    expect(cleaned?.tiebreakerComponent).toBe("Blue cards");
     expect(cleaned?.components).toEqual(["Blue cards", "Military"]);
-  });
-
-  it("drops tiebreaker when it is not among trimmed components", () => {
-    const form: GameInput = {
-      ...base(),
-      components: ["Points"],
-      tiebreakerComponent: "Blue cards",
-    };
-    expect(prepareGameInput(form)?.tiebreakerComponent).toBeUndefined();
   });
 
   it("returns null when every component is blank", () => {

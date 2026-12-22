@@ -78,75 +78,12 @@ describe("computeWinners", () => {
     ).toEqual(["calvin"]);
   });
 
-  it("returns every tied player when no tiebreaker is set", () => {
+  it("returns every tied player", () => {
     expect(
       computeWinners([
         { playerId: "calvin", total: 100 },
         { playerId: "jenna", total: 100 },
       ]),
-    ).toEqual(["calvin", "jenna"]);
-  });
-
-  it("breaks total ties with the configured component (highest game)", () => {
-    expect(
-      computeWinners(
-        [
-          {
-            playerId: "calvin",
-            total: 100,
-            componentScores: { blue: 30, green: 10 },
-          },
-          {
-            playerId: "jenna",
-            total: 100,
-            componentScores: { blue: 40, green: 5 },
-          },
-        ],
-        "highest",
-        "blue",
-      ),
-    ).toEqual(["jenna"]);
-  });
-
-  it("uses lowest-wins direction on tiebreaker for lowest games", () => {
-    expect(
-      computeWinners(
-        [
-          {
-            playerId: "calvin",
-            total: 50,
-            componentScores: { r11: 8, r10: 3 },
-          },
-          {
-            playerId: "jenna",
-            total: 50,
-            componentScores: { r11: 4, r10: 9 },
-          },
-        ],
-        "lowest",
-        "r11",
-      ),
-    ).toEqual(["jenna"]);
-  });
-
-  it("keeps shared win when tiebreaker values also tie", () => {
-    expect(
-      computeWinners(
-        [
-          {
-            playerId: "calvin",
-            total: 100,
-            componentScores: { blue: 20 },
-          },
-          {
-            playerId: "jenna",
-            total: 100,
-            componentScores: { blue: 20 },
-          },
-        ],
-        "highest",
-        "blue",
-      ),
     ).toEqual(["calvin", "jenna"]);
   });
 
@@ -195,42 +132,4 @@ describe("finalizeScore", () => {
     expect(totals[0].total).toBe(3);
   });
 
-  it("7 Wonders Duel: Blue cards breaks a tied civilian total", () => {
-    const duel = SEED_GAMES.find((g) => g.name === "7 Wonders Duel");
-    expect(duel?.tiebreakerComponent).toBe("Blue cards");
-
-    const calvin = {
-      "Blue cards": 36,
-      "Green cards": 18,
-      "Yellow cards": 12,
-      "Purple cards": 8,
-      "Progress tokens": 6,
-      Wonders: 10,
-      "Coins (VP)": 4,
-      Military: 6,
-    };
-    const jenna = {
-      "Blue cards": 28,
-      "Green cards": 22,
-      "Yellow cards": 14,
-      "Purple cards": 10,
-      "Progress tokens": 6,
-      Wonders: 10,
-      "Coins (VP)": 4,
-      Military: 6,
-    };
-    expect(computeTotal(calvin, duel!.components)).toBe(100);
-    expect(computeTotal(jenna, duel!.components)).toBe(100);
-
-    const result = finalizeScore(
-      [
-        { playerId: "calvin", componentScores: calvin },
-        { playerId: "jenna", componentScores: jenna },
-      ],
-      duel!.winnerRule,
-      duel!.components,
-      duel!.tiebreakerComponent,
-    );
-    expect(result.winnerIds).toEqual(["calvin"]);
-  });
 });
