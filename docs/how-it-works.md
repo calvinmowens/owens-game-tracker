@@ -126,7 +126,7 @@ Keeping the pure math in `src/lib/scoring.ts` (totals + winners) and mirroring w
 2. Select players (default Jenna + Calvin; add more up to `maxPlayers`).
 3. Enter each scoring **component** (e.g. Hand & Foot Round 1–4). Each player card is an **accordion**: tap the header to collapse or expand inputs while **`Total: X`** stays visible in the header (all cards start expanded; a right chevron means collapsed, down means open).
 4. UI shows **running totals** and current winner via `finalizeScore`.
-5. Starting a game creates an **in-progress draft** immediately; each score box saves with its own Convex mutation (`setComponentScore`). Submit marks the draft completed (`setStatus`). Drafts appear under **In progress**; completed plays under **Log**.
+5. **New game** stays in local/ephemeral state until you change a score-related field (type in a component, toggle instant victory, or change the play date from today’s ET default). That first meaningful input creates the **in-progress draft** (`startedAt` = then; play date = ET rules as today). After that, each score box saves with its own Convex mutation (`setComponentScore`). Leaving before any such input does not create a row (no **In progress** card, no resume prompt). Submit marks the draft completed (`setStatus`). Drafts appear under **In progress**; completed plays under **Log**.
 6. **Log** lists completed plays; edit recalculates; delete asks for confirm.
 7. **Analytics** filters by date/game (completed plays only), then computes wins, win rate, streaks, head-to-head, and a **Score trend** of per-game z-scores (each total vs that game’s own mean and population SD over all players in the filter; 0 = typical). Filtering to one game still plots z-scores so the axis stays “standard deviations from game average”. The chart shows faint dots for each play and a thicker rolling-average line (last 8 of that player’s games in the filter); slide or tap to pick a game for date, raw score, and z-score in a readout under the chart (nearest play at that x). Values beyond ±3 SD are pinned to the edge. A **Score by component** card (average and high per scoring line plus game total) appears only when a single game is selected.
 
@@ -145,7 +145,7 @@ Calvin and Jenna can open the **same in-progress draft** on two phones (start on
 
 ### Save indicator and presence
 
-- The score screen header shows **`Saved ✓`** or **`Saving...`** from real in-flight cell/other mutations (debounced so it does not flicker). There is no “Save and exit” control — drafts already autosave; use the back link or Submit.
+- The score screen header shows **`Saved`** or **`Saving...`** after a draft exists, from real in-flight cell/other mutations (debounced so it does not flicker). Before the first save on a new game, the status line is hidden. There is no “Save and exit” control — drafts autosave once started; use the back link or Submit.
 - When one or more **other** devices are on the same score screen, the status appends **` · 1 other player active`** / **` · N other players active`**.
 - Presence uses the **`scorePresence`** table: anonymous per-device session id, heartbeat about every 12s, active if last seen &lt; ~30s, leave on unmount, stale rows pruned on heartbeat. Heartbeats **do not** touch the score document, so score list/detail queries do not refire.
 
@@ -191,6 +191,7 @@ GitHub also runs `npm test` on every push (see `.github/workflows/test.yml`) so 
 | **Score trend (z-scores)** | Each game’s player totals get a mean and population SD; a point is `(score − mean) / SD`. Fewer than two plays of a game, or zero SD, maps to 0. Mixing Catan with Hand & Foot should not blow the axis. A rolling average of the last 8 of a player’s games (skipping games they sat out) is the trend line. Readout picks the nearest x-axis slot (`nearestTrendRowAtX`) on hover, tap, or touch drag/release. |
 | **Score by component** | When Analytics is filtered to one game, average and high per scoring line (and game total) for the two compared players. Missing lines count as 0. |
 | **Multi-device score cells** | Live merge keeps the focused input local; pending writes avoid flicker; remote cell changes can highlight. |
+| **Deferred new-game draft** | Opening `/log/:gameId` does not insert until score-related input; resume modal only sees saved drafts. |
 | **Player colors** | Chart colors (`resolvePlayerColor`) and making a neon swatch dark enough to read as text (`readableInkColor`). |
 | **Dates** | How play dates show up in Log and on In progress cards; ET today / midnight / DST; sort by date then `startedAt`. |
 | **Save status copy** | Singular/plural for “other player(s) active”. |
