@@ -106,7 +106,7 @@ Broken variant, shortest path:
 | source shape in `run.mjs` | `convex/scores.ts` `setComponentScore` / `setInstantVictory` / `setPlayers`; `localStore.setScoreComponent` | still `get` + one-cell patch, not `args.entries` |
 | `correspondence.test.ts` | `localApi.setScoreComponent`, `setScorePlayers`, `setScoreInstantVictory`, `updateScore` | both cells survive on RMW; stale `updateScore` drops Calvin’s 5 |
 
-**sync commit:** `SYNC_COMMIT_PLACEHOLDER`
+**sync commit:** `0feffa822418708050803b53d94c1e3362b2cba0`
 
 Move that hash only after this verification still describes the code at the new commit.
 
