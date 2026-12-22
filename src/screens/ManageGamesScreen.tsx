@@ -119,10 +119,14 @@ export function ManageGamesScreen() {
     setGameSaveError(null);
     try {
       if (editing) {
-        const patch: GameUpdateInput = {
-          ...cleaned,
-          tiebreakerComponent: cleaned.tiebreakerComponent ?? null,
-        };
+        const patch: GameUpdateInput = { ...cleaned };
+        if (cleaned.tiebreakerComponent) {
+          patch.tiebreakerComponent = cleaned.tiebreakerComponent;
+        } else if (editing.tiebreakerComponent) {
+          patch.tiebreakerComponent = null;
+        } else {
+          delete patch.tiebreakerComponent;
+        }
         await updateGame(editing._id, patch);
       } else {
         await createGame(cleaned);
