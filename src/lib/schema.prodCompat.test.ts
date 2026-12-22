@@ -7,10 +7,13 @@ import { describe, expect, it } from "vitest";
  * Production already has score rows with these optional fields (historical
  * import, drafts, legacy clients). Convex deploy validates every document
  * against `convex/schema.ts` — dropping a field that exists in prod blocks deploy.
+ *
+ * Lives under `src/` (not `convex/`) so `npx convex deploy` typecheck — which
+ * uses `convex/tsconfig.json` without Node types — does not fail on node: imports.
  */
 const schemaPath = join(
   dirname(fileURLToPath(import.meta.url)),
-  "schema.ts",
+  "../../convex/schema.ts",
 );
 const schemaSource = readFileSync(schemaPath, "utf8");
 
