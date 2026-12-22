@@ -53,6 +53,11 @@ export type Score = {
   notes?: string;
   /** Missing/undefined treated as completed (legacy rows). */
   status?: ScoreStatus;
+  /**
+   * Historical import idempotency key (e.g. `hand-and-foot-1:12`). Present only
+   * on imported rows; not used by the score UI or seed.
+   */
+  importKey?: string;
 };
 
 export type GameInput = {
