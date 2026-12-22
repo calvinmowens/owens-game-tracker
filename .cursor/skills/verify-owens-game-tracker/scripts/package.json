@@ -1,0 +1,9 @@
+{
+  "name": "verify-owens-game-tracker-helpers",
+  "private": true,
+  "type": "module",
+  "description": "Verification scaffolding — Playwright driver for Owens Family Game Score Tracker. Not part of the product.",
+  "dependencies": {
+    "playwright": "^1.57.0"
+  }
+}
