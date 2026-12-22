@@ -449,6 +449,9 @@ export function ManageGamesScreen() {
         </header>
 
         {photoError && <p className="banner banner--error">{photoError}</p>}
+        {playerSaveError && !showPlayerForm && (
+          <p className="banner banner--error">{playerSaveError}</p>
+        )}
 
         {showPlayerForm && (
           <form className="panel score-form" onSubmit={onSavePlayer}>
@@ -560,11 +563,18 @@ export function ManageGamesScreen() {
       <ConfirmDialog
         open={pendingDelete?.kind === "player"}
         title={`Delete ${pendingDelete?.name ?? ""}?`}
-        description="They will be removed from the roster. This cannot be undone."
+        description="They will be removed from the roster. Players who still appear on a score cannot be deleted."
         onCancel={() => setPendingDelete(null)}
         onConfirm={() => {
           if (pendingDelete?.kind === "player") {
-            void deletePlayer(pendingDelete.id);
+            const playerId = pendingDelete.id;
+            setPendingDelete(null);
+            void deletePlayer(playerId).catch((err: unknown) => {
+              setPlayerSaveError(
+                err instanceof Error ? err.message : "Could not delete player.",
+              );
+            });
+            return;
           }
           setPendingDelete(null);
         }}

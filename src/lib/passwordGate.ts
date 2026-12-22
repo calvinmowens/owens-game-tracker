@@ -8,7 +8,6 @@ export async function sha256Hex(input: string): Promise<string> {
     .join("");
 }
 
-/** Password from VITE_APP_PASSWORD. Unset/empty → gate disabled. */
 export function configuredAppPassword(): string | null {
   const raw = import.meta.env.VITE_APP_PASSWORD;
   if (typeof raw !== "string") return null;
@@ -33,7 +32,7 @@ export function rememberUnlock(): void {
   try {
     localStorage.setItem(STORAGE_KEY, "1");
   } catch {
-    // ignore quota / private mode
+
   }
 }
 
@@ -41,7 +40,7 @@ export function clearUnlock(): void {
   try {
     localStorage.removeItem(STORAGE_KEY);
   } catch {
-    // ignore
+
   }
 }
 

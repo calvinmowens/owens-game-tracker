@@ -14,15 +14,11 @@ type Props = {
   name: string;
   imageUrl?: string;
   accentColor?: string;
-  /** Ignored for list consistency — always GAME_ICON_SIZE. Kept for call-site compat. */
+
   size?: number;
   className?: string;
 };
 
-/**
- * Square game art. Default: custom glyph PNGs under /games/icons/.
- * Flip GAME_ICON_STYLE to 'initials' or 'cover' for the older looks.
- */
 export function GameArt({
   name,
   imageUrl,

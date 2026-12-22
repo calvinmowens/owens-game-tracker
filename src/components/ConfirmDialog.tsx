@@ -9,7 +9,6 @@ type Props = {
   onCancel: () => void;
 };
 
-/** Accessible modal for destructive confirmations (replaces window.confirm). */
 export function ConfirmDialog({
   open,
   title,

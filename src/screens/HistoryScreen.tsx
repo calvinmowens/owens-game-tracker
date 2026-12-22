@@ -2,6 +2,7 @@ import { Pencil, Trash2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { APP_DISPLAY_NAME } from "../brand";
+import { ConfirmDialog } from "../components/ConfirmDialog";
 import { DateRangeGameFilters } from "../components/DateRangeGameFilters";
 import { GameArt } from "../components/GameArt";
 import { IconButton } from "../components/IconButton";
@@ -26,7 +27,7 @@ export function HistoryScreen() {
       filterScores(scores, {
         range,
         gameIds: gameFilter === "all" ? null : [gameFilter],
-        // Drafts live on the In progress tab.
+
         includeDrafts: false,
       }),
     [scores, range, gameFilter],
@@ -146,33 +147,13 @@ export function HistoryScreen() {
                       >
                         <Pencil size={18} aria-hidden />
                       </Link>
-                      {confirmId === score._id ? (
-                        <span className="confirm-row">
-                          Delete?
-                          <button
-                            type="button"
-                            className="btn-danger-text"
-                            onClick={() => onDelete(score._id)}
-                          >
-                            Yes
-                          </button>
-                          <button
-                            type="button"
-                            className="text-link"
-                            onClick={() => setConfirmId(null)}
-                          >
-                            No
-                          </button>
-                        </span>
-                      ) : (
-                        <IconButton
-                          label="Delete"
-                          tone="danger"
-                          onClick={() => setConfirmId(score._id)}
-                        >
-                          <Trash2 size={18} aria-hidden />
-                        </IconButton>
-                      )}
+                      <IconButton
+                        label="Delete"
+                        tone="danger"
+                        onClick={() => setConfirmId(score._id)}
+                      >
+                        <Trash2 size={18} aria-hidden />
+                      </IconButton>
                     </div>
                   </li>
                 );
@@ -191,6 +172,16 @@ export function HistoryScreen() {
           ) : null}
         </>
       )}
+
+      <ConfirmDialog
+        open={confirmId !== null}
+        title="Delete this score?"
+        description="This completed score will be removed from Log. This cannot be undone."
+        onCancel={() => setConfirmId(null)}
+        onConfirm={() => {
+          if (confirmId) void onDelete(confirmId);
+        }}
+      />
     </div>
   );
 }

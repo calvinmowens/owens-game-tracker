@@ -6,18 +6,14 @@ import {
 import { useData } from "../data/DataProvider";
 
 type Props = {
-  /** Score/draft id once created; null while the draft is still starting. */
+
   scoreId: string | null;
-  /** True while cell writes or other score mutations are in flight. */
+
   saving: boolean;
-  /** Shown before the draft id exists; omit or empty to hide the line. */
+
   startingLabel?: string | null;
 };
 
-/**
- * "Saved" / "Saving..." plus optional "· N other player(s) active".
- * Presence only runs under Convex (separate table; does not touch scores).
- */
 export function ScoreSaveStatus({
   scoreId,
   saving,

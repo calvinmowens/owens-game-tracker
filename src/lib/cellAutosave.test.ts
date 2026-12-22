@@ -45,7 +45,7 @@ describe("CellAutosaveController", () => {
       { playerId: "a", component: "Round 1", value: 7 },
       { playerId: "b", component: "Round 1", value: 3 },
     ]);
-    // Pending stays until the live query reconciles.
+
     expect(pending[scoreCellKey("a", "Round 1")]).toBe(7);
 
     controller.dispose();

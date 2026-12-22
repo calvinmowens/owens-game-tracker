@@ -39,7 +39,7 @@ describe("wins over time", () => {
       score({
         _id: "2",
         playedAt: day + 1000,
-        winnerIds: ["a", "b"], // tie
+        winnerIds: ["a", "b"],
       }),
       score({
         _id: "3",

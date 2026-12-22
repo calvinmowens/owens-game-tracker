@@ -1,8 +1,3 @@
-/**
- * Canonical scoring-component keys and aliases for stored scores.
- * Keep in sync with src/lib/componentScores.ts.
- */
-
 export const HAND_FOOT_ROUNDS = [
   "Round 1",
   "Round 2",
@@ -63,7 +58,6 @@ export function normalizeComponentScores(
     return next;
   }
 
-  // Catan: legacy single Victory points → Cities (other lines stay 0).
   if (
     components.includes("Cities") &&
     components.includes("Settlements") &&
@@ -72,7 +66,6 @@ export function normalizeComponentScores(
     copyIfMissing(next, "Victory points", "Cities");
   }
 
-  // Doomlings: legacy single Final score → Trait score (other lines stay 0).
   if (
     components.includes("Trait score") &&
     components.includes("Negative opponent effects")
@@ -80,7 +73,6 @@ export function normalizeComponentScores(
     copyIfMissing(next, "Final score", "Trait score");
   }
 
-  // Desperate Oasis: legacy flat totals → Round 1 lines (newer rounds stay 0).
   if (
     components.includes("Round 1 oasis cards") &&
     components.includes("Round 1 palm tokens")
@@ -107,7 +99,17 @@ export function normalizeComponentScores(
   return next;
 }
 
-/** Persistable map: canonical keys only (used by one-shot remap). */
+export function sumComponentScores(
+  componentScores: Record<string, number>,
+  components: string[],
+): number {
+  const scores = normalizeComponentScores(componentScores, components);
+  return components.reduce(
+    (sum, name) => sum + (Number(scores[name]) || 0),
+    0,
+  );
+}
+
 export function remapEntryComponentScores(
   componentScores: Record<string, number>,
   components: string[],

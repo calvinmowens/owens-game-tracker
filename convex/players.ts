@@ -47,10 +47,6 @@ export const update = mutation({
   },
 });
 
-/**
- * Push client-held colors to the backend (idempotent).
- * Used after schema deploy to migrate local overlays / fill missing colors.
- */
 export const syncColors = mutation({
   args: {
     entries: v.array(
@@ -66,8 +62,7 @@ export const syncColors = mutation({
       const existing = await ctx.db.get(playerId);
       if (!existing) continue;
       if (existing.color === color) continue;
-      // Don't clobber a different server-chosen color with an older overlay
-      // unless the server has no color yet.
+
       if (existing.color) continue;
       await ctx.db.patch(playerId, { color });
       updated += 1;
@@ -81,18 +76,25 @@ export const remove = mutation({
   handler: async (ctx, { playerId }) => {
     const existing = await ctx.db.get(playerId);
     if (!existing) throw new Error("Player not found");
+    const scores = await ctx.db.query("scores").collect();
+    if (
+      scores.some((score) =>
+        score.entries.some((entry) => entry.playerId === playerId),
+      )
+    ) {
+      throw new Error("Player still appears on a score");
+    }
     if (existing.photoStorageId) {
       try {
         await ctx.storage.delete(existing.photoStorageId);
       } catch {
-        // ignore missing blob
+
       }
     }
     await ctx.db.delete(playerId);
   },
 });
 
-/** Generate a short-lived upload URL for player photos (Convex file storage). */
 export const generateUploadUrl = mutation({
   args: {},
   handler: async (ctx) => ctx.storage.generateUploadUrl(),
@@ -111,7 +113,7 @@ export const setPhotoFromStorage = mutation({
       try {
         await ctx.storage.delete(existing.photoStorageId);
       } catch {
-        // ignore
+
       }
     }
     await ctx.db.patch(playerId, {

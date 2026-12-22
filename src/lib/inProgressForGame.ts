@@ -1,15 +1,9 @@
 import { isInProgress, type Score } from "../data/types";
 
-/** Sort key for drafts: most recently started first. */
 function draftRecency(score: Score): number {
   return score.startedAt ?? score.playedAt;
 }
 
-/**
- * Returns the most recent in-progress draft for a catalog game, if any.
- * When several drafts share the same gameId, the one with the latest
- * `startedAt` (or `playedAt`) wins.
- */
 export function findLatestInProgressForGame(
   scores: Score[],
   gameId: string,

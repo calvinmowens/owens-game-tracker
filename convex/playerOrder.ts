@@ -1,4 +1,3 @@
-/** Default household roster order (UI defaults, not alphabetical). */
 export const DEFAULT_HOUSEHOLD_PLAYER_NAMES = ["Jenna", "Calvin"] as const;
 
 function playerDisplayRank(name: string): number {

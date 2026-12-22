@@ -1,4 +1,4 @@
-/** Default analytics colors: 1st black, 2nd green, then a fixed palette. */
+
 export const DEFAULT_PLAYER_COLORS = [
   "#1a1a1a",
   "#2d6a4f",
@@ -10,20 +10,19 @@ export const DEFAULT_PLAYER_COLORS = [
   "#b45309",
 ] as const;
 
-/** Bright swatches for the player color picker (independent of seed defaults). */
 export const PLAYER_COLOR_SWATCHES = [
-  "#d4f542", // chartreuse
-  "#1d4ed8", // bright blue (app status / primary)
-  "#ff6b00", // orange
-  "#ff2d2d", // bright red
-  "#22d3ee", // cyan
-  "#a855f7", // violet
-  "#facc15", // yellow
-  "#ec4899", // hot pink
-  "#84cc16", // lime
-  "#38bdf8", // sky
-  "#f97316", // vivid orange
-  "#14b8a6", // teal
+  "#d4f542",
+  "#1d4ed8",
+  "#ff6b00",
+  "#ff2d2d",
+  "#22d3ee",
+  "#a855f7",
+  "#facc15",
+  "#ec4899",
+  "#84cc16",
+  "#38bdf8",
+  "#f97316",
+  "#14b8a6",
 ] as const;
 
 export function defaultPlayerColor(index: number): string {
@@ -32,7 +31,6 @@ export function defaultPlayerColor(index: number): string {
   return DEFAULT_PLAYER_COLORS[i]!;
 }
 
-/** Resolve a player's chart color with a stable fallback. */
 export function resolvePlayerColor(
   color: string | undefined,
   indexFallback = 0,

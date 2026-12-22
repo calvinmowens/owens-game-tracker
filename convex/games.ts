@@ -68,6 +68,13 @@ export const remove = mutation({
       .withIndex("by_game", (q) => q.eq("gameId", gameId))
       .collect();
     for (const score of related) {
+      const presence = await ctx.db
+        .query("scorePresence")
+        .withIndex("by_score", (q) => q.eq("scoreId", score._id))
+        .collect();
+      for (const row of presence) {
+        await ctx.db.delete(row._id);
+      }
       await ctx.db.delete(score._id);
     }
     await ctx.db.delete(gameId);

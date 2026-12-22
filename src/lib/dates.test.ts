@@ -28,14 +28,14 @@ describe("date formatting", () => {
 
 describe("America/New_York calendar helpers", () => {
   it("uses ET for todayDate, not UTC, around a UTC-midnight edge", () => {
-    // 2024-01-15 02:30 UTC = still Jan 14 evening in ET (EST, UTC-5).
+
     const jan14EveningEt = Date.UTC(2024, 0, 15, 2, 30, 0);
     expect(todayDateInTimeZone(jan14EveningEt)).toBe("2024-01-14");
     expect(calendarDateInTimeZone(jan14EveningEt, "UTC")).toBe("2024-01-15");
   });
 
   it("maps wall midnight ET to the correct UTC instant (EST)", () => {
-    // Jan 15 2024 midnight EST = 05:00 UTC.
+
     expect(midnightEtMs("2024-01-15")).toBe(Date.UTC(2024, 0, 15, 5, 0, 0));
     expect(calendarDateInTimeZone(midnightEtMs("2024-01-15"))).toBe(
       "2024-01-15",
@@ -47,14 +47,13 @@ describe("America/New_York calendar helpers", () => {
   });
 
   it("handles DST spring-forward (2024-03-10) midnight and noon ET", () => {
-    // Before 2am clocks jump; midnight EDT does not exist as a skipped hour —
-    // midnight still lands on EST (UTC-5) that morning, then noon is EDT (UTC-4).
+
     const midnight = midnightEtMs("2024-03-10");
     const noon = noonEtMs("2024-03-10");
     expect(calendarDateInTimeZone(midnight)).toBe("2024-03-10");
     expect(calendarDateInTimeZone(noon)).toBe("2024-03-10");
-    expect(midnight).toBe(Date.UTC(2024, 2, 10, 5, 0, 0)); // EST
-    expect(noon).toBe(Date.UTC(2024, 2, 10, 16, 0, 0)); // EDT
+    expect(midnight).toBe(Date.UTC(2024, 2, 10, 5, 0, 0));
+    expect(noon).toBe(Date.UTC(2024, 2, 10, 16, 0, 0));
   });
 
   it("handles DST fall-back (2024-11-03) midnight and noon ET", () => {
@@ -62,7 +61,7 @@ describe("America/New_York calendar helpers", () => {
     const noon = noonEtMs("2024-11-03");
     expect(calendarDateInTimeZone(midnight)).toBe("2024-11-03");
     expect(calendarDateInTimeZone(noon)).toBe("2024-11-03");
-    // Nov 3 2024 midnight is still EDT (UTC-4); noon is EST (UTC-5).
+
     expect(midnight).toBe(Date.UTC(2024, 10, 3, 4, 0, 0));
     expect(noon).toBe(Date.UTC(2024, 10, 3, 17, 0, 0));
   });

@@ -7,7 +7,6 @@ type Props = {
   tone?: "info" | "error";
 };
 
-/** Full-page status used for loading / config / connection messages. */
 export function StatusPage({ title, children, tone = "info" }: Props) {
   return (
     <div className="page status-page">

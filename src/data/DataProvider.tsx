@@ -22,12 +22,11 @@ export type DataApi = {
   addPlayer: (name: string, color?: string) => Promise<string>;
   updatePlayer: (playerId: string, patch: PlayerPatch) => Promise<void>;
   deletePlayer: (playerId: string) => Promise<void>;
-  /** Center-cropped blob already prepared by the UI. */
+
   uploadPlayerPhoto: (playerId: string, blob: Blob) => Promise<void>;
   createScore: (input: ScoreInput) => Promise<string>;
-  updateScore: (scoreId: string, input: ScoreInput) => Promise<void>;
   deleteScore: (scoreId: string) => Promise<void>;
-  /** Patch one cell from the latest document (multi-device safe). */
+
   setScoreComponent: (
     scoreId: string,
     playerId: string,
@@ -61,7 +60,7 @@ function useLocalSnapshot() {
   }, []);
 
   const getSnapshot = useCallback(() => {
-    // Stringify so useSyncExternalStore sees a new snapshot when data changes.
+
     return JSON.stringify({
       games: localApi.listGames(),
       players: localApi.listPlayers(),
@@ -77,10 +76,6 @@ function useLocalSnapshot() {
   };
 }
 
-/**
- * Local demo provider (localStorage). Used when VITE_CONVEX_URL is not set.
- * Swap to Convex hooks in ConvexDataProvider once the project is linked.
- */
 export function LocalDataProvider({ children }: { children: ReactNode }) {
   const snap = useLocalSnapshot();
 
@@ -100,8 +95,6 @@ export function LocalDataProvider({ children }: { children: ReactNode }) {
       uploadPlayerPhoto: async (playerId, blob) =>
         localApi.uploadPlayerPhoto(playerId, blob),
       createScore: async (input) => localApi.createScore(input),
-      updateScore: async (scoreId, input) =>
-        localApi.updateScore(scoreId, input),
       deleteScore: async (scoreId) => localApi.deleteScore(scoreId),
       setScoreComponent: async (scoreId, playerId, component, value) =>
         localApi.setScoreComponent(scoreId, playerId, component, value),

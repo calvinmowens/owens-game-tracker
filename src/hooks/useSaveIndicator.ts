@@ -2,15 +2,10 @@ import { useEffect, useRef, useState } from "react";
 
 export type SaveIndicatorLabel = "Saved" | "Saving...";
 
-/** Delay before showing Saving… so brief queued writes do not flicker. */
 export const SAVE_INDICATOR_SHOW_DELAY_MS = 180;
-/** Keep Saving… visible at least this long once shown. */
+
 export const SAVE_INDICATOR_MIN_SAVING_MS = 400;
 
-/**
- * Debounced Saved / Saving... label from a busy flag (cell writes + other
- * in-flight score mutations).
- */
 export function useSaveIndicator(busy: boolean): SaveIndicatorLabel {
   const [label, setLabel] = useState<SaveIndicatorLabel>("Saved");
   const showTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -70,7 +65,6 @@ export function useSaveIndicator(busy: boolean): SaveIndicatorLabel {
   return label;
 }
 
-/** Format the presence suffix for the save status line. */
 export function formatOtherPlayersActive(count: number): string {
   if (count <= 0) return "";
   if (count === 1) return " · 1 other player active";

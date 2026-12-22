@@ -1,6 +1,4 @@
-/**
- * Historical JSON + importKey rules — no Convex, no network.
- */
+
 
 import { computeTotal } from "./scoring";
 
@@ -28,7 +26,6 @@ export type HistoricalBatchFile = {
   games: HistoricalGame[];
 };
 
-/** Skip rows whose importKey already exists (reruns must not duplicate). */
 export function partitionByImportKey<T extends { importKey: string }>(
   items: T[],
   existingKeys: Iterable<string>,
@@ -62,11 +59,6 @@ function scoresAreNumeric(scores: Record<string, number>): boolean {
   return Object.values(scores).every((v) => typeof v === "number" && Number.isFinite(v));
 }
 
-/**
- * Structural checks for a parsed historical batch.
- * Does not assume specific scoring-line names — totals are a sum of whatever
- * keys are present.
- */
 export function validateHistoricalBatch(
   batch: HistoricalBatchFile,
 ): HistoricalIssue[] {

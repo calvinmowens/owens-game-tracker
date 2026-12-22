@@ -351,27 +351,6 @@ a {
   cursor: not-allowed;
 }
 
-.btn-danger-text {
-  background: none;
-  border: none;
-  color: var(--red);
-  font-weight: 650;
-  cursor: pointer;
-  padding: 0;
-}
-
-.delete-confirm-row {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  width: 100%;
-  padding: 8px 0;
-  color: var(--red);
-  font-weight: 650;
-}
-
-/* Resume-draft sheet from Games (mobile-first). */
 .modal-root {
   position: fixed;
   inset: 0;
@@ -483,7 +462,6 @@ a {
   background: #fff;
 }
 
-/* Give select carets room from the right edge (native caret sits flush). */
 .field select {
   appearance: none;
   -webkit-appearance: none;
@@ -690,7 +668,6 @@ a {
 }
 
 .history-actions,
-.confirm-row,
 .manage-actions {
   display: flex;
   gap: 14px;
@@ -804,7 +781,6 @@ a {
 .chart-wrap {
   width: 100%;
   min-height: 220px;
-  /* Same as #root: block double-tap zoom without breaking Recharts tap/pan. */
   touch-action: manipulation;
 }
 
@@ -1078,7 +1054,6 @@ a {
   border-radius: 8px;
   padding: 10px 12px;
   background: #fff;
-  /* Kill any residual spinner UI if a browser coerces the field */
   appearance: textfield;
   -moz-appearance: textfield;
 }
@@ -1100,7 +1075,6 @@ a {
 
 .game-row--button {
   width: 100%;
-  /* Keep .game-row card chrome (border + elevated background). */
   text-align: left;
   cursor: pointer;
   font: inherit;
@@ -1110,7 +1084,6 @@ a {
   gap: 12px;
 }
 
-/* In-progress row: same card chrome as New Game, with a trailing action. */
 .game-row--split {
   display: flex;
   align-items: center;

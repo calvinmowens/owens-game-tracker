@@ -1,15 +1,10 @@
 import { v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 
-/** Clients heartbeat about this often. */
 export const PRESENCE_HEARTBEAT_MS = 12_000;
-/** Sessions older than this are inactive (and pruned opportunistically). */
+
 export const PRESENCE_STALE_MS = 30_000;
 
-/**
- * Upsert this device's presence for a score. Only touches `scorePresence`.
- * Also drops stale rows for the same score so the table stays small.
- */
 export const heartbeat = mutation({
   args: {
     scoreId: v.id("scores"),
@@ -49,7 +44,6 @@ export const heartbeat = mutation({
   },
 });
 
-/** Remove this device from the score screen (best-effort on unmount). */
 export const leave = mutation({
   args: {
     scoreId: v.id("scores"),
@@ -66,10 +60,6 @@ export const leave = mutation({
   },
 });
 
-/**
- * Active session ids for a score (heartbeat within PRESENCE_STALE_MS).
- * Reactive: only this query refires when presence rows change — not scores.*.
- */
 export const listActive = query({
   args: {
     scoreId: v.id("scores"),

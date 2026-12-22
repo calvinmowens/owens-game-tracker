@@ -50,3 +50,38 @@ describe("localStore per-cell score writes", () => {
     );
   });
 });
+
+describe("localStore player delete", () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
+  it("refuses to delete a player who still appears on a score", () => {
+    const game = localApi.listGames()[0]!;
+    const player = localApi.listPlayers()[0]!;
+    localApi.createScore({
+      gameId: game._id,
+      playedAt: Date.now(),
+      status: "completed",
+      entries: [
+        {
+          playerId: player._id,
+          componentScores: Object.fromEntries(
+            game.components.map((c) => [c, 1]),
+          ),
+        },
+      ],
+    });
+
+    expect(() => localApi.deletePlayer(player._id)).toThrow(
+      "Player still appears on a score",
+    );
+    expect(localApi.listPlayers().some((p) => p._id === player._id)).toBe(true);
+  });
+
+  it("deletes a player who is not on any score", () => {
+    const id = localApi.addPlayer("Guest");
+    localApi.deletePlayer(id);
+    expect(localApi.listPlayers().some((p) => p._id === id)).toBe(false);
+  });
+});

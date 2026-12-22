@@ -1,6 +1,5 @@
 import type { GameInput } from "../data/types";
 
-/** Normalize manage-games form values before create/update. */
 export function prepareGameInput(form: GameInput): GameInput | null {
   const components = form.components.map((c) => c.trim()).filter(Boolean);
 
