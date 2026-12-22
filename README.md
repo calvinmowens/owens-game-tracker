@@ -80,6 +80,19 @@ npm run preview    # serve dist/
 
    `seed:seedAll` upserts games (accent colors, avg play times) and default Calvin/Jenna photos by name — it does **not** wipe scores, overwrite a player's chosen analytics `color`, or replace a custom uploaded photo (`photoStorageId`).
 
+### If `npx convex deploy` fails on “extra field `importKey`”
+
+Historical imports store an optional `importKey` on each `scores` row (see [`docs/historical-import.md`](./docs/historical-import.md)). Convex refuses to deploy when production documents contain a field that is not declared on the table schema.
+
+**Fix:** deploy from `main` (or any branch whose `convex/schema.ts` declares `importKey`, `startedAt`, and `status` as optional on `scores`). After merge:
+
+```bash
+npm test
+npx convex deploy --yes
+```
+
+That push is backward compatible — it only adds optional fields and indexes; existing score rows are unchanged. Vercel builds with `CONVEX_DEPLOY_KEY` run the same deploy via `npm run build:vercel`.
+
 ## App map
 
 - **Log** — game list with glyph icons, avg play time, player count; in-progress drafts on top; settings cog → Manage games.

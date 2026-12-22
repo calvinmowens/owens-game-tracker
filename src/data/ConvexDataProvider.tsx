@@ -74,6 +74,7 @@ function asScore(doc: {
   winnerIds: Id<"players">[];
   notes?: string;
   status?: "in_progress" | "completed";
+  importKey?: string;
 }): Score {
   return {
     _id: doc._id,
@@ -89,6 +90,7 @@ function asScore(doc: {
     winnerIds: doc.winnerIds.map(String),
     notes: doc.notes,
     status: doc.status,
+    importKey: doc.importKey,
   };
 }
 

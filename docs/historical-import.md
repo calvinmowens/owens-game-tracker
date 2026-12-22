@@ -36,11 +36,14 @@ Each imported score stores an `importKey` (e.g. `hand-and-foot-1:42`). Rerunning
 
 3. **Confirm** leftover dates (if any) with the user. Re-parse or edit the JSON if needed.
 
-4. **Deploy** schema/functions (includes `importKey` + `importHistorical`):
+4. **Deploy** schema/functions (includes optional `importKey`, `startedAt`, and `importHistorical`). Production **must** have this schema before import — and if rows were imported earlier while prod schema lagged, the next deploy still needs these optional fields or Convex will reject documents with `importKey`:
 
    ```bash
+   npm test
    npx convex deploy --yes
    ```
+
+   After merging schema fixes to `main`, run the same deploy once from your machine or rely on Vercel (`CONVEX_DEPLOY_KEY` + `npm run build:vercel`).
 
 5. **Import** (prod example):
 
