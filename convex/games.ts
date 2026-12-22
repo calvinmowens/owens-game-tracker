@@ -1,5 +1,9 @@
 import { v } from "convex/values";
 import { mutation, query } from "./_generated/server";
+import {
+  buildGameUpdatePatch,
+  tiebreakerForInsert,
+} from "./gameUpdatePatch";
 
 export const list = query({
   args: {},
@@ -30,9 +34,10 @@ export const create = mutation({
   },
   handler: async (ctx, args) => {
     const { tiebreakerComponent, ...rest } = args;
+    const tb = tiebreakerForInsert(rest.components, tiebreakerComponent);
     return await ctx.db.insert("games", {
       ...rest,
-      ...(tiebreakerComponent ? { tiebreakerComponent } : {}),
+      ...(tb ? { tiebreakerComponent: tb } : {}),
     });
   },
 });
@@ -57,15 +62,7 @@ export const update = mutation({
   handler: async (ctx, { gameId, ...patch }) => {
     const existing = await ctx.db.get(gameId);
     if (!existing) throw new Error("Game not found");
-    const unsetTiebreaker = patch.tiebreakerComponent === null;
-    const cleaned = Object.fromEntries(
-      Object.entries(patch).filter(
-        ([, value]) => value !== undefined && value !== null,
-      ),
-    ) as Record<string, unknown>;
-    if (unsetTiebreaker) {
-      cleaned.tiebreakerComponent = undefined;
-    }
+    const cleaned = buildGameUpdatePatch(existing, patch);
     await ctx.db.patch(gameId, cleaned);
   },
 });
