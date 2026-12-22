@@ -8,7 +8,14 @@ import { defaultPlayerColor } from "../lib/playerColor";
 import { sortPlayersByDisplayOrder } from "../lib/playerOrder";
 import { computeTotal, computeWinners, finalizeScore } from "../lib/scoring";
 import { FALLBACK_GAME_ART, SEED_GAMES, SEED_PLAYERS } from "./seedGames";
-import type { Game, GameInput, Player, Score, ScoreInput } from "./types";
+import type {
+  Game,
+  GameInput,
+  GameUpdateInput,
+  Player,
+  Score,
+  ScoreInput,
+} from "./types";
 
 /** Bump when seed catalog/art/status changes so demo mode reloads starter data. */
 const STORAGE_KEY = "game-score-tracker:v5-player-colors";
@@ -67,6 +74,19 @@ function migrateHandFoot(db: Db): Db {
   return db;
 }
 
+function migrateTiebreaker(db: Db): Db {
+  let changed = false;
+  for (const game of db.games) {
+    if (game.name !== "7 Wonders Duel") continue;
+    if (game.tiebreakerComponent) continue;
+    if (!game.components.includes("Blue cards")) continue;
+    game.tiebreakerComponent = "Blue cards";
+    changed = true;
+  }
+  if (changed) save(db);
+  return db;
+}
+
 function migratePlayerOrder(db: Db): Db {
   const sorted = sortPlayersByDisplayOrder(db.players);
   const changed = sorted.some((p, i) => p._id !== db.players[i]?._id);
@@ -85,7 +105,9 @@ function load(): Db {
       save(seeded);
       return seeded;
     }
-    return migratePlayerOrder(migrateHandFoot(JSON.parse(raw) as Db));
+    return migratePlayerOrder(
+      migrateTiebreaker(migrateHandFoot(JSON.parse(raw) as Db)),
+    );
   } catch {
     const seeded = defaultDb();
     save(seeded);
@@ -137,11 +159,18 @@ export const localApi = {
     return game._id;
   },
 
-  updateGame(gameId: string, input: Partial<GameInput>): void {
+  updateGame(gameId: string, input: GameUpdateInput): void {
     const db = load();
     const idx = db.games.findIndex((g) => g._id === gameId);
     if (idx < 0) throw new Error("Game not found");
-    db.games[idx] = { ...db.games[idx], ...input };
+    const { tiebreakerComponent, ...rest } = input;
+    const next = { ...db.games[idx], ...rest };
+    if (tiebreakerComponent === null) {
+      delete next.tiebreakerComponent;
+    } else if (tiebreakerComponent !== undefined) {
+      next.tiebreakerComponent = tiebreakerComponent;
+    }
+    db.games[idx] = next;
     save(db);
     notify();
   },
@@ -212,6 +241,7 @@ export const localApi = {
       input.entries,
       game.winnerRule,
       game.components,
+      game.tiebreakerComponent,
     );
 
     const score: Score = {
@@ -241,6 +271,7 @@ export const localApi = {
       input.entries,
       game.winnerRule,
       game.components,
+      game.tiebreakerComponent,
     );
 
     db.scores[idx] = {
@@ -296,7 +327,11 @@ export const localApi = {
       };
     });
     if (!found) throw new Error("Player is not in this score");
-    score.winnerIds = computeWinners(score.entries, game.winnerRule);
+    score.winnerIds = computeWinners(
+      score.entries,
+      game.winnerRule,
+      game.tiebreakerComponent,
+    );
     save(db);
     notify();
   },
@@ -324,7 +359,11 @@ export const localApi = {
         instantVictory: entry.playerId === playerId ? label : null,
       };
     });
-    score.winnerIds = computeWinners(score.entries, game.winnerRule);
+    score.winnerIds = computeWinners(
+      score.entries,
+      game.winnerRule,
+      game.tiebreakerComponent,
+    );
     save(db);
     notify();
   },
@@ -382,7 +421,11 @@ export const localApi = {
         total: computeTotal(componentScores, game.components),
       };
     });
-    score.winnerIds = computeWinners(score.entries, game.winnerRule);
+    score.winnerIds = computeWinners(
+      score.entries,
+      game.winnerRule,
+      game.tiebreakerComponent,
+    );
     save(db);
     notify();
   },
