@@ -7,7 +7,14 @@ import {
   type ReactNode,
 } from "react";
 import { localApi, subscribeLocal } from "./localStore";
-import type { Game, GameInput, Player, Score, ScoreInput } from "./types";
+import type {
+  Game,
+  GameInput,
+  GameUpdateInput,
+  Player,
+  Score,
+  ScoreInput,
+} from "./types";
 
 export type PlayerPatch = Partial<Pick<Player, "name" | "photoUrl" | "color">>;
 
@@ -17,7 +24,7 @@ export type DataApi = {
   players: Player[];
   scores: Score[];
   createGame: (input: GameInput) => Promise<string>;
-  updateGame: (gameId: string, input: Partial<GameInput>) => Promise<void>;
+  updateGame: (gameId: string, input: GameUpdateInput) => Promise<void>;
   deleteGame: (gameId: string) => Promise<void>;
   addPlayer: (name: string, color?: string) => Promise<string>;
   updatePlayer: (playerId: string, patch: PlayerPatch) => Promise<void>;

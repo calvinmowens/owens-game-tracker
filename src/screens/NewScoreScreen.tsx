@@ -30,6 +30,7 @@ import {
   IN_PROGRESS_DELETE_DESCRIPTION,
   inProgressDeleteDialogTitle,
 } from "../lib/inProgressDeleteDialog";
+import { DEFAULT_HOUSEHOLD_PLAYER_NAMES } from "../lib/playerOrder";
 import { finalizeScore } from "../lib/scoring";
 import type { ScoreValues } from "../lib/scoreCellSync";
 
@@ -52,7 +53,7 @@ export function NewScoreScreen() {
   const game = games.find((g) => g._id === gameId);
 
   const defaults = useMemo(() => {
-    const named = ["Calvin", "Jenna"]
+    const named = [...DEFAULT_HOUSEHOLD_PLAYER_NAMES]
       .map((n) => players.find((p) => p.name === n)?._id)
       .filter(Boolean) as string[];
     if (named.length >= 2) {
@@ -205,6 +206,7 @@ export function NewScoreScreen() {
       })),
       game.winnerRule,
       game.components,
+      game.tiebreakerComponent,
     );
   }, [game, selected, displayValues, instantByPlayer]);
 

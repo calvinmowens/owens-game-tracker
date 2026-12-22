@@ -69,6 +69,7 @@ export const SEED_GAMES: GameInput[] = (
       minPlayers: 2,
       maxPlayers: 2,
       winnerRule: "highest",
+      tiebreakerComponent: "Blue cards",
       notes:
         "Civilian endgame. Coins VP = 1 per 3 coins. Military 0/2/5/10 by Conflict pawn. Blue VP breaks ties. Military or Science victory ends the game early.",
     },
@@ -224,13 +225,13 @@ export const SEED_GAMES: GameInput[] = (
 
 export const SEED_PLAYERS = [
   {
-    name: "Calvin",
-    color: "#1a1a1a",
-    photoUrl: DEFAULT_PLAYER_PHOTOS.Calvin,
-  },
-  {
     name: "Jenna",
     color: "#2d6a4f",
     photoUrl: DEFAULT_PLAYER_PHOTOS.Jenna,
+  },
+  {
+    name: "Calvin",
+    color: "#1a1a1a",
+    photoUrl: DEFAULT_PLAYER_PHOTOS.Calvin,
   },
 ] as const;

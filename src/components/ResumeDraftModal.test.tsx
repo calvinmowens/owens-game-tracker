@@ -14,8 +14,8 @@ const game: Game = {
 };
 
 const players: Player[] = [
-  { _id: "c", name: "Calvin" },
   { _id: "j", name: "Jenna" },
+  { _id: "c", name: "Calvin" },
 ];
 
 const draft: Score = {
@@ -48,7 +48,7 @@ describe("ResumeDraftModal", () => {
 
     expect(screen.getByRole("dialog")).toBeTruthy();
     expect(screen.getByText(/Resume Hand & Foot/)).toBeTruthy();
-    expect(screen.getByText(/Calvin, Jenna/)).toBeTruthy();
+    expect(screen.getByText(/Jenna, Calvin/)).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: "Resume game" }));
     expect(onResume).toHaveBeenCalledTimes(1);

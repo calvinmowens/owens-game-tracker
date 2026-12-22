@@ -5,6 +5,7 @@ import {
   remapEntryComponentScores,
 } from "./componentKeys";
 import { mutation, query } from "./_generated/server";
+import { computeWinnerIds } from "./winners";
 
 /** Newest first: ET calendar date, then startedAt (or playedAt fallback). */
 function compareScoresByDatetime(
@@ -43,27 +44,6 @@ function sumComponents(
     (sum, name) => sum + (Number(scores[name]) || 0),
     0,
   );
-}
-
-function winners(
-  entries: Array<{
-    playerId: Id<"players">;
-    total: number;
-    instantVictory?: string | null;
-  }>,
-  rule: "highest" | "lowest",
-): Id<"players">[] {
-  if (entries.length === 0) return [];
-  const instant = entries.filter(
-    (e) => typeof e.instantVictory === "string" && e.instantVictory.length > 0,
-  );
-  if (instant.length > 0) return instant.map((e) => e.playerId);
-
-  const target =
-    rule === "lowest"
-      ? Math.min(...entries.map((e) => e.total))
-      : Math.max(...entries.map((e) => e.total));
-  return entries.filter((e) => e.total === target).map((e) => e.playerId);
 }
 
 const entryValidator = v.object({
@@ -140,7 +120,11 @@ export const create = mutation({
       playedAt: args.playedAt,
       startedAt: args.startedAt ?? Date.now(),
       entries,
-      winnerIds: winners(entries, game.winnerRule),
+      winnerIds: computeWinnerIds(
+        entries,
+        game.winnerRule,
+        game.tiebreakerComponent,
+      ),
       notes: args.notes,
       status: args.status ?? "completed",
     });
@@ -181,7 +165,11 @@ export const update = mutation({
       playedAt: args.playedAt,
       ...(args.startedAt !== undefined ? { startedAt: args.startedAt } : {}),
       entries,
-      winnerIds: winners(entries, game.winnerRule),
+      winnerIds: computeWinnerIds(
+        entries,
+        game.winnerRule,
+        game.tiebreakerComponent,
+      ),
       notes: args.notes,
       status: args.status ?? existing.status ?? "completed",
     });
@@ -242,7 +230,11 @@ export const setComponentScore = mutation({
 
     await ctx.db.patch(args.scoreId, {
       entries,
-      winnerIds: winners(entries, game.winnerRule),
+      winnerIds: computeWinnerIds(
+        entries,
+        game.winnerRule,
+        game.tiebreakerComponent,
+      ),
     });
   },
 });
@@ -276,7 +268,11 @@ export const setInstantVictory = mutation({
 
     await ctx.db.patch(args.scoreId, {
       entries,
-      winnerIds: winners(entries, game.winnerRule),
+      winnerIds: computeWinnerIds(
+        entries,
+        game.winnerRule,
+        game.tiebreakerComponent,
+      ),
     });
   },
 });
@@ -363,7 +359,11 @@ export const setPlayers = mutation({
 
     await ctx.db.patch(args.scoreId, {
       entries,
-      winnerIds: winners(entries, game.winnerRule),
+      winnerIds: computeWinnerIds(
+        entries,
+        game.winnerRule,
+        game.tiebreakerComponent,
+      ),
     });
   },
 });

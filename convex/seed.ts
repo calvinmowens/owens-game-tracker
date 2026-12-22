@@ -11,8 +11,8 @@ import { mutation } from "./_generated/server";
  * Run: `npx convex run seed:seedAll` (dev) or `… --prod` (production).
  */
 const PLAYERS = [
-  { name: "Calvin", color: "#1a1a1a", photoUrl: "/players/calvin.jpg" },
   { name: "Jenna", color: "#2d6a4f", photoUrl: "/players/jenna.jpg" },
+  { name: "Calvin", color: "#1a1a1a", photoUrl: "/players/calvin.jpg" },
 ];
 
 const SEED_PHOTO_PREFIX = "/players/";
@@ -37,6 +37,7 @@ const GAMES = [
     minPlayers: 2,
     maxPlayers: 2,
     winnerRule: "highest" as const,
+    tiebreakerComponent: "Blue cards",
     notes:
       "Civilian endgame. Coins VP = 1 per 3 coins. Military 0/2/5/10. Blue breaks ties.",
   },
@@ -279,6 +280,7 @@ export const seedAll = mutation({
         minPlayers: game.minPlayers,
         maxPlayers: game.maxPlayers,
         winnerRule: game.winnerRule,
+        tiebreakerComponent: game.tiebreakerComponent,
         notes: game.notes,
       });
       updated += 1;

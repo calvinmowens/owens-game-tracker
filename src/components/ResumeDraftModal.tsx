@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef } from "react";
 import type { Game, Player, Score } from "../data/types";
 import { formatDraftStarted } from "../lib/dates";
+import { sortByPlayerDisplayOrder } from "../lib/playerOrder";
 
 type Props = {
   game: Game;
@@ -12,7 +13,10 @@ type Props = {
 };
 
 function draftSubtitle(draft: Score, players: Player[]): string {
-  const names = draft.entries
+  const ordered = sortByPlayerDisplayOrder(draft.entries, (e) =>
+    players.find((p) => p._id === e.playerId)?.name,
+  );
+  const names = ordered
     .map((e) => players.find((p) => p._id === e.playerId)?.name)
     .filter(Boolean)
     .join(", ");
