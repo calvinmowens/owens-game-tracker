@@ -78,7 +78,9 @@ npm run preview    # serve dist/
    npx convex run seed:seedAll --prod
    ```
 
-   `seed:seedAll` upserts games (accent colors, avg play times) and default Calvin/Jenna photos by name — it does **not** wipe scores, overwrite a player's chosen analytics `color`, or replace a custom uploaded photo (`photoStorageId`).
+   `seed:seedAll` upserts games (accent colors, avg play times, tiebreaker lines like 7WD **Blue cards**) and default Calvin/Jenna photos by name — it does **not** wipe scores, overwrite a player's chosen analytics `color`, or replace a custom uploaded photo (`photoStorageId`).
+
+   After tiebreaker-related Convex changes, also run once (prod or dev): `npx convex run scores:recomputeStoredWinners --prod` to patch stored `winnerIds` on completed plays. Queries already recompute winners on read, so Log/Analytics correct immediately after deploy.
 
 ## App map
 

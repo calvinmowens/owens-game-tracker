@@ -87,6 +87,33 @@ function migrateTiebreaker(db: Db): Db {
   return db;
 }
 
+function winnerIdsMatch(a: string[], b: string[]): boolean {
+  if (a.length !== b.length) return false;
+  const sa = [...a].sort();
+  const sb = [...b].sort();
+  return sa.every((id, i) => id === sb[i]);
+}
+
+/** Refresh stored winnerIds when game tiebreaker settings change. */
+function migrateStoredWinners(db: Db): Db {
+  let changed = false;
+  for (const score of db.scores) {
+    const game = db.games.find((g) => g._id === score.gameId);
+    if (!game) continue;
+    const next = computeWinners(
+      score.entries,
+      game.winnerRule,
+      game.tiebreakerComponent,
+    );
+    if (!winnerIdsMatch(score.winnerIds, next)) {
+      score.winnerIds = next;
+      changed = true;
+    }
+  }
+  if (changed) save(db);
+  return db;
+}
+
 function migratePlayerOrder(db: Db): Db {
   const sorted = sortPlayersByDisplayOrder(db.players);
   const changed = sorted.some((p, i) => p._id !== db.players[i]?._id);
@@ -106,7 +133,9 @@ function load(): Db {
       return seeded;
     }
     return migratePlayerOrder(
-      migrateTiebreaker(migrateHandFoot(JSON.parse(raw) as Db)),
+      migrateStoredWinners(
+        migrateTiebreaker(migrateHandFoot(JSON.parse(raw) as Db)),
+      ),
     );
   } catch {
     const seeded = defaultDb();

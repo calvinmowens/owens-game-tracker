@@ -194,4 +194,43 @@ describe("finalizeScore", () => {
     ]);
     expect(totals[0].total).toBe(3);
   });
+
+  it("7 Wonders Duel: Blue cards breaks a tied civilian total", () => {
+    const duel = SEED_GAMES.find((g) => g.name === "7 Wonders Duel");
+    expect(duel?.tiebreakerComponent).toBe("Blue cards");
+
+    const calvin = {
+      "Blue cards": 36,
+      "Green cards": 18,
+      "Yellow cards": 12,
+      "Purple cards": 8,
+      "Progress tokens": 6,
+      Wonders: 10,
+      "Coins (VP)": 4,
+      Military: 6,
+    };
+    const jenna = {
+      "Blue cards": 28,
+      "Green cards": 22,
+      "Yellow cards": 14,
+      "Purple cards": 10,
+      "Progress tokens": 6,
+      Wonders: 10,
+      "Coins (VP)": 4,
+      Military: 6,
+    };
+    expect(computeTotal(calvin, duel!.components)).toBe(100);
+    expect(computeTotal(jenna, duel!.components)).toBe(100);
+
+    const result = finalizeScore(
+      [
+        { playerId: "calvin", componentScores: calvin },
+        { playerId: "jenna", componentScores: jenna },
+      ],
+      duel!.winnerRule,
+      duel!.components,
+      duel!.tiebreakerComponent,
+    );
+    expect(result.winnerIds).toEqual(["calvin"]);
+  });
 });

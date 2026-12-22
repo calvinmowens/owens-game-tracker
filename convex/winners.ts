@@ -52,3 +52,16 @@ export function computeWinnerIds(
   );
   return byTiebreaker.map((e) => e.playerId);
 }
+
+/** Order-insensitive equality for winner id lists. */
+export function sameWinnerIds(
+  a: readonly Id<"players">[],
+  b: readonly Id<"players">[],
+): boolean {
+  if (a.length !== b.length) return false;
+  const sortIds = (ids: readonly Id<"players">[]) =>
+    [...ids].map(String).sort();
+  const sa = sortIds(a);
+  const sb = sortIds(b);
+  return sa.every((id, i) => id === sb[i]);
+}
