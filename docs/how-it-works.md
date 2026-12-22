@@ -69,7 +69,7 @@ Screens call `useData()` for games/players/scores. That hook is the only place U
 
 Defined in `convex/schema.ts`:
 
-- **`games`** — name, optional art, ordered `components` (score lines), min/max players, `winnerRule` (`highest` | `lowest`), optional `tiebreakerComponent` (one component name).
+- **`games`** — name, optional art, ordered `components` (score lines), min/max players, `winnerRule` (`highest` | `lowest`).
 - **`players`** — name, optional photo URL / Convex storage id. Seed Calvin & Jenna.
 - **`scores`** — one play: `gameId`, `playedAt`, optional hidden `startedAt` (epoch ms), `entries[]` (per player: component map + total), `winnerIds[]`.
 - **`scorePresence`** — who is on a score screen right now (`scoreId` + anonymous `sessionId` + `lastSeenAt`). Heartbeats only; never patches the score document.
@@ -116,9 +116,7 @@ await createScore({ gameId, playedAt, entries }); // mutation
 
 `main.tsx` already branches on `VITE_CONVEX_URL`. After `npx convex dev` + `npx convex run seed:seedAll`, refresh the app — no manual provider edits required.
 
-Keeping the pure math in `src/lib/scoring.ts` (totals + winners) and mirroring winner logic in `convex/winners.ts` keeps the client preview and Convex saves aligned. When **totals tie**, an optional per-game **`tiebreakerComponent`** picks the winner using the same `winnerRule` (higher blue VP wins on a highest game; lower last-round score on a lowest game). If the tiebreaker line ties too, **both players stay winners** (shared win on the score screen; analytics treats ties like today — no sole-win streak credit). Seed **7 Wonders Duel** uses **Blue cards**; other games default to no tiebreaker until you set one under **Settings → Manage games**.
-
-**Stored winners:** `scores.list` / `scores.get` **recompute `winnerIds` on read** from entries plus the game’s current tiebreaker (so Log/Analytics fix immediately after deploy). Submitting a draft (`setStatus` → `completed`) also refreshes `winnerIds`. To persist fixes for offline consumers, run once: `npx convex run scores:recomputeStoredWinners` (and `seed:seedAll` if prod 7WD is missing `tiebreakerComponent`).
+Keeping the pure math in `src/lib/scoring.ts` means Convex mutations and the local store share one definition of “total” and “winner.”
 
 **Game icons:** default is custom glyph PNGs (`GAME_ICON_STYLE = 'glyph'` in `src/data/artConfig.ts`) under `public/games/icons/` — white glyphs on solid color squares, with accents sampled from those backgrounds. UUID originals stay in `public/games/icons/source/`. Lookup uses the catalog title (`canonicalGameName`); legacy Convex name `Oasis` maps to `Desperate Oasis` so the palm glyph still loads before/without a re-seed rename. Custom games without a glyph fall back to initials. Flip the same flag to `'initials'` or `'cover'` for the older looks; cover pixelation is `USE_PIXELATED_ART`. Mapping and credits: `docs/art-credits.md` and `public/games/icons/README.md`. `seed:seedAll` renames `Oasis` → `Desperate Oasis` when the new title is not already present.
 
@@ -187,7 +185,7 @@ GitHub also runs `npm test` on every push (see `.github/workflows/test.yml`) so 
 | Group | What it watches for |
 |------|---------------------|
 | **Score totals** | Each scoring line (and each round) adds up to the game total. |
-| **Winners and ties** | Highest or lowest total wins (`winnerRule`; Five Crowns is `lowest`); optional `tiebreakerComponent` breaks total ties using the same rule; if that line ties too, both players win; instant victories (like 7 Wonders Duel) beat points. Score-trend z-scores stay raw total vs the game mean (not flipped for lowest-wins). |
+| **Winners and ties** | Highest or lowest score wins (`winnerRule`; Five Crowns is `lowest`); a tie lists both players; instant victories (like 7 Wonders Duel) beat points. Score-trend z-scores stay raw total vs the game mean (not flipped for lowest-wins). |
 | **Win streaks** | Current streak and high streak, including when you filter to one game or a date range. |
 | **Analytics** | Picking a game or a date range changes which plays count toward wins, win rate, and head-to-head. |
 | **Score trend (z-scores)** | Each game’s player totals get a mean and population SD; a point is `(score − mean) / SD`. Fewer than two plays of a game, or zero SD, maps to 0. Mixing Catan with Hand & Foot should not blow the axis. A rolling average of the last 8 of a player’s games (skipping games they sat out) is the trend line. Readout picks the nearest x-axis slot (`nearestTrendRowAtX`) on hover, tap, or touch drag/release. |
