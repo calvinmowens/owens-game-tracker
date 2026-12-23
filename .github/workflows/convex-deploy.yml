@@ -1,0 +1,47 @@
+name: Deploy Convex production
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: convex-production-deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - name: Keep production schema compatibility
+        run: |
+          grep -q 'importKey: v.optional(v.string())' convex/schema.ts
+          grep -q '.index("by_importKey", \["importKey"\])' convex/schema.ts
+          grep -q 'tiebreakerComponents: v.optional(v.array(v.string()))' convex/schema.ts
+          grep -q 'tiebreakerComponent: v.optional(v.string())' convex/schema.ts
+      - name: Require CONVEX_DEPLOY_KEY
+        env:
+          CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY }}
+        run: |
+          if [ -z "${CONVEX_DEPLOY_KEY}" ]; then
+            echo "Missing GitHub Actions secret CONVEX_DEPLOY_KEY."
+            echo "Create a production deploy key in Convex Dashboard → Settings → Deploy Keys"
+            echo "with deployment:deploy, then add it as repository secret CONVEX_DEPLOY_KEY."
+            echo "Do not paste the key into chat or commit it."
+            exit 1
+          fi
+      - name: Deploy Convex production
+        env:
+          CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY }}
+        run: npx convex deploy --yes

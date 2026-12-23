@@ -59,23 +59,28 @@ npm run verify:live-score-cells  # concurrent live-cell scoring (TLA+ / TLC)
 npm run preview    # serve dist/
 ```
 
-## Deploy to Vercel
+## Deploy
+
+Vercel publishes the frontend on every push. Production Convex (`clean-curlew-421`) is published by GitHub Actions on push to `main`.
 
 1. Import `calvinmowens/owens-game-tracker` in Vercel (framework: Vite, output `dist`).
-2. Environment variables (Production), then **Redeploy** after any change:
+2. Vercel environment variables (Production), then **Redeploy** after any change:
 
    | Name | Value |
    |------|-------|
    | `VITE_CONVEX_URL` | `https://clean-curlew-421.convex.cloud` (production) |
    | `VITE_APP_PASSWORD` | your household password |
-   | `CONVEX_DEPLOY_KEY` | Production deploy key from Convex Dashboard → Settings → Deploy Keys |
+   | `CONVEX_DEPLOY_KEY` | optional Production deploy key; leave unset if GitHub Actions owns Convex deploys |
 
-   `CONVEX_DEPLOY_KEY` makes `npm run build:vercel` (Vercel’s build command) run `npx convex deploy` so player `color`, photo storage, and schema stay in sync with the frontend.
+3. Add GitHub repository secret `CONVEX_DEPLOY_KEY`: Convex Dashboard → production deployment `clean-curlew-421` → Settings → Deploy Keys, with `deployment:deploy`. Do not commit the key or paste it into chat.
 
-3. Publish + seed the backend (also fine from your laptop if the deploy key isn’t on Vercel yet):
+   After that secret exists, every merge to `main` runs [`.github/workflows/convex-deploy.yml`](./.github/workflows/convex-deploy.yml): `npm test`, schema compatibility checks, then `npx convex deploy --yes`. If the secret is missing, that workflow fails and production Convex stays on the last successful deploy. Re-run **Deploy Convex production** from the Actions tab (`workflow_dispatch`) after adding the secret.
+
+   `npm run build:vercel` still deploys Convex when Vercel Production has `CONVEX_DEPLOY_KEY`. Prefer one owner: GitHub Actions **or** the Vercel Production key, not both. Preview builds ignore a production deploy key.
+
+4. Seed is still manual when catalog defaults need an upsert:
 
    ```bash
-   npx convex deploy
    npx convex run seed:seedAll --prod
    ```
 
@@ -85,14 +90,14 @@ npm run preview    # serve dist/
 
 Historical imports store an optional `importKey` on each `scores` row (see [`docs/historical-import.md`](./docs/historical-import.md)). Convex refuses to deploy when production documents contain a field that is not declared on the table schema.
 
-**Fix:** deploy from `main` (or any branch whose `convex/schema.ts` declares `importKey`, `startedAt`, and `status` as optional on `scores`). After merge:
+**Fix:** deploy from `main` (or any branch whose `convex/schema.ts` declares `importKey`, `startedAt`, and `status` as optional on `scores`). Keep leftover optional `games.tiebreakerComponent` if old game docs still have it. After merge, the GitHub Action deploys; a one-off catch-up is:
 
 ```bash
 npm test
 npx convex deploy --yes
 ```
 
-That push is backward compatible — it only adds optional fields and indexes; existing score rows are unchanged. Vercel builds with `CONVEX_DEPLOY_KEY` run the same deploy via `npm run build:vercel`.
+That push is backward compatible — it only adds optional fields and indexes; existing score rows are unchanged.
 
 ## App map
 

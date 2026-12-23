@@ -151,14 +151,14 @@ Calvin and Jenna can open the **same in-progress draft** on two phones (start on
 
 **Manual check:** open the same draft in two browser windows (or phone + laptop), type different components, confirm both stick, both UIs update without refresh, and the status shows the other player as active.
 
-**Deploy note (order matters):** Convex schema/functions must reach **production before** (or with) the frontend that calls them. Prefer `npx convex deploy --prod` from the PR branch once CI is green, then merge so Vercel never ships UI that hits missing `presence.*` / `startedAt` args. Schema adds are optional fields + a new table — backward compatible with existing score rows.
+**Deploy note (order matters):** Convex schema/functions must reach **production before** (or with) the frontend that calls them. After merge to `main`, GitHub Actions runs `npx convex deploy --yes` when repository secret `CONVEX_DEPLOY_KEY` is set. Schema adds are optional fields + a new table — backward compatible with existing score rows. Keep `scores.importKey` / `by_importKey` and leftover optional `games.tiebreakerComponent`.
 
 ## Deployment: Vercel + Convex
 
 They deploy separately:
 
-1. **Convex** — `npx convex deploy` (or deploy from the Convex dashboard / CI). This publishes the backend functions and schema.
-2. **Vercel** — import the Git repo, framework preset Vite, build `npm run build`, output `dist`. Set env `VITE_CONVEX_URL` to your **production** Convex URL.
+1. **Convex** — GitHub Actions on push to `main` (`.github/workflows/convex-deploy.yml`) runs `npx convex deploy --yes`. A missing `CONVEX_DEPLOY_KEY` secret fails that workflow. Manual fallback: `npx convex deploy --yes` from latest `main`.
+2. **Vercel** — import the Git repo, framework preset Vite, build `npm run build:vercel`, output `dist`. Set env `VITE_CONVEX_URL` to your **production** Convex URL.
 
 Important: `VITE_*` vars are baked in at **build** time. If you change the Convex URL, rebuild on Vercel.
 
