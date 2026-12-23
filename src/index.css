@@ -520,6 +520,12 @@ a {
   flex: 1;
 }
 
+.game-icon-picker {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
 .score-block {
   background: #fff;
   border: 1px solid var(--line);

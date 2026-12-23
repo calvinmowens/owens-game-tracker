@@ -11,7 +11,7 @@ export const PLAYER_PHOTO_TYPES = new Set([
 
 export function assertPlayerPhotoFile(file: File): void {
   if (file.size > PLAYER_PHOTO_MAX_BYTES) {
-    throw new Error("Photo must be under 2.5 MB.");
+    throw new Error("Image must be under 2.5 MB.");
   }
 
   if (file.type && !PLAYER_PHOTO_TYPES.has(file.type) && !file.type.startsWith("image/")) {

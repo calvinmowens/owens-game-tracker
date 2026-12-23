@@ -1,11 +1,12 @@
 import { ArrowLeft, Camera, Pencil, Plus, Trash2 } from "lucide-react";
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import { ColorPicker } from "../components/ColorPicker";
 import { GameArt } from "../components/GameArt";
 import { IconButton } from "../components/IconButton";
 import { PlayerAvatar } from "../components/PlayerAvatar";
+import { isUploadedGameIconUrl } from "../data/artConfig";
 import { useData } from "../data/DataProvider";
 import {
   formatAvgPlayTime,
@@ -42,6 +43,11 @@ type PlayerForm = {
   color: string;
 };
 
+type PendingGameIcon = {
+  blob: Blob;
+  previewUrl: string;
+};
+
 type PendingDelete =
   | { kind: "game"; id: string; name: string }
   | { kind: "player"; id: string; name: string }
@@ -53,6 +59,7 @@ export function ManageGamesScreen() {
     createGame,
     updateGame,
     deleteGame,
+    uploadGameIcon,
     players,
     addPlayer,
     updatePlayer,
@@ -76,18 +83,36 @@ export function ManageGamesScreen() {
   const [playerSaving, setPlayerSaving] = useState(false);
   const [gameSaveError, setGameSaveError] = useState<string | null>(null);
   const [gameSaving, setGameSaving] = useState(false);
+  const [pendingIcon, setPendingIcon] = useState<PendingGameIcon | null>(null);
+  const [iconCropping, setIconCropping] = useState(false);
+  const iconInputRef = useRef<HTMLInputElement>(null);
+  const iconCropGen = useRef(0);
   const photoInputRef = useRef<HTMLInputElement>(null);
   const [photoTargetId, setPhotoTargetId] = useState<string | null>(null);
 
+  function abandonIconCrop() {
+    iconCropGen.current += 1;
+    setIconCropping(false);
+  }
+
+  useEffect(() => {
+    if (!pendingIcon) return;
+    return () => URL.revokeObjectURL(pendingIcon.previewUrl);
+  }, [pendingIcon]);
+
   function startCreate() {
+    abandonIconCrop();
     setEditing(null);
     setForm(emptyForm());
+    setPendingIcon(null);
     setGameSaveError(null);
     setShowForm(true);
   }
 
   function startEdit(game: Game) {
+    abandonIconCrop();
     setGameSaveError(null);
+    setPendingIcon(null);
     setEditing(game);
     setForm({
       name: game.name,
@@ -114,20 +139,56 @@ export function ManageGamesScreen() {
 
     setGameSaving(true);
     setGameSaveError(null);
+    let savedId: string | null = null;
     try {
       if (editing) {
         await updateGame(editing._id, cleaned);
+        savedId = editing._id;
       } else {
-        await createGame(cleaned);
+        savedId = await createGame(cleaned);
+        setEditing({ _id: savedId, ...cleaned });
       }
-      setShowForm(false);
-      setEditing(null);
+      if (pendingIcon) await uploadGameIcon(savedId, pendingIcon.blob);
+      closeGameForm();
     } catch (err) {
+      const reason = err instanceof Error ? err.message : "Could not save game.";
       setGameSaveError(
-        err instanceof Error ? err.message : "Could not save game.",
+        savedId
+          ? `Game saved, but the icon did not upload: ${reason}`
+          : reason,
       );
     } finally {
       setGameSaving(false);
+    }
+  }
+
+  function closeGameForm() {
+    abandonIconCrop();
+    setShowForm(false);
+    setEditing(null);
+    setPendingIcon(null);
+  }
+
+  async function onIconSelected(file: File | null) {
+    if (!file) return;
+    const gen = ++iconCropGen.current;
+    setIconCropping(true);
+    setGameSaveError(null);
+    try {
+      assertPlayerPhotoFile(file);
+      const blob = await cropImageToSquare(file);
+      if (gen !== iconCropGen.current) return;
+      setPendingIcon({ blob, previewUrl: URL.createObjectURL(blob) });
+    } catch (err) {
+      if (gen !== iconCropGen.current) return;
+      setGameSaveError(
+        err instanceof Error ? err.message : "Could not read that image.",
+      );
+    } finally {
+      if (gen === iconCropGen.current) {
+        setIconCropping(false);
+        if (iconInputRef.current) iconInputRef.current.value = "";
+      }
     }
   }
 
@@ -245,6 +306,37 @@ export function ManageGamesScreen() {
               required
             />
           </label>
+          <div className="field">
+            <span>Icon</span>
+            <div className="game-icon-picker">
+              <GameArt
+                name={form.name}
+                imageUrl={pendingIcon?.previewUrl ?? form.imageUrl}
+                accentColor={form.accentColor}
+              />
+              <button
+                type="button"
+                className="btn-secondary"
+                disabled={gameSaving || iconCropping}
+                onClick={() => iconInputRef.current?.click()}
+              >
+                {iconCropping
+                  ? "Preparing…"
+                  : pendingIcon || isUploadedGameIconUrl(form.imageUrl)
+                    ? "Change image"
+                    : "Choose image"}
+              </button>
+              <input
+                ref={iconInputRef}
+                type="file"
+                accept="image/*"
+                className="visually-hidden"
+                onChange={(e) =>
+                  void onIconSelected(e.target.files?.[0] ?? null)
+                }
+              />
+            </div>
+          </div>
           <div className="component-grid">
             <label className="field">
               <span>Min players</span>
@@ -374,7 +466,7 @@ export function ManageGamesScreen() {
             <button
               type="submit"
               className="btn-primary"
-              disabled={gameSaving}
+              disabled={gameSaving || iconCropping}
             >
               {gameSaving ? "Saving…" : "Save game"}
             </button>
@@ -382,7 +474,7 @@ export function ManageGamesScreen() {
               type="button"
               className="text-link"
               disabled={gameSaving}
-              onClick={() => setShowForm(false)}
+              onClick={closeGameForm}
             >
               Cancel
             </button>
