@@ -1,0 +1,65 @@
+{
+  "app": "Owens Family Game Score Tracker",
+  "url": "http://127.0.0.1:5173/",
+  "feature": "score-a-game",
+  "started": "2026-12-22T21:17:59.280Z",
+  "viewport": "390x844",
+  "steps": [
+    {
+      "action": "open Games catalog",
+      "route": "/",
+      "screenshot": "01-games-catalog.png",
+      "store": {
+        "scores": 0
+      }
+    },
+    {
+      "action": "tap Jaipur on Games",
+      "route": "/log/:gameId",
+      "heading": "Jaipur",
+      "submitDisabled": true,
+      "screenshot": "02-new-score-empty.png"
+    },
+    {
+      "action": "enter Round 1 Jenna=87 Calvin=41 (first meaningful input creates draft)",
+      "saved": true,
+      "store": {
+        "scores": 1,
+        "statuses": [
+          "in_progress"
+        ]
+      },
+      "screenshot": "03-draft-after-round-1.png"
+    },
+    {
+      "action": "open In progress tab — draft visible",
+      "route": "/in-progress",
+      "screenshot": "04-in-progress-draft.png"
+    },
+    {
+      "action": "resume draft and finish all four Jaipur rounds (Jenna 134, Calvin 74)",
+      "screenshot": "05-resume-complete-rounds.png"
+    },
+    {
+      "action": "Submit score — land on Log with completed Jaipur",
+      "route": "/history",
+      "store": {
+        "scores": 1,
+        "statuses": [
+          "completed"
+        ]
+      },
+      "screenshot": "06-log-completed.png"
+    },
+    {
+      "action": "Analytics shows Total games played = 1 after the completed Jaipur",
+      "route": "/analytics",
+      "screenshot": "07-analytics-after-submit.png"
+    }
+  ],
+  "localStorageKey": "game-score-tracker:v5-player-colors",
+  "scoresAfter": 1,
+  "statusesAfter": [
+    "completed"
+  ]
+}

@@ -1,0 +1,5 @@
+# Live instance state (pid, log). Never evidence.
+.run/
+
+# Helper install
+scripts/node_modules/
