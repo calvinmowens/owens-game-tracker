@@ -87,6 +87,7 @@ export function EditScoreScreen() {
       })),
       game.winnerRule,
       game.components,
+      game.tiebreakerComponents,
     );
   }, [game, selected, displayValues, instantByPlayer]);
 
@@ -230,6 +231,12 @@ export function EditScoreScreen() {
             />
           );
         })}
+
+        {draft.decidingTiebreaker ? (
+          <p className="muted tight">
+            Tiebreaker: {draft.decidingTiebreaker}
+          </p>
+        ) : null}
 
         <button type="submit" className="btn-primary" disabled={busy}>
           {busy ? "Saving…" : drafting ? "Submit score" : "Save changes"}

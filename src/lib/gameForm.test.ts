@@ -27,4 +27,20 @@ describe("prepareGameInput", () => {
     };
     expect(prepareGameInput(form)).toBeNull();
   });
+
+  it("keeps ordered tiebreakers that match trimmed component names", () => {
+    const form: GameInput = {
+      ...base(),
+      components: [" Blue cards ", "Coins (VP)", "Wonders"],
+      tiebreakerComponents: ["Coins (VP)", "Blue cards", "Coins (VP)", "Missing"],
+    };
+    expect(prepareGameInput(form)?.tiebreakerComponents).toEqual([
+      "Coins (VP)",
+      "Blue cards",
+    ]);
+  });
+
+  it("allows zero tiebreakers", () => {
+    expect(prepareGameInput(base())?.tiebreakerComponents).toEqual([]);
+  });
 });

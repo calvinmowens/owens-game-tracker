@@ -83,7 +83,11 @@ export const importBatch = mutation({
         gameId: game._id,
         playedAt: item.playedAt,
         entries,
-        winnerIds: computeWinnerIds(entries, game.winnerRule),
+        winnerIds: computeWinnerIds(
+          entries,
+          game.winnerRule,
+          game.tiebreakerComponents,
+        ),
         notes: item.notes,
         status: "completed",
         importKey: item.importKey,

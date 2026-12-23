@@ -38,4 +38,16 @@ describe("convex/schema.ts production compatibility", () => {
   it("scorePresence table (presence heartbeats; separate from scores)", () => {
     expect(schemaSource).toMatch(/scorePresence:\s*defineTable\(/);
   });
+
+  it("games: optional ordered tiebreakerComponents", () => {
+    expect(schemaSource).toMatch(
+      /tiebreakerComponents:\s*v\.optional\(v\.array\(v\.string\(\)\)\)/,
+    );
+  });
+
+  it("games: leftover optional tiebreakerComponent from the reverted field", () => {
+    expect(schemaSource).toMatch(
+      /tiebreakerComponent:\s*v\.optional\(v\.string\(\)\)/,
+    );
+  });
 });

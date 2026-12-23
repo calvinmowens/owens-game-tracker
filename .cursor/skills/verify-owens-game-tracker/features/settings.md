@@ -7,6 +7,7 @@ Settings manages the game catalog and household roster: add/edit/delete games, u
 - `settings-open` shows `h1` Settings, the catalog list, and a Players section.
 - `settings-add-game` opens `New game` via `aria-label="Add game"` and saves with `Save game`.
 - `settings-edit-game` opens `Edit game` from a row `Edit` icon.
+- `settings-tiebreakers` on New/Edit game: fieldset `Tiebreakers (when totals tie)` can add existing scoring components, reorder them, and save the order.
 - `settings-game-icon` on `New game` and `Edit game`: field `Icon` shows a preview and a `Choose image` button (`Change image` once the game has an uploaded icon). The pick is square-cropped and previewed, and saved only on `Save game`. The Settings row and Games catalog then show it in place of the seed glyph or initials.
 - `settings-delete-game` confirms `Delete {name}?` / `Related scores will be removed.`
 - `settings-players` add/edit/delete Jenna/Calvin-style roster; `Save player`; photo `Change photo`.

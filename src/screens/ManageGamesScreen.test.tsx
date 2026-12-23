@@ -4,6 +4,7 @@ import {
   fireEvent,
   render,
   screen,
+  waitFor,
   within,
 } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
@@ -61,6 +62,37 @@ describe("ManageGamesScreen game editor placement", () => {
       ticketRow.compareDocumentPosition(heading.closest(".manage-edit-item")!) &
         Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
+  });
+
+  it("lets a game pick and reorder tiebreaker components", async () => {
+    renderSettings();
+
+    fireEvent.click(
+      within(gameRow("7 Wonders Duel")).getByRole("button", { name: "Edit" }),
+    );
+
+    const add = screen.getByLabelText("Add tiebreaker component");
+    fireEvent.change(add, { target: { value: "Blue cards" } });
+    fireEvent.change(screen.getByLabelText("Add tiebreaker component"), {
+      target: { value: "Coins (VP)" },
+    });
+
+    expect(screen.getByText("1. Blue cards")).toBeTruthy();
+    expect(screen.getByText("2. Coins (VP)")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Move Coins (VP) up" }));
+    expect(screen.getByText("1. Coins (VP)")).toBeTruthy();
+    expect(screen.getByText("2. Blue cards")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Save game" }));
+    await waitFor(() => {
+      expect(screen.queryByRole("heading", { name: "Edit game" })).toBeNull();
+    });
+    fireEvent.click(
+      within(gameRow("7 Wonders Duel")).getByRole("button", { name: "Edit" }),
+    );
+    expect(screen.getByText("1. Coins (VP)")).toBeTruthy();
+    expect(screen.getByText("2. Blue cards")).toBeTruthy();
   });
 
   it("keeps the New game form at the top of Settings", () => {

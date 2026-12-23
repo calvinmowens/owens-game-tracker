@@ -28,6 +28,7 @@ function asGame(doc: {
   winnerRule: "highest" | "lowest";
   notes?: string;
   instantVictories?: string[];
+  tiebreakerComponents?: string[];
 }): Game {
   return {
     _id: doc._id,
@@ -41,6 +42,7 @@ function asGame(doc: {
     winnerRule: doc.winnerRule,
     notes: doc.notes,
     instantVictories: doc.instantVictories,
+    tiebreakerComponents: doc.tiebreakerComponents,
   };
 }
 

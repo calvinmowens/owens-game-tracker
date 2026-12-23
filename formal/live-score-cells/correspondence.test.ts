@@ -22,6 +22,7 @@ function staleWholeDocumentUpdate(scoreId: string, input: ScoreInput): void {
       _id: string;
       winnerRule: "highest" | "lowest";
       components: string[];
+      tiebreakerComponents?: string[];
     }>;
     scores: Array<{
       _id: string;
@@ -42,6 +43,7 @@ function staleWholeDocumentUpdate(scoreId: string, input: ScoreInput): void {
     input.entries,
     game.winnerRule,
     game.components,
+    game.tiebreakerComponents,
   );
   db.scores[idx] = {
     ...db.scores[idx],
@@ -89,7 +91,10 @@ function cell(
 
 function winnersMatch(scoreId: string, winnerRule: "highest" | "lowest") {
   const score = localApi.getScore(scoreId)!;
-  expect(score.winnerIds).toEqual(computeWinners(score.entries, winnerRule));
+  const game = localApi.getGame(score.gameId);
+  expect(score.winnerIds).toEqual(
+    computeWinners(score.entries, winnerRule, game?.tiebreakerComponents),
+  );
 }
 
 describe("LiveScoreCells correspondence (localApi = convex/scores.ts)", () => {

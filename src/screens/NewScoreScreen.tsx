@@ -212,6 +212,7 @@ export function NewScoreScreen() {
       })),
       game.winnerRule,
       game.components,
+      game.tiebreakerComponents,
     );
   }, [game, selected, displayValues, instantByPlayer]);
 
@@ -422,6 +423,12 @@ export function NewScoreScreen() {
             />
           );
         })}
+
+        {draft.decidingTiebreaker ? (
+          <p className="muted tight">
+            Tiebreaker: {draft.decidingTiebreaker}
+          </p>
+        ) : null}
 
         <button
           type="submit"

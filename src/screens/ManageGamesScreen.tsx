@@ -1,4 +1,12 @@
-import { ArrowLeft, Camera, Pencil, Plus, Trash2 } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowLeft,
+  ArrowUp,
+  Camera,
+  Pencil,
+  Plus,
+  Trash2,
+} from "lucide-react";
 import { Fragment, useEffect, useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { ConfirmDialog } from "../components/ConfirmDialog";
@@ -36,7 +44,29 @@ const emptyForm = (): GameInput => ({
   notes: "",
   avgPlayMinutes: undefined,
   instantVictories: [],
+  tiebreakerComponents: [],
 });
+
+function namedComponents(components: string[]): string[] {
+  const seen = new Set<string>();
+  const names: string[] = [];
+  for (const raw of components) {
+    const name = raw.trim();
+    if (!name || seen.has(name)) continue;
+    seen.add(name);
+    names.push(name);
+  }
+  return names;
+}
+
+function moveItem<T>(items: T[], index: number, delta: number): T[] {
+  const nextIndex = index + delta;
+  if (nextIndex < 0 || nextIndex >= items.length) return items;
+  const next = [...items];
+  const [item] = next.splice(index, 1);
+  next.splice(nextIndex, 0, item!);
+  return next;
+}
 
 type PlayerForm = {
   name: string;
@@ -125,6 +155,7 @@ export function ManageGamesScreen() {
       accentColor: game.accentColor,
       avgPlayMinutes: game.avgPlayMinutes,
       instantVictories: [...(game.instantVictories ?? [])],
+      tiebreakerComponents: [...(game.tiebreakerComponents ?? [])],
     });
     setShowForm(true);
   }
@@ -384,7 +415,14 @@ export function ManageGamesScreen() {
                   onChange={(e) => {
                     const next = [...form.components];
                     next[i] = e.target.value;
-                    setForm({ ...form, components: next });
+                    const allowed = new Set(namedComponents(next));
+                    setForm({
+                      ...form,
+                      components: next,
+                      tiebreakerComponents: (
+                        form.tiebreakerComponents ?? []
+                      ).filter((name) => allowed.has(name)),
+                    });
                   }}
                   placeholder={`Component ${i + 1}`}
                   required
@@ -393,12 +431,17 @@ export function ManageGamesScreen() {
                   label="Remove component"
                   tone="danger"
                   disabled={form.components.length <= 1}
-                  onClick={() =>
+                  onClick={() => {
+                    const next = form.components.filter((_, j) => j !== i);
+                    const allowed = new Set(namedComponents(next));
                     setForm({
                       ...form,
-                      components: form.components.filter((_, j) => j !== i),
-                    })
-                  }
+                      components: next,
+                      tiebreakerComponents: (
+                        form.tiebreakerComponents ?? []
+                      ).filter((name) => allowed.has(name)),
+                    });
+                  }}
                 >
                   <Trash2 size={16} aria-hidden />
                 </IconButton>
@@ -413,6 +456,103 @@ export function ManageGamesScreen() {
             >
               <Plus size={14} aria-hidden /> Add component
             </button>
+          </fieldset>
+
+          <fieldset className="fieldset">
+            <legend>Tiebreakers (when totals tie)</legend>
+            <p className="muted tight">
+              Used in this order. Each line uses the same{" "}
+              {form.winnerRule === "lowest" ? "lowest" : "highest"} score rule
+              as the game. The next line is used only when the previous one
+              also ties.
+            </p>
+            {(form.tiebreakerComponents ?? []).length === 0 ? (
+              <p className="muted tight">No tiebreakers. Tied totals stay a tie.</p>
+            ) : (
+              <ol className="tiebreaker-list">
+                {(form.tiebreakerComponents ?? []).map((name, i, list) => (
+                  <li key={name} className="tiebreaker-row">
+                    <span>
+                      {i + 1}. {name}
+                    </span>
+                    <div className="manage-actions">
+                      <IconButton
+                        label={`Move ${name} up`}
+                        disabled={i === 0}
+                        onClick={() =>
+                          setForm({
+                            ...form,
+                            tiebreakerComponents: moveItem(list, i, -1),
+                          })
+                        }
+                      >
+                        <ArrowUp size={16} aria-hidden />
+                      </IconButton>
+                      <IconButton
+                        label={`Move ${name} down`}
+                        disabled={i === list.length - 1}
+                        onClick={() =>
+                          setForm({
+                            ...form,
+                            tiebreakerComponents: moveItem(list, i, 1),
+                          })
+                        }
+                      >
+                        <ArrowDown size={16} aria-hidden />
+                      </IconButton>
+                      <IconButton
+                        label={`Remove ${name} tiebreaker`}
+                        tone="danger"
+                        onClick={() =>
+                          setForm({
+                            ...form,
+                            tiebreakerComponents: list.filter(
+                              (item) => item !== name,
+                            ),
+                          })
+                        }
+                      >
+                        <Trash2 size={16} aria-hidden />
+                      </IconButton>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            )}
+            {(() => {
+              const selected = new Set(form.tiebreakerComponents ?? []);
+              const available = namedComponents(form.components).filter(
+                (name) => !selected.has(name),
+              );
+              if (available.length === 0) return null;
+              return (
+                <div className="inline-add">
+                  <select
+                    aria-label="Add tiebreaker component"
+                    defaultValue=""
+                    key={available.join("|")}
+                    onChange={(e) => {
+                      const name = e.target.value;
+                      if (!name) return;
+                      setForm({
+                        ...form,
+                        tiebreakerComponents: [
+                          ...(form.tiebreakerComponents ?? []),
+                          name,
+                        ],
+                      });
+                    }}
+                  >
+                    <option value="">Add a scoring component…</option>
+                    {available.map((name) => (
+                      <option key={name} value={name}>
+                        {name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              );
+            })()}
           </fieldset>
 
           <label className="field">
