@@ -1,0 +1,52 @@
+{
+  "feature": "settings-game-icon",
+  "url": "http://127.0.0.1:5174/",
+  "steps": [
+    {
+      "action": "open catalog",
+      "route": "/",
+      "shot": ".cursor/skills/verify-owens-game-tracker/artifacts/game-icon-upload/01-catalog.png"
+    },
+    {
+      "action": "open settings, Jaipur still glyph",
+      "route": "/games",
+      "jaipurSrc": "/games/icons/jaipur.png",
+      "shot": ".cursor/skills/verify-owens-game-tracker/artifacts/game-icon-upload/02-settings.png"
+    },
+    {
+      "action": "new game icon preview",
+      "previewSrc": "blob:http://127.0.0.1:5174/9e8e7e56-551b-457d-ba5c-4751cff923be",
+      "shot": ".cursor/skills/verify-owens-game-tracker/artifacts/game-icon-upload/03-new-game-preview.png"
+    },
+    {
+      "action": "save new game with icon",
+      "rowSrcPrefix": "data:image/webp;base64,UklGRgIEA",
+      "store": "data:image/webp;base64,UklGRgIEA",
+      "shot": ".cursor/skills/verify-owens-game-tracker/artifacts/game-icon-upload/04-settings-row.png"
+    },
+    {
+      "action": "catalog shows uploaded icon",
+      "catalogSrcPrefix": "data:image/webp;base64,UklGRgIEA",
+      "shot": ".cursor/skills/verify-owens-game-tracker/artifacts/game-icon-upload/05-catalog-icon.png"
+    },
+    {
+      "action": "edit preview second icon",
+      "editPreview": "blob:http://127.0.0.1:5174/92f455b3-11b5-4e21-bcfd-070601cb5de9",
+      "shot": ".cursor/skills/verify-owens-game-tracker/artifacts/game-icon-upload/06-edit-preview.png"
+    },
+    {
+      "action": "cancel keeps old icon",
+      "shot": ".cursor/skills/verify-owens-game-tracker/artifacts/game-icon-upload/07-cancel-kept.png"
+    },
+    {
+      "action": "edit replaces icon, Jaipur unchanged",
+      "editedRowSrcPrefix": "data:image/webp;base64,UklGRgIEA",
+      "shot": ".cursor/skills/verify-owens-game-tracker/artifacts/game-icon-upload/08-edited-icon.png"
+    },
+    {
+      "action": "custom game without icon uses initials",
+      "shot": ".cursor/skills/verify-owens-game-tracker/artifacts/game-icon-upload/09-initials-default.png"
+    }
+  ],
+  "result": "pass"
+}
