@@ -1,5 +1,8 @@
 import { v } from "convex/values";
 import { mutation, query } from "./_generated/server";
+import { computeWinnerIds, normalizeTiebreakerComponents } from "./winners";
+
+const winnerRuleValidator = v.union(v.literal("highest"), v.literal("lowest"));
 
 export const list = query({
   args: {},
@@ -29,15 +32,24 @@ export const create = mutation({
     components: v.array(v.string()),
     minPlayers: v.number(),
     maxPlayers: v.number(),
-    winnerRule: v.union(v.literal("highest"), v.literal("lowest")),
+    winnerRule: winnerRuleValidator,
     notes: v.optional(v.string()),
     imageUrl: v.optional(v.string()),
     accentColor: v.optional(v.string()),
     avgPlayMinutes: v.optional(v.number()),
     instantVictories: v.optional(v.array(v.string())),
+    tiebreakerComponents: v.optional(v.array(v.string())),
   },
   handler: async (ctx, args) => {
-    return await ctx.db.insert("games", args);
+    const components = args.components.map((c) => c.trim()).filter(Boolean);
+    return await ctx.db.insert("games", {
+      ...args,
+      components,
+      tiebreakerComponents: normalizeTiebreakerComponents(
+        components,
+        args.tiebreakerComponents,
+      ),
+    });
   },
 });
 
@@ -48,14 +60,13 @@ export const update = mutation({
     components: v.optional(v.array(v.string())),
     minPlayers: v.optional(v.number()),
     maxPlayers: v.optional(v.number()),
-    winnerRule: v.optional(
-      v.union(v.literal("highest"), v.literal("lowest")),
-    ),
+    winnerRule: v.optional(winnerRuleValidator),
     notes: v.optional(v.string()),
     imageUrl: v.optional(v.string()),
     accentColor: v.optional(v.string()),
     avgPlayMinutes: v.optional(v.number()),
     instantVictories: v.optional(v.array(v.string())),
+    tiebreakerComponents: v.optional(v.array(v.string())),
   },
   handler: async (ctx, { gameId, ...patch }) => {
     const existing = await ctx.db.get(gameId);
@@ -64,8 +75,41 @@ export const update = mutation({
       Object.entries(patch).filter(
         ([, value]) => value !== undefined && value !== null,
       ),
-    );
+    ) as typeof patch;
+    const components = (cleaned.components ?? existing.components)
+      .map((c) => c.trim())
+      .filter(Boolean);
+    if (cleaned.components) cleaned.components = components;
+    if (
+      cleaned.tiebreakerComponents !== undefined ||
+      cleaned.components !== undefined
+    ) {
+      cleaned.tiebreakerComponents = normalizeTiebreakerComponents(
+        components,
+        cleaned.tiebreakerComponents ?? existing.tiebreakerComponents,
+      );
+    }
     await ctx.db.patch(gameId, cleaned);
+
+    const next = await ctx.db.get(gameId);
+    if (!next) return;
+    const scores = await ctx.db
+      .query("scores")
+      .withIndex("by_game", (q) => q.eq("gameId", gameId))
+      .collect();
+    for (const score of scores) {
+      const winnerIds = computeWinnerIds(
+        score.entries,
+        next.winnerRule,
+        next.tiebreakerComponents,
+      );
+      if (
+        winnerIds.length !== score.winnerIds.length ||
+        winnerIds.some((id, i) => id !== score.winnerIds[i])
+      ) {
+        await ctx.db.patch(score._id, { winnerIds });
+      }
+    }
   },
 });
 

@@ -92,6 +92,157 @@ describe("computeWinners", () => {
   });
 });
 
+describe("ordered tiebreakers", () => {
+  const tiedHighest = [
+    {
+      playerId: "calvin",
+      total: 100,
+      componentScores: { blue: 8, coins: 4, wonders: 10 },
+    },
+    {
+      playerId: "jenna",
+      total: 100,
+      componentScores: { blue: 12, coins: 4, wonders: 7 },
+    },
+  ];
+
+  it("does not use tiebreakers when final totals are not tied", () => {
+    expect(
+      computeWinners(
+        [
+          {
+            playerId: "calvin",
+            total: 110,
+            componentScores: { blue: 1 },
+          },
+          {
+            playerId: "jenna",
+            total: 100,
+            componentScores: { blue: 20 },
+          },
+        ],
+        "highest",
+        ["blue"],
+      ),
+    ).toEqual(["calvin"]);
+  });
+
+  it("uses the first non-tied component in the chosen order", () => {
+    const result = finalizeScore(
+      [
+        {
+          playerId: "calvin",
+          componentScores: { blue: 8, coins: 9, wonders: 10 },
+        },
+        {
+          playerId: "jenna",
+          componentScores: { blue: 8, coins: 4, wonders: 15 },
+        },
+      ],
+      "highest",
+      ["blue", "coins", "wonders"],
+      ["blue", "coins", "wonders"],
+    );
+    expect(result.entries[0]?.total).toBe(27);
+    expect(result.entries[1]?.total).toBe(27);
+    expect(result.winnerIds).toEqual(["calvin"]);
+    expect(result.decidingTiebreaker).toBe("coins");
+  });
+
+  it("skips a later component when an earlier one already decides", () => {
+    expect(
+      computeWinners(tiedHighest, "highest", ["blue", "wonders"]),
+    ).toEqual(["jenna"]);
+    const result = finalizeScore(
+      [
+        {
+          playerId: "calvin",
+          componentScores: { blue: 8, coins: 4, wonders: 10 },
+        },
+        {
+          playerId: "jenna",
+          componentScores: { blue: 12, coins: 4, wonders: 6 },
+        },
+      ],
+      "highest",
+      ["blue", "coins", "wonders"],
+      ["blue", "wonders"],
+    );
+    expect(result.entries[0]?.total).toBe(22);
+    expect(result.entries[1]?.total).toBe(22);
+    expect(result.winnerIds).toEqual(["jenna"]);
+    expect(result.decidingTiebreaker).toBe("blue");
+  });
+
+  it("applies the game winnerRule to each tiebreaker component", () => {
+    const tiedLowest = [
+      {
+        playerId: "calvin",
+        total: 40,
+        componentScores: { leftover: 6, rounds: 20 },
+      },
+      {
+        playerId: "jenna",
+        total: 40,
+        componentScores: { leftover: 2, rounds: 22 },
+      },
+    ];
+    expect(
+      computeWinners(tiedLowest, "lowest", ["leftover", "rounds"]),
+    ).toEqual(["jenna"]);
+    expect(
+      computeWinners(tiedLowest, "highest", ["leftover", "rounds"]),
+    ).toEqual(["calvin"]);
+  });
+
+  it("keeps the existing tie when every chosen tiebreaker also ties", () => {
+    expect(
+      computeWinners(
+        [
+          {
+            playerId: "calvin",
+            total: 50,
+            componentScores: { a: 10, b: 40 },
+          },
+          {
+            playerId: "jenna",
+            total: 50,
+            componentScores: { a: 10, b: 40 },
+          },
+        ],
+        "highest",
+        ["a", "b"],
+      ),
+    ).toEqual(["calvin", "jenna"]);
+  });
+
+  it("only tiebreaks players who share the winning total", () => {
+    expect(
+      computeWinners(
+        [
+          {
+            playerId: "calvin",
+            total: 80,
+            componentScores: { blue: 1 },
+          },
+          {
+            playerId: "jenna",
+            total: 80,
+            componentScores: { blue: 9 },
+          },
+          {
+            playerId: "quinn",
+            total: 70,
+            componentScores: { blue: 30 },
+          },
+        ],
+        "highest",
+        ["blue"],
+      ),
+    ).toEqual(["jenna"]);
+  });
+});
+
 describe("finalizeScore", () => {
   it("sums every seed game's components (names read from the catalog)", () => {
     for (const game of SEED_GAMES) {
@@ -116,6 +267,7 @@ describe("finalizeScore", () => {
         ],
         game.winnerRule,
         game.components,
+        game.tiebreakerComponents,
       );
       expect(result.entries[0]?.total, game.name).toBe(calvinTotal);
       expect(result.entries[1]?.total, game.name).toBe(jennaTotal);
@@ -131,5 +283,4 @@ describe("finalizeScore", () => {
     ]);
     expect(totals[0].total).toBe(3);
   });
-
 });

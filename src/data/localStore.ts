@@ -7,6 +7,24 @@ import { sortScoresByDatetime } from "../lib/dates";
 import { defaultPlayerColor } from "../lib/playerColor";
 import { sortPlayersByDisplayOrder } from "../lib/playerOrder";
 import { computeTotal, computeWinners, finalizeScore } from "../lib/scoring";
+import { normalizeTiebreakerComponents } from "../../convex/winners";
+
+function winnersForGame(
+  entries: Score["entries"],
+  game: Game,
+): string[] {
+  return computeWinners(
+    entries,
+    game.winnerRule,
+    game.tiebreakerComponents,
+  );
+}
+
+function withResolvedWinners(db: Db, score: Score): Score {
+  const game = db.games.find((g) => g._id === score.gameId);
+  if (!game) return score;
+  return { ...score, winnerIds: winnersForGame(score.entries, game) };
+}
 import { FALLBACK_GAME_ART, SEED_GAMES, SEED_PLAYERS } from "./seedGames";
 import type { Game, GameInput, Player, Score, ScoreInput } from "./types";
 
@@ -119,9 +137,15 @@ export const localApi = {
 
   createGame(input: GameInput): string {
     const db = load();
+    const components = input.components.map((c) => c.trim()).filter(Boolean);
     const game: Game = {
       _id: id("game"),
       ...input,
+      components,
+      tiebreakerComponents: normalizeTiebreakerComponents(
+        components,
+        input.tiebreakerComponents,
+      ),
       imageUrl: input.imageUrl || FALLBACK_GAME_ART,
       accentColor: input.accentColor || colorFromName(input.name),
     };
@@ -135,7 +159,22 @@ export const localApi = {
     const db = load();
     const idx = db.games.findIndex((g) => g._id === gameId);
     if (idx < 0) throw new Error("Game not found");
-    db.games[idx] = { ...db.games[idx], ...input };
+    const merged = { ...db.games[idx], ...input };
+    const components = merged.components.map((c) => c.trim()).filter(Boolean);
+    db.games[idx] = {
+      ...merged,
+      components,
+      tiebreakerComponents: normalizeTiebreakerComponents(
+        components,
+        merged.tiebreakerComponents,
+      ),
+    };
+    const game = db.games[idx]!;
+    db.scores = db.scores.map((score) =>
+      score.gameId === gameId
+        ? { ...score, winnerIds: winnersForGame(score.entries, game) }
+        : score,
+    );
     save(db);
     notify();
   },
@@ -198,11 +237,16 @@ export const localApi = {
   },
 
   listScores(): Score[] {
-    return sortScoresByDatetime(load().scores);
+    const db = load();
+    return sortScoresByDatetime(
+      db.scores.map((score) => withResolvedWinners(db, score)),
+    );
   },
 
   getScore(scoreId: string): Score | undefined {
-    return load().scores.find((s) => s._id === scoreId);
+    const db = load();
+    const score = db.scores.find((s) => s._id === scoreId);
+    return score ? withResolvedWinners(db, score) : undefined;
   },
 
   createScore(input: ScoreInput): string {
@@ -214,6 +258,7 @@ export const localApi = {
       input.entries,
       game.winnerRule,
       game.components,
+      game.tiebreakerComponents,
     );
 
     const score: Score = {
@@ -269,7 +314,7 @@ export const localApi = {
       };
     });
     if (!found) throw new Error("Player is not in this score");
-    score.winnerIds = computeWinners(score.entries, game.winnerRule);
+    score.winnerIds = winnersForGame(score.entries, game);
     save(db);
     notify();
   },
@@ -297,7 +342,7 @@ export const localApi = {
         instantVictory: entry.playerId === playerId ? label : null,
       };
     });
-    score.winnerIds = computeWinners(score.entries, game.winnerRule);
+    score.winnerIds = winnersForGame(score.entries, game);
     save(db);
     notify();
   },
@@ -321,6 +366,8 @@ export const localApi = {
     const score = db.scores.find((s) => s._id === scoreId);
     if (!score) throw new Error("Score not found");
     score.status = status;
+    const game = db.games.find((g) => g._id === score.gameId);
+    if (game) score.winnerIds = winnersForGame(score.entries, game);
     save(db);
     notify();
   },
@@ -355,7 +402,7 @@ export const localApi = {
         total: computeTotal(componentScores, game.components),
       };
     });
-    score.winnerIds = computeWinners(score.entries, game.winnerRule);
+    score.winnerIds = winnersForGame(score.entries, game);
     save(db);
     notify();
   },

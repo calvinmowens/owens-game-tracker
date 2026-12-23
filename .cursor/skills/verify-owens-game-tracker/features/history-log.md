@@ -36,4 +36,4 @@ Preconditions:
 - Completed-row delete is inline Yes/No, **not** the `Delete in-progress {game}?` alertdialog.
 - Dates use `formatHistoryDate` in America/New_York. Do not compare to UTC `YYYY-MM-DD` from the date input without converting.
 - `Load more` only after 40 rows. Do not fail a small household log for a missing Load more button.
-- Winner totals render as `{score} W` (e.g. `134 W`) in green on the card. `getByText("Jaipur")` also matches the hidden `<option>` in the Game filter — scope to `.history-card`.
+- Winner totals render as `{score} W` (e.g. `134 W`) in green on the card. When a tied total was decided by a tiebreaker, the card also shows `Tiebreaker: {component}`. `getByText("Jaipur")` also matches the hidden `<option>` in the Game filter — scope to `.history-card`.

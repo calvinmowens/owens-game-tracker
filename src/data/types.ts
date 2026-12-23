@@ -17,6 +17,7 @@ export type Game = {
   notes?: string;
 
   instantVictories?: string[];
+  tiebreakerComponents?: string[];
 };
 
 export type Player = {
@@ -63,6 +64,7 @@ export type GameInput = {
   accentColor?: string;
   avgPlayMinutes?: number;
   instantVictories?: string[];
+  tiebreakerComponents?: string[];
 };
 
 export type ScoreInput = {

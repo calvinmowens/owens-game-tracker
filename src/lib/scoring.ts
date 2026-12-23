@@ -1,6 +1,8 @@
-
-
-import { computeWinnerIds, type WinnerRule } from "../../convex/winners";
+import {
+  computeWinnerIds,
+  resolveWinners,
+  type WinnerRule,
+} from "../../convex/winners";
 import { normalizeComponentScores } from "./componentScores";
 
 export type { WinnerRule };
@@ -54,20 +56,33 @@ export function computeWinners(
     playerId: string;
     total: number;
     instantVictory?: string | null;
+    componentScores?: Record<string, number>;
   }>,
   winnerRule: WinnerRule = "highest",
+  tiebreakerComponents?: string[],
 ): string[] {
-  return computeWinnerIds(entries, winnerRule);
+  return computeWinnerIds(entries, winnerRule, tiebreakerComponents);
 }
 
 export function finalizeScore(
   entries: ScoreEntryInput[],
   winnerRule: WinnerRule = "highest",
   components?: string[],
-): { entries: ComputedEntry[]; winnerIds: string[] } {
+  tiebreakerComponents?: string[],
+): {
+  entries: ComputedEntry[];
+  winnerIds: string[];
+  decidingTiebreaker: string | null;
+} {
   const withTotal = withTotals(entries, components);
+  const resolved = resolveWinners(
+    withTotal,
+    winnerRule,
+    tiebreakerComponents,
+  );
   return {
     entries: withTotal,
-    winnerIds: computeWinners(withTotal, winnerRule),
+    winnerIds: resolved.winnerIds,
+    decidingTiebreaker: resolved.decidingTiebreaker,
   };
 }

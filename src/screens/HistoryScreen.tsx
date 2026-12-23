@@ -10,6 +10,7 @@ import { HistoryEntries } from "../components/HistoryEntries";
 import { useData } from "../data/DataProvider";
 import { isCompleted, isInProgress } from "../data/types";
 import { filterScores, type DateRangeKey } from "../lib/analytics";
+import { finalizeScore } from "../lib/scoring";
 import { formatHistoryDate } from "../lib/dates";
 import { sortByPlayerDisplayOrder } from "../lib/playerOrder";
 
@@ -94,6 +95,15 @@ export function HistoryScreen() {
                 const draft = isInProgress(score);
                 const playerName = (id: string) =>
                   players.find((x) => x._id === id)?.name ?? "?";
+                const decidingTiebreaker =
+                  !draft && game
+                    ? finalizeScore(
+                        score.entries,
+                        game.winnerRule,
+                        game.components,
+                        game.tiebreakerComponents,
+                      ).decidingTiebreaker
+                    : null;
                 return (
                   <li key={score._id} className="history-card">
                     <div className="history-card__top">
@@ -137,6 +147,11 @@ export function HistoryScreen() {
                         };
                       })}
                     />
+                    {decidingTiebreaker ? (
+                      <p className="muted tight history-tiebreaker">
+                        Tiebreaker: {decidingTiebreaker}
+                      </p>
+                    ) : null}
 
                     <div className="history-actions">
                       <Link

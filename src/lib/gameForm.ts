@@ -1,3 +1,4 @@
+import { normalizeTiebreakerComponents } from "../../convex/winners";
 import type { GameInput } from "../data/types";
 
 export function prepareGameInput(form: GameInput): GameInput | null {
@@ -15,6 +16,10 @@ export function prepareGameInput(form: GameInput): GameInput | null {
     instantVictories: (form.instantVictories ?? [])
       .map((s) => s.trim())
       .filter(Boolean),
+    tiebreakerComponents: normalizeTiebreakerComponents(
+      components,
+      form.tiebreakerComponents,
+    ),
   };
 
   if (!cleaned.name || cleaned.components.length === 0) return null;

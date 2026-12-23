@@ -15,6 +15,11 @@ export default defineSchema({
     notes: v.optional(v.string()),
 
     instantVictories: v.optional(v.array(v.string())),
+    // Ordered component names used only when final totals tie.
+    tiebreakerComponents: v.optional(v.array(v.string())),
+    // Leftover from the reverted single-component field (PRs #21–#25).
+    // Kept optional so existing prod game docs still validate on deploy.
+    tiebreakerComponent: v.optional(v.string()),
   }).index("by_name", ["name"]),
 
   players: defineTable({

@@ -69,12 +69,12 @@ Screens call `useData()` for games/players/scores. That hook is the only place U
 
 Defined in `convex/schema.ts`:
 
-- **`games`** — name, optional art, ordered `components` (score lines), min/max players, `winnerRule` (`highest` | `lowest`).
+- **`games`** — name, optional art, ordered `components` (score lines), min/max players, `winnerRule` (`highest` | `lowest`), optional ordered `tiebreakerComponents`.
 - **`players`** — name, optional photo URL / Convex storage id. Seed Calvin & Jenna.
 - **`scores`** — one play: `gameId`, `playedAt`, optional hidden `startedAt` (epoch ms), `entries[]` (per player: component map + total), `winnerIds[]`.
 - **`scorePresence`** — who is on a score screen right now (`scoreId` + anonymous `sessionId` + `lastSeenAt`). Heartbeats only; never patches the score document.
 
-Totals are **sum of components**. Winners are computed when saving (not left as a client-only guess).
+Totals are **sum of components**. Winners are computed when saving (not left as a client-only guess). If final totals tie, the game’s ordered `tiebreakerComponents` are compared with the same `winnerRule`; the next component is used only when the previous one also ties. If every chosen tiebreaker ties, the play stays a shared win.
 
 ### Play dates and `startedAt`
 
@@ -185,7 +185,7 @@ GitHub also runs `npm test` on every push (see `.github/workflows/test.yml`) so 
 | Group | What it watches for |
 |------|---------------------|
 | **Score totals** | Each scoring line (and each round) adds up to the game total. |
-| **Winners and ties** | Highest or lowest score wins (`winnerRule`; Five Crowns is `lowest`); a tie lists both players; instant victories (like 7 Wonders Duel) beat points. Score-trend z-scores stay raw total vs the game mean (not flipped for lowest-wins). |
+| **Winners and ties** | Highest or lowest score wins (`winnerRule`; Five Crowns is `lowest`); a tie lists both players unless ordered tiebreaker components decide it with the same rule; leftover ties stay shared; instant victories (like 7 Wonders Duel) beat points. Score-trend z-scores stay raw total vs the game mean (not flipped for lowest-wins). |
 | **Win streaks** | Current streak and high streak, including when you filter to one game or a date range. |
 | **Analytics** | Picking a game or a date range changes which plays count toward wins, win rate, and head-to-head. |
 | **Score trend (z-scores)** | Each game’s player totals get a mean and population SD; a point is `(score − mean) / SD`. Fewer than two plays of a game, or zero SD, maps to 0. Mixing Catan with Hand & Foot should not blow the axis. A rolling average of the last 8 of a player’s games (skipping games they sat out) is the trend line. Readout picks the nearest x-axis slot (`nearestTrendRowAtX`) on hover, tap, or touch drag/release. |

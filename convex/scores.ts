@@ -8,6 +8,22 @@ import {
 import { mutation, query } from "./_generated/server";
 import { computeWinnerIds } from "./winners";
 
+function winnerIdsForGame(
+  entries: Array<{
+    playerId: Id<"players">;
+    total: number;
+    instantVictory?: string | null;
+    componentScores: Record<string, number>;
+  }>,
+  game: { winnerRule: "highest" | "lowest"; tiebreakerComponents?: string[] },
+) {
+  return computeWinnerIds(
+    entries,
+    game.winnerRule,
+    game.tiebreakerComponents,
+  );
+}
+
 function compareScoresByDatetime(
   a: { _id: Id<"scores">; playedAt: number; startedAt?: number },
   b: { _id: Id<"scores">; playedAt: number; startedAt?: number },
@@ -57,15 +73,17 @@ export const list = query({
     const mapped = scores.map((score) => {
       const game = byId.get(score.gameId);
       if (!game) return score;
+      const entries = score.entries.map((entry) => ({
+        ...entry,
+        componentScores: normalizeComponentScores(
+          entry.componentScores,
+          game.components,
+        ),
+      }));
       return {
         ...score,
-        entries: score.entries.map((entry) => ({
-          ...entry,
-          componentScores: normalizeComponentScores(
-            entry.componentScores,
-            game.components,
-          ),
-        })),
+        entries,
+        winnerIds: winnerIdsForGame(entries, game),
       };
     });
     return mapped.sort(compareScoresByDatetime);
@@ -74,7 +92,24 @@ export const list = query({
 
 export const get = query({
   args: { scoreId: v.id("scores") },
-  handler: async (ctx, { scoreId }) => ctx.db.get(scoreId),
+  handler: async (ctx, { scoreId }) => {
+    const score = await ctx.db.get(scoreId);
+    if (!score) return null;
+    const game = await ctx.db.get(score.gameId);
+    if (!game) return score;
+    const entries = score.entries.map((entry) => ({
+      ...entry,
+      componentScores: normalizeComponentScores(
+        entry.componentScores,
+        game.components,
+      ),
+    }));
+    return {
+      ...score,
+      entries,
+      winnerIds: winnerIdsForGame(entries, game),
+    };
+  },
 });
 
 export const create = mutation({
@@ -109,7 +144,7 @@ export const create = mutation({
       playedAt: args.playedAt,
       startedAt: args.startedAt ?? Date.now(),
       entries,
-      winnerIds: computeWinnerIds(entries, game.winnerRule),
+      winnerIds: winnerIdsForGame(entries, game),
       notes: args.notes,
       status: args.status ?? "completed",
     });
@@ -165,7 +200,7 @@ export const setComponentScore = mutation({
 
     await ctx.db.patch(args.scoreId, {
       entries,
-      winnerIds: computeWinnerIds(entries, game.winnerRule),
+      winnerIds: winnerIdsForGame(entries, game),
     });
   },
 });
@@ -198,7 +233,7 @@ export const setInstantVictory = mutation({
 
     await ctx.db.patch(args.scoreId, {
       entries,
-      winnerIds: computeWinnerIds(entries, game.winnerRule),
+      winnerIds: winnerIdsForGame(entries, game),
     });
   },
 });
@@ -231,7 +266,12 @@ export const setStatus = mutation({
   handler: async (ctx, args) => {
     const score = await ctx.db.get(args.scoreId);
     if (!score) throw new Error("Score not found");
-    await ctx.db.patch(args.scoreId, { status: args.status });
+    const game = await ctx.db.get(score.gameId);
+    if (!game) throw new Error("Game not found");
+    await ctx.db.patch(args.scoreId, {
+      status: args.status,
+      winnerIds: winnerIdsForGame(score.entries, game),
+    });
   },
 });
 
@@ -277,7 +317,7 @@ export const setPlayers = mutation({
 
     await ctx.db.patch(args.scoreId, {
       entries,
-      winnerIds: computeWinnerIds(entries, game.winnerRule),
+      winnerIds: winnerIdsForGame(entries, game),
     });
   },
 });
