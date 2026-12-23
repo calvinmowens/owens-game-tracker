@@ -1,5 +1,5 @@
 import { ArrowLeft, Camera, Pencil, Plus, Trash2 } from "lucide-react";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { Fragment, useEffect, useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import { ColorPicker } from "../components/ColorPicker";
@@ -269,30 +269,7 @@ export function ManageGamesScreen() {
     }
   }
 
-  return (
-    <div className="page">
-      <header className="page-header">
-        <div>
-          <Link to="/" className="text-link icon-inline">
-            <ArrowLeft size={16} aria-hidden /> Games
-          </Link>
-          <h1>Settings</h1>
-        </div>
-        <IconButton label="Add game" onClick={startCreate}>
-          <Plus size={20} aria-hidden />
-        </IconButton>
-      </header>
-
-      <input
-        ref={photoInputRef}
-        type="file"
-        accept="image/*"
-        capture="environment"
-        className="visually-hidden"
-        onChange={(e) => void onPhotoSelected(e.target.files?.[0] ?? null)}
-      />
-
-      {showForm && (
+  const gameForm = showForm ? (
         <form className="panel score-form" onSubmit={onSave}>
           <h2>{editing ? "Edit game" : "New game"}</h2>
           {gameSaveError && (
@@ -480,48 +457,79 @@ export function ManageGamesScreen() {
             </button>
           </div>
         </form>
-      )}
+  ) : null;
+
+  return (
+    <div className="page">
+      <header className="page-header">
+        <div>
+          <Link to="/" className="text-link icon-inline">
+            <ArrowLeft size={16} aria-hidden /> Games
+          </Link>
+          <h1>Settings</h1>
+        </div>
+        <IconButton label="Add game" onClick={startCreate}>
+          <Plus size={20} aria-hidden />
+        </IconButton>
+      </header>
+
+      <input
+        ref={photoInputRef}
+        type="file"
+        accept="image/*"
+        capture="environment"
+        className="visually-hidden"
+        onChange={(e) => void onPhotoSelected(e.target.files?.[0] ?? null)}
+      />
+
+      {!editing && gameForm}
 
       <ul className="game-list">
         {games.map((game) => {
           const time = formatAvgPlayTime(game.avgPlayMinutes);
+          const editingThisGame = editing?._id === game._id;
           return (
-            <li key={game._id} className="manage-row">
-              <GameArt
-                name={game.name}
-                imageUrl={game.imageUrl}
-                accentColor={game.accentColor}
-              />
-              <div className="game-row__meta">
-                <span className="game-row__name">{game.name}</span>
-                <span className="game-row__sub">
-                  {[
-                    time,
-                    formatPlayerCount(game.minPlayers, game.maxPlayers),
-                  ]
-                    .filter(Boolean)
-                    .join(" · ")}
-                </span>
-              </div>
-              <div className="manage-actions">
-                <IconButton label="Edit" onClick={() => startEdit(game)}>
-                  <Pencil size={18} aria-hidden />
-                </IconButton>
-                <IconButton
-                  label="Delete"
-                  tone="danger"
-                  onClick={() =>
-                    setPendingDelete({
-                      kind: "game",
-                      id: game._id,
-                      name: game.name,
-                    })
-                  }
-                >
-                  <Trash2 size={18} aria-hidden />
-                </IconButton>
-              </div>
-            </li>
+            <Fragment key={game._id}>
+              <li className="manage-row">
+                <GameArt
+                  name={game.name}
+                  imageUrl={game.imageUrl}
+                  accentColor={game.accentColor}
+                />
+                <div className="game-row__meta">
+                  <span className="game-row__name">{game.name}</span>
+                  <span className="game-row__sub">
+                    {[
+                      time,
+                      formatPlayerCount(game.minPlayers, game.maxPlayers),
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </span>
+                </div>
+                <div className="manage-actions">
+                  <IconButton label="Edit" onClick={() => startEdit(game)}>
+                    <Pencil size={18} aria-hidden />
+                  </IconButton>
+                  <IconButton
+                    label="Delete"
+                    tone="danger"
+                    onClick={() =>
+                      setPendingDelete({
+                        kind: "game",
+                        id: game._id,
+                        name: game.name,
+                      })
+                    }
+                  >
+                    <Trash2 size={18} aria-hidden />
+                  </IconButton>
+                </div>
+              </li>
+              {editingThisGame && gameForm ? (
+                <li className="manage-edit-item">{gameForm}</li>
+              ) : null}
+            </Fragment>
           );
         })}
       </ul>
