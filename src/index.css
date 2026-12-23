@@ -882,6 +882,14 @@ a {
   margin-bottom: 0;
 }
 
+.manage-edit-item {
+  list-style: none;
+}
+
+.manage-edit-item .panel {
+  margin-bottom: 0;
+}
+
 .manage-actions {
   margin-top: 0;
   flex-direction: column;

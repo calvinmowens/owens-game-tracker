@@ -8,7 +8,53 @@
  */
 import { beforeEach, describe, expect, it } from "vitest";
 import { localApi } from "../../src/data/localStore";
-import { computeWinners } from "../../src/lib/scoring";
+import { computeWinners, finalizeScore } from "../../src/lib/scoring";
+import type { ScoreInput } from "../../src/data/types";
+
+const STORAGE_KEY = "game-score-tracker:v5-player-colors";
+
+/** Stale whole-document write used only as the LiveScoreCells counterexample. */
+function staleWholeDocumentUpdate(scoreId: string, input: ScoreInput): void {
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (!raw) throw new Error("Missing local store");
+  const db = JSON.parse(raw) as {
+    games: Array<{
+      _id: string;
+      winnerRule: "highest" | "lowest";
+      components: string[];
+    }>;
+    scores: Array<{
+      _id: string;
+      gameId: string;
+      playedAt: number;
+      startedAt?: number;
+      entries: ScoreInput["entries"];
+      winnerIds: string[];
+      notes?: string;
+      status?: "in_progress" | "completed";
+    }>;
+  };
+  const idx = db.scores.findIndex((s) => s._id === scoreId);
+  if (idx < 0) throw new Error("Score not found");
+  const game = db.games.find((g) => g._id === input.gameId);
+  if (!game) throw new Error("Game not found");
+  const finalized = finalizeScore(
+    input.entries,
+    game.winnerRule,
+    game.components,
+  );
+  db.scores[idx] = {
+    ...db.scores[idx],
+    gameId: input.gameId,
+    playedAt: input.playedAt,
+    ...(input.startedAt !== undefined ? { startedAt: input.startedAt } : {}),
+    entries: finalized.entries,
+    winnerIds: finalized.winnerIds,
+    notes: input.notes,
+    status: input.status ?? db.scores[idx].status ?? "completed",
+  };
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+}
 
 function startDraft() {
   const games = localApi.listGames();
@@ -92,13 +138,13 @@ describe("LiveScoreCells correspondence (localApi = convex/scores.ts)", () => {
     const entryB = fromB.entries.find((e) => e.playerId === b._id)!;
     entryB.componentScores = { ...entryB.componentScores, [c1]: 7 };
 
-    localApi.updateScore(scoreId, {
+    staleWholeDocumentUpdate(scoreId, {
       gameId: game._id,
       playedAt: fromA.playedAt,
       entries: fromA.entries,
       status: "in_progress",
     });
-    localApi.updateScore(scoreId, {
+    staleWholeDocumentUpdate(scoreId, {
       gameId: game._id,
       playedAt: fromB.playedAt,
       entries: fromB.entries,
