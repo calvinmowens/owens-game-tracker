@@ -19,6 +19,7 @@ export type DataApi = {
   createGame: (input: GameInput) => Promise<string>;
   updateGame: (gameId: string, input: Partial<GameInput>) => Promise<void>;
   deleteGame: (gameId: string) => Promise<void>;
+  uploadGameIcon: (gameId: string, blob: Blob) => Promise<void>;
   addPlayer: (name: string, color?: string) => Promise<string>;
   updatePlayer: (playerId: string, patch: PlayerPatch) => Promise<void>;
   deletePlayer: (playerId: string) => Promise<void>;
@@ -88,6 +89,8 @@ export function LocalDataProvider({ children }: { children: ReactNode }) {
       createGame: async (input) => localApi.createGame(input),
       updateGame: async (gameId, input) => localApi.updateGame(gameId, input),
       deleteGame: async (gameId) => localApi.deleteGame(gameId),
+      uploadGameIcon: async (gameId, blob) =>
+        localApi.uploadGameIcon(gameId, blob),
       addPlayer: async (name, color) => localApi.addPlayer(name, color),
       updatePlayer: async (playerId, patch) =>
         localApi.updatePlayer(playerId, patch),

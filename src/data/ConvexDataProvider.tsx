@@ -92,6 +92,24 @@ function asScore(doc: {
   };
 }
 
+async function postToStorage(
+  uploadUrl: string,
+  blob: Blob,
+): Promise<Id<"_storage">> {
+  const result = await fetch(uploadUrl, {
+    method: "POST",
+    headers: { "Content-Type": blob.type || "image/jpeg" },
+    body: blob,
+  });
+  if (!result.ok) {
+    throw new Error(`Upload failed (${result.status})`);
+  }
+  const { storageId } = (await result.json()) as {
+    storageId: Id<"_storage">;
+  };
+  return storageId;
+}
+
 export function ConvexDataProvider({ children }: { children: ReactNode }) {
   const connection = useConvexConnectionState();
   const [waitedMs, setWaitedMs] = useState(0);
@@ -122,6 +140,10 @@ export function ConvexDataProvider({ children }: { children: ReactNode }) {
   const createGameMut = useMutation(api.games.create);
   const updateGameMut = useMutation(api.games.update);
   const removeGameMut = useMutation(api.games.remove);
+  const generateGameUploadUrlMut = useMutation(api.games.generateUploadUrl);
+  const setGameImageFromStorageMut = useMutation(
+    api.games.setImageFromStorage,
+  );
   const createPlayerMut = useMutation(api.players.create);
   const updatePlayerMut = useMutation(api.players.update);
   const syncColorsMut = useMutation(api.players.syncColors);
@@ -210,6 +232,16 @@ export function ConvexDataProvider({ children }: { children: ReactNode }) {
       deleteGame: async (gameId) => {
         await removeGameMut({ gameId: gameId as Id<"games"> });
       },
+      uploadGameIcon: async (gameId, blob) => {
+        const storageId = await postToStorage(
+          await generateGameUploadUrlMut({}),
+          blob,
+        );
+        await setGameImageFromStorageMut({
+          gameId: gameId as Id<"games">,
+          storageId,
+        });
+      },
       addPlayer: async (name, color) => {
         const resolved = color ?? defaultPlayerColor(players.length);
         try {
@@ -255,18 +287,10 @@ export function ConvexDataProvider({ children }: { children: ReactNode }) {
         await removePlayerMut({ playerId: playerId as Id<"players"> });
       },
       uploadPlayerPhoto: async (playerId, blob) => {
-        const uploadUrl = await generateUploadUrlMut({});
-        const result = await fetch(uploadUrl, {
-          method: "POST",
-          headers: { "Content-Type": blob.type || "image/jpeg" },
-          body: blob,
-        });
-        if (!result.ok) {
-          throw new Error(`Upload failed (${result.status})`);
-        }
-        const { storageId } = (await result.json()) as {
-          storageId: Id<"_storage">;
-        };
+        const storageId = await postToStorage(
+          await generateUploadUrlMut({}),
+          blob,
+        );
         await setPhotoFromStorageMut({
           playerId: playerId as Id<"players">,
           storageId,
@@ -334,6 +358,8 @@ export function ConvexDataProvider({ children }: { children: ReactNode }) {
       createGameMut,
       updateGameMut,
       removeGameMut,
+      generateGameUploadUrlMut,
+      setGameImageFromStorageMut,
       createPlayerMut,
       updatePlayerMut,
       removePlayerMut,

@@ -5,7 +5,16 @@ export const list = query({
   args: {},
   handler: async (ctx) => {
     const games = await ctx.db.query("games").collect();
-    return games.sort((a, b) => a.name.localeCompare(b.name));
+    games.sort((a, b) => a.name.localeCompare(b.name));
+    return Promise.all(
+      games.map(async (g) => {
+        let imageUrl = g.imageUrl;
+        if (g.imageStorageId) {
+          imageUrl = (await ctx.storage.getUrl(g.imageStorageId)) ?? imageUrl;
+        }
+        return { ...g, imageUrl };
+      }),
+    );
   },
 });
 
@@ -63,6 +72,7 @@ export const update = mutation({
 export const remove = mutation({
   args: { gameId: v.id("games") },
   handler: async (ctx, { gameId }) => {
+    const existing = await ctx.db.get(gameId);
     const related = await ctx.db
       .query("scores")
       .withIndex("by_game", (q) => q.eq("gameId", gameId))
@@ -77,6 +87,41 @@ export const remove = mutation({
       }
       await ctx.db.delete(score._id);
     }
+    if (existing?.imageStorageId) {
+      try {
+        await ctx.storage.delete(existing.imageStorageId);
+      } catch {
+
+      }
+    }
     await ctx.db.delete(gameId);
+  },
+});
+
+export const generateUploadUrl = mutation({
+  args: {},
+  handler: async (ctx) => ctx.storage.generateUploadUrl(),
+});
+
+export const setImageFromStorage = mutation({
+  args: {
+    gameId: v.id("games"),
+    storageId: v.id("_storage"),
+  },
+  handler: async (ctx, { gameId, storageId }) => {
+    const existing = await ctx.db.get(gameId);
+    if (!existing) throw new Error("Game not found");
+    const url = await ctx.storage.getUrl(storageId);
+    if (existing.imageStorageId && existing.imageStorageId !== storageId) {
+      try {
+        await ctx.storage.delete(existing.imageStorageId);
+      } catch {
+
+      }
+    }
+    await ctx.db.patch(gameId, {
+      imageStorageId: storageId,
+      imageUrl: url ?? undefined,
+    });
   },
 });

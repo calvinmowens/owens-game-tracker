@@ -148,6 +148,11 @@ export const localApi = {
     notify();
   },
 
+  async uploadGameIcon(gameId: string, blob: Blob): Promise<void> {
+    const dataUrl = await blobToDataUrl(blob);
+    localApi.updateGame(gameId, { imageUrl: dataUrl });
+  },
+
   listPlayers(): Player[] {
     return sortPlayersByDisplayOrder(load().players);
   },
