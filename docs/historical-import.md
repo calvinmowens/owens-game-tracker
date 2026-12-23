@@ -43,7 +43,7 @@ Each imported score stores an `importKey` (e.g. `hand-and-foot-1:42`). Rerunning
    npx convex deploy --yes
    ```
 
-   After merging schema fixes to `main`, run the same deploy once from your machine or rely on Vercel (`CONVEX_DEPLOY_KEY` + `npm run build:vercel`).
+   After merging schema fixes to `main`, GitHub Actions deploys Convex when repository secret `CONVEX_DEPLOY_KEY` is set. Manual fallback: `npx convex deploy --yes`.
 
 5. **Import** (prod example):
 
