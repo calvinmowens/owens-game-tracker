@@ -11,6 +11,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
+    "verify:live-score-cells": "node formal/live-score-cells/run.mjs",
     "convex:deploy": "npx convex deploy --yes",
     "convex:seed": "npx convex run seed:seedAll",
     "historical:parse-hand-foot": "node scripts/historical/parse-scores-rtf.mjs",

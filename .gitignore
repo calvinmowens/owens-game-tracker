@@ -18,6 +18,11 @@ dist-ssr
 # Local anonymous Convex backend (created by `npx convex dev`)
 .convex
 
+# TLC jar + scratch states for live-score-cell verification
+formal/live-score-cells/.tools/
+formal/live-score-cells/states/
+formal/live-score-cells/*_TTrace_*
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
