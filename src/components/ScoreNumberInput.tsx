@@ -10,15 +10,14 @@ type Props = {
   id?: string;
   value: number | undefined;
   onValueChange: (next: number) => void;
-  /** When true, show a +/- control for mobile keyboards without a minus key. */
+
   allowNegative?: boolean;
   onFocus?: () => void;
   onBlur?: () => void;
-  /** Brief highlight when another device updated this cell. */
+
   highlighted?: boolean;
 };
 
-/** Digits only, optional leading minus. Empty / lone "-" → 0 for totals. */
 export function sanitizeScoreText(raw: string, allowNegative = true): string {
   let s = raw.replace(/[^\d-]/g, "");
   if (!allowNegative) {
@@ -27,7 +26,7 @@ export function sanitizeScoreText(raw: string, allowNegative = true): string {
     const neg = s.startsWith("-");
     s = (neg ? "-" : "") + s.replace(/-/g, "");
   }
-  // Keep at most one leading minus; strip other junk already handled.
+
   if (s.startsWith("--")) s = "-" + s.replace(/-/g, "");
   return s;
 }
@@ -39,10 +38,6 @@ export function parseScoreRaw(raw: string): number {
   return Number.isFinite(num) ? num : 0;
 }
 
-/**
- * Plain text score field — no type=number spinners / wheel changes.
- * Empty with placeholder "0"; empty treated as 0 in totals.
- */
 export function ScoreNumberInput({
   id,
   value,
@@ -57,8 +52,6 @@ export function ScoreNumberInput({
   );
   const focusedRef = useRef(false);
 
-  // Sync from parent when not focused (resume hydrate / live remote updates).
-  // Skip while focused so typing "-" / partial input is not wiped.
   useEffect(() => {
     if (focusedRef.current) return;
     setText(value === undefined || value === 0 ? "" : String(value));

@@ -1,4 +1,4 @@
-/** Inline SVG icons for the bottom tab bar (shared stroke style). */
+
 
 type IconProps = { className?: string };
 
@@ -10,10 +10,6 @@ const stroke = {
   strokeLinejoin: "round" as const,
 };
 
-/**
- * Classic chess pawn: round head, collar, tapered body, flared pedestal base.
- * Symmetric about x=12; head/collar/body do not overlap.
- */
 export function PawnIcon({ className }: IconProps) {
   return (
     <svg
@@ -81,7 +77,6 @@ export function ChartIcon({ className }: IconProps) {
   );
 }
 
-/** 8 evenly spaced teeth + center hole (programmatic gear geometry). */
 const GEAR_8_PATH =
   "M 10.732 3.09 L 13.268 3.09 L 12.867 5.911 A 6.15 6.15 0 0 1 15.693 7.082 L 17.404 4.803 L 19.197 6.596 L 16.918 8.307 A 6.15 6.15 0 0 1 18.089 11.133 L 20.91 10.732 L 20.91 13.268 L 18.089 12.867 A 6.15 6.15 0 0 1 16.918 15.693 L 19.197 17.404 L 17.404 19.197 L 15.693 16.918 A 6.15 6.15 0 0 1 12.867 18.089 L 13.268 20.91 L 10.732 20.91 L 11.133 18.089 A 6.15 6.15 0 0 1 8.307 16.918 L 6.596 19.197 L 4.803 17.404 L 7.082 15.693 A 6.15 6.15 0 0 1 5.911 12.867 L 3.09 13.268 L 3.09 10.732 L 5.911 11.133 A 6.15 6.15 0 0 1 7.082 8.307 L 4.803 6.596 L 6.596 4.803 L 8.307 7.082 A 6.15 6.15 0 0 1 11.133 5.911 L 10.732 3.09 Z";
 

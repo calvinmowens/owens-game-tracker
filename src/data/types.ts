@@ -2,29 +2,27 @@ import type { WinnerRule } from "../lib/scoring";
 
 export type { WinnerRule };
 
-/** Shared shapes used by both the local demo store and Convex documents. */
-
 export type Game = {
   _id: string;
   name: string;
   imageUrl?: string;
-  /** Hex accent (glyph background, cover sample, or name hash). */
+
   accentColor?: string;
-  /** Typical play time in minutes; omit when unknown. */
+
   avgPlayMinutes?: number;
   components: string[];
   minPlayers: number;
   maxPlayers: number;
   winnerRule: WinnerRule;
   notes?: string;
-  /** Instant-win checkbox labels for this game (e.g. Military / Science). */
+
   instantVictories?: string[];
 };
 
 export type Player = {
   _id: string;
   name: string;
-  /** Analytics / chart color (hex). */
+
   color?: string;
   photoUrl?: string;
   photoStorageId?: string;
@@ -43,20 +41,14 @@ export type Score = {
   _id: string;
   gameId: string;
   playedAt: number;
-  /**
-   * Hidden start timestamp (epoch ms). Set at create; reset to midnight ET when
-   * the play date moves earlier. Omitted on legacy rows — sort falls back to playedAt.
-   */
+
   startedAt?: number;
   entries: ScoreEntry[];
   winnerIds: string[];
   notes?: string;
-  /** Missing/undefined treated as completed (legacy rows). */
+
   status?: ScoreStatus;
-  /**
-   * Historical import idempotency key (e.g. `hand-and-foot-1:12`). Present only
-   * on imported rows; not used by the score UI or seed.
-   */
+
   importKey?: string;
 };
 
@@ -98,13 +90,11 @@ export function isCompleted(score: Pick<Score, "status">): boolean {
   return scoreStatus(score) === "completed";
 }
 
-/** "2 players" when min===max; otherwise "2–4 players". */
 export function formatPlayerCount(min: number, max: number): string {
   if (min === max) return `${min} player${min === 1 ? "" : "s"}`;
   return `${min}–${max} players`;
 }
 
-/** "~35m" or "~1h 15m"; empty string when unset. */
 export function formatAvgPlayTime(minutes?: number): string {
   if (minutes === undefined || minutes === null || !Number.isFinite(minutes)) {
     return "";

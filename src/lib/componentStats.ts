@@ -1,7 +1,4 @@
-/**
- * Average and high score per scoring component (and game total) for two players.
- * Callers pass already-filtered completed scores for a single game.
- */
+
 
 import type { Score, ScoreEntry } from "../data/types";
 
@@ -41,10 +38,6 @@ function statsForPlayer(
   };
 }
 
-/**
- * One row per scoring component, plus a game-total row.
- * Missing component keys count as 0, matching `computeTotal`.
- */
 export function componentStatsForGame(
   scores: Score[],
   components: string[],
@@ -78,7 +71,6 @@ export function componentStatsForGame(
   return rows;
 }
 
-/** Compact number for tables: integers stay integers, else one decimal. */
 export function formatScoreStat(value: number | null | undefined): string {
   if (value === null || value === undefined || !Number.isFinite(value)) {
     return "—";

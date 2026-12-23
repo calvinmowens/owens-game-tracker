@@ -5,7 +5,6 @@ type Props = {
   className?: string;
 };
 
-/** Compact badge for Military / Science (or generic) instant wins. */
 export function InstantVictoryBadge({ label, className }: Props) {
   if (!label) return null;
   const lower = label.toLowerCase();

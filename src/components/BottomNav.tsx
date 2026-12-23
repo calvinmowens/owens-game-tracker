@@ -9,7 +9,6 @@ import {
   PawnIcon,
 } from "./navIcons";
 
-/** Order: Games · In progress · Analytics · Log · Settings */
 const TABS = [
   { to: "/", label: "Games", end: true, Icon: PawnIcon },
   {

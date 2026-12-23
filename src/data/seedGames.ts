@@ -6,22 +6,16 @@ import {
 import { DEFAULT_PLAYER_PHOTOS } from "./playerPhotos";
 import type { GameInput } from "./types";
 
-/** Map display name → cover art under /public/games/ (cover mode). */
 export function gameArtPath(name: string): string {
   return `/games/${gameSlug(name)}.png`;
 }
 
-/** Apply artConfig toggle (pixelated vs original crop). */
 export function resolveSeedArtUrl(path: string): string {
   return resolveGameArtPath(path);
 }
 
 export const FALLBACK_GAME_ART = "/games/fallback.png";
 
-/**
- * Typical play times (minutes) from BGG / publisher averages for 2–4 players
- * where applicable. Seeded onto games as avgPlayMinutes.
- */
 export const SEED_AVG_PLAY_MINUTES: Record<string, number> = {
   "7 Wonders Duel": 30,
   Carcassonne: 40,
@@ -46,10 +40,6 @@ function withSeedExtras(game: GameInput): GameInput {
   };
 }
 
-/**
- * Starter catalog — sorted alphabetically by `name`
- * so Log tab order matches without relying on locale quirks.
- */
 export const SEED_GAMES: GameInput[] = (
   [
     {

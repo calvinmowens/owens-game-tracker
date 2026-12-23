@@ -17,12 +17,9 @@ import {
 type Args = {
   score: Score | undefined;
   components: string[];
-  /**
-   * When starting a new game before the draft row exists, merge/display values
-   * for these players with zeroed server cells.
-   */
+
   ephemeralPlayerIds?: readonly string[];
-  /** When false, do not schedule cell writes (e.g. score not created yet). */
+
   enabled: boolean;
   setScoreComponent: (
     scoreId: string,
@@ -32,10 +29,6 @@ type Args = {
   ) => Promise<void>;
 };
 
-/**
- * Live multi-device score grid: focused cell keeps local draft; other cells
- * mirror the reactive score document; edits go out as per-cell mutations.
- */
 export function useLiveScoreCells({
   score,
   components,
@@ -129,7 +122,6 @@ export function useLiveScoreCells({
     [score],
   );
 
-  // Hydrate / reconcile when the score id or entry payload changes.
   useEffect(() => {
     if (!score || !scoreId) {
       hydratedIdRef.current = null;
@@ -239,7 +231,7 @@ export function useLiveScoreCells({
     blurCell,
     isHighlighted,
     flushCells,
-    /** True while debounced/queued/in-flight cell writes are outstanding. */
+
     cellsBusy,
   };
 }

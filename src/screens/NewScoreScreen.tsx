@@ -172,13 +172,19 @@ export function NewScoreScreen() {
     (playerId: string, component: string, num: number) => {
       scoreFieldTouchedRef.current = true;
       setMeaningfulInput(true);
+      displayValuesRef.current = {
+        ...displayValuesRef.current,
+        [playerId]: {
+          ...(displayValuesRef.current[playerId] ?? {}),
+          [component]: num,
+        },
+      };
       setComponentLive(playerId, component, num);
       void ensurePersistedDraft();
     },
     [ensurePersistedDraft, setComponentLive],
   );
 
-  // Keep roster in sync without whole-document score RMW from the client.
   useEffect(() => {
     if (!draftId || !score) return;
     const current = score.entries.map((e) => e.playerId);
@@ -209,7 +215,6 @@ export function NewScoreScreen() {
     );
   }, [game, selected, displayValues, instantByPlayer]);
 
-  // Keep the date input aligned if another device changed playedAt.
   useEffect(() => {
     if (!score) return;
     const ymd = calendarDateInTimeZone(score.playedAt);
@@ -325,6 +330,7 @@ export function NewScoreScreen() {
             <ArrowLeft size={16} aria-hidden /> Games
           </Link>
           <h1>{game.name}</h1>
+          {game.notes ? <p className="lede">{game.notes}</p> : null}
           <ScoreSaveStatus scoreId={draftId} saving={saving} />
         </div>
       </header>

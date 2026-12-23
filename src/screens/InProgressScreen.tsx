@@ -1,21 +1,26 @@
 import { Trash2 } from "lucide-react";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { APP_DISPLAY_NAME } from "../brand";
+import { ConfirmDialog } from "../components/ConfirmDialog";
 import { GameArt } from "../components/GameArt";
 import { IconButton } from "../components/IconButton";
 import { useData } from "../data/DataProvider";
 import { isInProgress, type Score } from "../data/types";
-import { formatDraftStarted } from "../lib/dates";
+import { formatDraftStarted, sortScoresByDatetime } from "../lib/dates";
+import {
+  IN_PROGRESS_DELETE_DESCRIPTION,
+  inProgressDeleteDialogTitle,
+} from "../lib/inProgressDeleteDialog";
 
-/** Drafts currently being scored — resume or delete. */
 export function InProgressScreen() {
   const { games, scores, players, deleteScore } = useData();
   const navigate = useNavigate();
+  const [pendingDelete, setPendingDelete] = useState<Score | null>(null);
 
   const inProgress = useMemo(
     () =>
-      [...scores.filter(isInProgress)].sort((a, b) => b.playedAt - a.playedAt),
+      sortScoresByDatetime(scores.filter(isInProgress)),
     [scores],
   );
 
@@ -78,7 +83,7 @@ export function InProgressScreen() {
                   <IconButton
                     label="Delete draft"
                     tone="danger"
-                    onClick={() => void deleteScore(score._id)}
+                    onClick={() => setPendingDelete(score)}
                   >
                     <Trash2 size={18} aria-hidden />
                   </IconButton>
@@ -88,6 +93,19 @@ export function InProgressScreen() {
           })}
         </ul>
       )}
+
+      <ConfirmDialog
+        open={pendingDelete !== null}
+        title={inProgressDeleteDialogTitle(
+          games.find((g) => g._id === pendingDelete?.gameId)?.name ?? "game",
+        )}
+        description={IN_PROGRESS_DELETE_DESCRIPTION}
+        onCancel={() => setPendingDelete(null)}
+        onConfirm={() => {
+          if (pendingDelete) void deleteScore(pendingDelete._id);
+          setPendingDelete(null);
+        }}
+      />
     </div>
   );
 }

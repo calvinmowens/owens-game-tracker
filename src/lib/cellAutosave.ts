@@ -8,11 +8,6 @@ export type CellWrite = {
   value: number;
 };
 
-/**
- * Debounced per-cell score writes. The caller supplies a targeted mutation
- * that patches one cell from the latest server document (no whole-array RMW
- * on the client). Pending values stay until the live query echoes them.
- */
 export class CellAutosaveController {
   private timers = new Map<string, ReturnType<typeof setTimeout>>();
   private queued = new Map<string, CellWrite>();
@@ -34,9 +29,9 @@ export class CellAutosaveController {
 
   constructor(opts: {
     writeCell: (write: CellWrite) => Promise<void>;
-    /** Notify UI of an in-flight/local value; `undefined` clears that cell. */
+
     onPending: (key: string, value: number | undefined) => void;
-    /** True while a write is queued, debouncing, or in flight. */
+
     onBusyChange?: (busy: boolean) => void;
     debounceMs?: number;
     schedule?: (fn: () => void, ms: number) => ReturnType<typeof setTimeout>;
@@ -102,8 +97,7 @@ export class CellAutosaveController {
     this.emitBusy();
     try {
       await this.writeCell(write);
-      // Leave onPending set so the UI keeps this value until the live query
-      // echoes it (caller runs reconcilePendingWithServer).
+
       const newer = this.queued.get(key);
       if (!newer) this.inFlight.delete(key);
     } catch {

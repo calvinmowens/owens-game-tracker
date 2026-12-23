@@ -62,7 +62,7 @@ describe("RTF / text score parsing", () => {
     expect(games).toHaveLength(1);
     expect(games[0]?.players.Jenna?.rounds).toHaveLength(1);
     expect(games[0]?.players.Calvin?.rounds).toHaveLength(1);
-    // Trailing lone number is the file's final total, not a round.
+
     expect(games[0]?.players.Jenna?.final).toBe(355);
     expect(games[0]?.players.Calvin?.final).toBe(-100);
   });

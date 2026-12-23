@@ -6,7 +6,6 @@ type Props = ButtonHTMLAttributes<HTMLButtonElement> & {
   tone?: "default" | "danger" | "primary";
 };
 
-/** Circular icon control with accessible name + native tooltip via title. */
 export function IconButton({
   label,
   children,

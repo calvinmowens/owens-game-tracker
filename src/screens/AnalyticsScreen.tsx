@@ -127,7 +127,7 @@ export function AnalyticsScreen() {
     players.findIndex((p) => p._id === bId),
   );
   const [pickedTrend, setPickedTrend] = useState<TrendChartRow | null>(null);
-  /** Last x highlighted during a finger drag; used if touchend races ahead of tooltip state. */
+
   const lastTouchTrendXRef = useRef<number | string | null>(null);
 
   useEffect(() => {
@@ -544,7 +544,6 @@ function formatSdTick(value: number): string {
   return Number.isInteger(value) ? String(value) : value.toFixed(1);
 }
 
-/** Integer SD axis, at least ±1, at most ±clamp, fitted to the plotted values. */
 function sdAxisScale(rows: TrendChartRow[]): {
   domain: [number, number];
   ticks: number[];

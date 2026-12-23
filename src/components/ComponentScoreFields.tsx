@@ -10,7 +10,6 @@ type Props = {
   isHighlighted?: (component: string) => boolean;
 };
 
-/** Score inputs for a player — groups Hand & Foot rounds under headings. */
 export function ComponentScoreFields({
   components,
   values,

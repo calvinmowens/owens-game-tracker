@@ -10,10 +10,6 @@ import {
 
 type Props = { children: ReactNode };
 
-/**
- * Light client-side gate. Skipped when VITE_APP_PASSWORD is unset.
- * Not real security — password is embedded in the Vite bundle.
- */
 export function PasswordGate({ children }: Props) {
   const [unlocked, setUnlocked] = useState(() => isUnlocked());
   const [password, setPassword] = useState("");

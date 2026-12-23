@@ -1,20 +1,10 @@
-/**
- * How game icons render in the UI.
- * - `glyph` — custom white-on-color PNGs under /public/games/icons/ (default)
- * - `initials` — rounded square with initials + accent color
- * - `cover` — official box art under /public/games/ (pixelated or original crop)
- */
+
 export type GameIconStyle = "glyph" | "initials" | "cover";
 
 export const GAME_ICON_STYLE: GameIconStyle = "glyph";
 
-/** Shared square size for Games, Settings, Log, etc. */
 export const GAME_ICON_SIZE = 56;
 
-/**
- * When GAME_ICON_STYLE === 'cover', flip between pixelated assets
- * (`/games/*.png`) and clean crops (`/games/original/*.png`).
- */
 export const USE_PIXELATED_ART = true;
 
 export function resolveGameArtPath(slugOrUrl: string): string {
@@ -31,7 +21,6 @@ export function resolveGameArtPath(slugOrUrl: string): string {
   return slugOrUrl;
 }
 
-/** Explicit initials for seeded titles (2–3 chars). Kept for initials mode / fallbacks. */
 const INITIAL_OVERRIDES: Record<string, string> = {
   "7 Wonders Duel": "7WD",
   "Hand & Foot": "H&F",
@@ -46,10 +35,6 @@ const INITIAL_OVERRIDES: Record<string, string> = {
   Jaipur: "JAI",
 };
 
-/**
- * Initials for a game name — 2–3 characters.
- * Keeps digits and `&`; skips of/the/a/an.
- */
 export function gameInitials(name: string): string {
   const cleaned = name.trim();
   if (!cleaned) return "?";
@@ -108,7 +93,6 @@ function relativeLuminance(hex: string): number {
   return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
 }
 
-/** Readable text color for a solid background hex. */
 export function contrastTextColor(bgHex: string): "#111111" | "#ffffff" {
   try {
     return relativeLuminance(bgHex) > 0.55 ? "#111111" : "#ffffff";
@@ -142,10 +126,6 @@ function toHex(r: number, g: number, b: number): string {
   return `#${h(r)}${h(g)}${h(b)}`;
 }
 
-/**
- * Ink color for text on a light page: keep the player color, but darken
- * very light swatches (chartreuse/yellow) until contrast is readable.
- */
 export function readableInkColor(hex: string, maxLuminance = 0.42): string {
   const rgb = parseHexRgb(hex);
   if (!rgb) return hex;
@@ -160,14 +140,10 @@ export function readableInkColor(hex: string, maxLuminance = 0.42): string {
   return toHex(r, g, b);
 }
 
-/**
- * Deterministic accent for user-added games (no stored color).
- * Hue from name hash; keeps saturation/lightness in a punchy range.
- */
 export function colorFromName(name: string): string {
   const h = hashString(name.trim().toLowerCase()) % 360;
-  const s = 62 + (hashString(name + ":s") % 18); // 62–79
-  const l = 38 + (hashString(name + ":l") % 14); // 38–51
+  const s = 62 + (hashString(name + ":s") % 18);
+  const l = 38 + (hashString(name + ":l") % 14);
   return hslToHex(h, s, l);
 }
 
@@ -193,7 +169,6 @@ function hslToHex(h: number, s: number, l: number): string {
   return `#${to(r)}${to(g)}${to(b)}`;
 }
 
-/** Slugify a display name the same way seed cover paths do. */
 export function gameSlug(name: string): string {
   return name
     .toLowerCase()
@@ -202,31 +177,20 @@ export function gameSlug(name: string): string {
     .replace(/^-|-$/g, "");
 }
 
-/**
- * Legacy Convex / local titles → current seed catalog names.
- * Prod still had `Oasis` after the catalog renamed it to `Desperate Oasis`,
- * which broke exact-name glyph lookup (initials "OAS" instead of the palm).
- */
 export const GAME_NAME_ALIASES: Readonly<Record<string, string>> = {
   Oasis: "Desperate Oasis",
 };
 
-/** Map a stored game name to the catalog title used for glyphs / accents. */
 export function canonicalGameName(name: string): string {
   return GAME_NAME_ALIASES[name.trim()] ?? name;
 }
 
-/** Glyph PNGs under /public/games/icons/ (white-on-color squares). */
 export function gameGlyphPath(name: string): string {
   return `/games/icons/${gameSlug(canonicalGameName(name))}.png`;
 }
 
 export const FALLBACK_GAME_GLYPH = "/games/icons/fallback.png";
 
-/**
- * Accent colors sampled from each glyph icon’s solid background.
- * Used for chrome that reads `accentColor` and for initials fallbacks.
- */
 export const SEED_GAME_COLORS: Record<
   string,
   { accentColor: string; textColor: string }
@@ -244,7 +208,6 @@ export const SEED_GAME_COLORS: Record<
   "Ticket to Ride": { accentColor: "#94d5ff", textColor: "#111111" },
 };
 
-/** Seeded titles that ship a dedicated glyph asset. */
 export const SEED_GAME_GLYPHS: ReadonlySet<string> = new Set(
   Object.keys(SEED_GAME_COLORS),
 );

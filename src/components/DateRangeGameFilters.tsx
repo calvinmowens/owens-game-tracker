@@ -9,7 +9,6 @@ export type DateRangeGameFiltersProps = {
   games: Game[];
 };
 
-/** Shared Date range + Game selects (Analytics, History). */
 export function DateRangeGameFilters({
   range,
   onRangeChange,

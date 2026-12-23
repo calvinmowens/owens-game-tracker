@@ -7,7 +7,6 @@ import { useData } from "../data/DataProvider";
 import { formatAvgPlayTime, formatPlayerCount } from "../data/types";
 import { findLatestInProgressForGame } from "../lib/inProgressForGame";
 
-/** Catalog of games — start scoring a new play from here. */
 export function GamesScreen() {
   const { games, players, scores, mode } = useData();
   const navigate = useNavigate();

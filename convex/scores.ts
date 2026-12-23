@@ -3,11 +3,11 @@ import type { Id } from "./_generated/dataModel";
 import {
   normalizeComponentScores,
   remapEntryComponentScores,
+  sumComponentScores,
 } from "./componentKeys";
 import { mutation, query } from "./_generated/server";
 import { computeWinnerIds } from "./winners";
 
-/** Newest first: ET calendar date, then startedAt (or playedAt fallback). */
 function compareScoresByDatetime(
   a: { _id: Id<"scores">; playedAt: number; startedAt?: number },
   b: { _id: Id<"scores">; playedAt: number; startedAt?: number },
@@ -33,17 +33,6 @@ function etCalendarDate(ts: number): string {
   const month = parts.find((p) => p.type === "month")?.value ?? "01";
   const day = parts.find((p) => p.type === "day")?.value ?? "01";
   return `${year}-${month}-${day}`;
-}
-
-function sumComponents(
-  componentScores: Record<string, number>,
-  components: string[],
-): number {
-  const scores = normalizeComponentScores(componentScores, components);
-  return components.reduce(
-    (sum, name) => sum + (Number(scores[name]) || 0),
-    0,
-  );
 }
 
 const entryValidator = v.object({
@@ -92,7 +81,7 @@ export const create = mutation({
   args: {
     gameId: v.id("games"),
     playedAt: v.number(),
-    /** Hidden start time; defaults to now when omitted. */
+
     startedAt: v.optional(v.number()),
     entries: v.array(entryValidator),
     notes: v.optional(v.string()),
@@ -111,7 +100,7 @@ export const create = mutation({
         playerId: entry.playerId,
         componentScores,
         instantVictory: entry.instantVictory ?? null,
-        total: sumComponents(componentScores, game.components),
+        total: sumComponentScores(componentScores, game.components),
       };
     });
 
@@ -123,47 +112,6 @@ export const create = mutation({
       winnerIds: computeWinnerIds(entries, game.winnerRule),
       notes: args.notes,
       status: args.status ?? "completed",
-    });
-  },
-});
-
-export const update = mutation({
-  args: {
-    scoreId: v.id("scores"),
-    gameId: v.id("games"),
-    playedAt: v.number(),
-    startedAt: v.optional(v.number()),
-    entries: v.array(entryValidator),
-    notes: v.optional(v.string()),
-    status: statusValidator,
-  },
-  handler: async (ctx, args) => {
-    const existing = await ctx.db.get(args.scoreId);
-    if (!existing) throw new Error("Score not found");
-    const game = await ctx.db.get(args.gameId);
-    if (!game) throw new Error("Game not found");
-
-    const entries = args.entries.map((entry) => {
-      const componentScores = normalizeComponentScores(
-        entry.componentScores,
-        game.components,
-      );
-      return {
-        playerId: entry.playerId,
-        componentScores,
-        instantVictory: entry.instantVictory ?? null,
-        total: sumComponents(componentScores, game.components),
-      };
-    });
-
-    await ctx.db.patch(args.scoreId, {
-      gameId: args.gameId,
-      playedAt: args.playedAt,
-      ...(args.startedAt !== undefined ? { startedAt: args.startedAt } : {}),
-      entries,
-      winnerIds: computeWinnerIds(entries, game.winnerRule),
-      notes: args.notes,
-      status: args.status ?? existing.status ?? "completed",
     });
   },
 });
@@ -182,11 +130,6 @@ export const remove = mutation({
   },
 });
 
-/**
- * Patch one player's one scoring component from the latest document.
- * Concurrent edits to different cells cannot clobber each other: each
- * mutation re-reads `entries` and writes only that cell (+ recomputed totals).
- */
 export const setComponentScore = mutation({
   args: {
     scoreId: v.id("scores"),
@@ -215,7 +158,7 @@ export const setComponentScore = mutation({
       return {
         ...entry,
         componentScores,
-        total: sumComponents(componentScores, game.components),
+        total: sumComponentScores(componentScores, game.components),
       };
     });
     if (!found) throw new Error("Player is not in this score");
@@ -227,7 +170,6 @@ export const setComponentScore = mutation({
   },
 });
 
-/** Set or clear one player's instant-victory label (clears others). */
 export const setInstantVictory = mutation({
   args: {
     scoreId: v.id("scores"),
@@ -265,10 +207,7 @@ export const setPlayedAt = mutation({
   args: {
     scoreId: v.id("scores"),
     playedAt: v.number(),
-    /**
-     * When the play date moves earlier, clients pass midnight ET of that date.
-     * Omit to leave startedAt unchanged (same/later date edits).
-     */
+
     startedAt: v.optional(v.number()),
   },
   handler: async (ctx, args) => {
@@ -296,11 +235,6 @@ export const setStatus = mutation({
   },
 });
 
-/**
- * Replace the player roster while keeping existing component scores for
- * players who remain. New players start at 0. Reads the latest document so
- * concurrent cell edits that already landed are preserved.
- */
 export const setPlayers = mutation({
   args: {
     scoreId: v.id("scores"),
@@ -329,7 +263,7 @@ export const setPlayers = mutation({
           ...prev,
           playerId,
           componentScores,
-          total: sumComponents(componentScores, game.components),
+          total: sumComponentScores(componentScores, game.components),
         };
       }
       const componentScores = normalizeComponentScores({}, game.components);
@@ -337,7 +271,7 @@ export const setPlayers = mutation({
         playerId,
         componentScores,
         instantVictory: null as string | null,
-        total: sumComponents(componentScores, game.components),
+        total: sumComponentScores(componentScores, game.components),
       };
     });
 
@@ -348,10 +282,6 @@ export const setPlayers = mutation({
   },
 });
 
-/**
- * Rewrite stored componentScore keys to the game's current component names.
- * Does not insert, delete, or change importKey / playedAt. Not part of seedAll.
- */
 export const remapComponentKeys = mutation({
   args: {},
   handler: async (ctx) => {

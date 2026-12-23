@@ -40,9 +40,9 @@ export function filterScores(
   opts: {
     range: DateRangeKey;
     gameIds: string[] | null;
-    /** When true, in-progress drafts are included (In progress tab). */
+
     includeDrafts?: boolean;
-    /** Injected clock for tests; defaults to now. */
+
     now?: number;
   },
 ): Score[] {
@@ -62,22 +62,17 @@ export type PlayerStats = {
   gamesPlayed: number;
   wins: number;
   winRate: number;
-  /** Consecutive sole wins ending at the most recent filtered game. */
+
   currentStreak: number;
-  /** Longest sole-win streak within the filtered set. */
+
   bestStreak: number;
   scores: number[];
 };
 
-/** Sole winner only — ties and non-wins break a streak. */
 export function isSoleWinner(score: Score, playerId: string): boolean {
   return score.winnerIds.length === 1 && score.winnerIds[0] === playerId;
 }
 
-/**
- * Current + best win streaks over `scores` (already filtered).
- * Chronological by playedAt; only games the player appeared in count.
- */
 export function winStreaks(
   scores: Score[],
   playerId: string,
@@ -230,14 +225,12 @@ export function trendPoints(
     .sort((a, b) => a.ts - b.ts);
 }
 
-/** Completed games in the active filter (drafts already excluded). */
 export function totalGamesPlayed(scores: Score[]): number {
   return scores.length;
 }
 
 export type WinsBucketGranularity = "day" | "week" | "month";
 
-/** Day buckets for ≤30d ranges; week for 90d/6m; month for 1y/all. */
 export function winsBucketGranularity(
   range: DateRangeKey,
 ): WinsBucketGranularity {
@@ -258,8 +251,8 @@ function bucketStart(ts: number, granularity: WinsBucketGranularity): number {
   if (granularity === "month") {
     return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1);
   }
-  // week: Monday-start UTC
-  const dow = d.getUTCDay(); // 0 Sun … 6 Sat
+
+  const dow = d.getUTCDay();
   const offset = dow === 0 ? 6 : dow - 1;
   return day - offset * 24 * 60 * 60 * 1000;
 }
@@ -296,10 +289,6 @@ export type WinsOverTimeRow = {
   wins: Record<string, number>;
 };
 
-/**
- * Grouped wins-over-time. A player scores 1 only as the sole winner;
- * ties and non-winners are 0.
- */
 export function winsOverTime(
   scores: Score[],
   playerIds: string[],
@@ -330,7 +319,6 @@ export function winsOverTime(
   return [...map.values()].sort((a, b) => a.ts - b.ts);
 }
 
-/** Flatten wins rows for Recharts (one key per player id). */
 export function winsOverTimeChartData(
   rows: WinsOverTimeRow[],
 ): Array<Record<string, string | number>> {

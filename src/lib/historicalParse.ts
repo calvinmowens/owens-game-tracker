@@ -1,7 +1,4 @@
-/**
- * Pure historical-import helpers (RTF/text parsing, date pairing, import keys).
- * Mirrors scripts/historical/parse-scores-rtf.mjs without I/O or Convex.
- */
+
 
 import { groupScoreComponents } from "./componentScores";
 
@@ -72,7 +69,6 @@ export function parseRound(line: string): ParsedRound {
   return { kind: "unparsed", raw: s };
 }
 
-/** `78 + 83 + 75 = 236` or incomplete `61 + 82 +`. */
 export function parsePlusChain(s: string): Extract<
   ParsedRound,
   { kind: "plus-chain" }
@@ -99,7 +95,6 @@ export function parsePlusChain(s: string): Extract<
   };
 }
 
-/** Strip RTF control words and return score-sheet lines starting at JENNA. */
 export function rtfToLines(raw: string): string[] {
   const text = raw.replace(/\\'([0-9a-fA-F]{2})/g, (_, h: string) =>
     String.fromCharCode(Number.parseInt(h, 16)),
@@ -193,7 +188,6 @@ export function dateFromParts(parts: DateParts): Date {
   );
 }
 
-/** Parse one timestamp line; year optional when `defaultYear` is set. */
 export function parseDateLineParts(
   s: string,
   defaultYear: number | null = null,
@@ -230,11 +224,6 @@ export function parseDateLineParts(
   throw new Error(`Bad date: ${s}`);
 }
 
-/**
- * Parse date lines with optional year rollover. Pass lines in oldest-first
- * order so yearless rows inherit the prior year and roll forward when month
- * goes backward (e.g. Dec 2025 → Jan → 2026).
- */
 export function parseDateLinesOldestFirst(
   dateLines: string[],
   fallbackYear: number | null = null,
@@ -289,11 +278,6 @@ function tryParseDatesOldestFirst(
   }
 }
 
-/**
- * Prefer newest-first in the file (common export); fall back to oldest-first.
- * Returned dates are always oldest-first. Fully yearless files use
- * `fallbackYear` (default: current calendar year).
- */
 export function parseDatesFromLines(
   dateLines: string[],
   fallbackYear: number = new Date().getFullYear(),
@@ -329,7 +313,6 @@ export function parseDatesFromLines(
   return { dates: forwardInferred, newestFirst: false, yearInferred: true };
 }
 
-/** Scoring-line keys for one round, taken from the catalog (not hard-coded names). */
 export function componentKeysForRound(
   components: string[],
   roundIndex: number,
@@ -343,11 +326,6 @@ export function componentKeysForRound(
   return key ? [key] : [];
 }
 
-/**
- * Map one parsed score line onto this game's component keys.
- * Split/pipe: first key = books, second = cards.
- * Lone number: last key gets the value, earlier keys 0 (books-empty / cards-only).
- */
 export function mapRoundToScores(
   round: ParsedRound,
   roundIndex: number,
@@ -375,7 +353,6 @@ export function mapRoundToScores(
   return Object.fromEntries(keys.map((k) => [k, 0]));
 }
 
-/** How many round slots this catalog uses (Hand & Foot: 4 headings; Jaipur: 4). */
 export function catalogRoundCount(components: string[]): number {
   const groups = groupScoreComponents(components);
   const grouped = groups.filter((g) => g.heading);
@@ -383,10 +360,6 @@ export function catalogRoundCount(components: string[]): number {
   return components.length;
 }
 
-/**
- * Map plus-chain addends onto sequential catalog rounds. Extra addends
- * beyond the catalog are returned (not stored).
- */
 export function scoresFromPlusChain(
   parts: number[],
   components: string[],
@@ -436,10 +409,6 @@ export function makeImportKey(batch: string, gameNumber1Based: number): string {
   return `${batch}:${gameNumber1Based}`;
 }
 
-/**
- * Paper score-card row order (not the seed array order — wonders sits
- * above progress tokens on the card).
- */
 export const DUEL_CARD_ROW_COMPONENTS = [
   "Blue cards",
   "Green cards",
@@ -466,7 +435,6 @@ export function duelCardToComponentScores(
   return out;
 }
 
-/** First game of a day at 19:00; later same-day games +30 minutes each. */
 export function duelPlayedAt(
   isoDate: string,
   indexOnThatDay: number,

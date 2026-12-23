@@ -1,15 +1,10 @@
-/**
- * Display-date helpers + America/New_York (ET) calendar/time utilities.
- * Pure so History/Log formatting and sort keys can be unit tested.
- * Callers that omit locale/timeZone keep the browser's local defaults.
- */
+
 
 export type DateFormatOptions = {
   locale?: Intl.LocalesArgument;
   timeZone?: string;
 };
 
-/** App canonical zone for play dates and startedAt midnight resets. */
 export const APP_TIME_ZONE = "America/New_York";
 
 function withZone(
@@ -22,7 +17,6 @@ function withZone(
   };
 }
 
-/** History list date, e.g. "Mon, Jan 15, 2024". */
 export function formatHistoryDate(
   ts: number,
   options?: DateFormatOptions,
@@ -41,7 +35,6 @@ export function formatHistoryDate(
   );
 }
 
-/** In-progress card, e.g. "Started Jan 15". */
 export function formatDraftStarted(
   ts: number,
   options?: DateFormatOptions,
@@ -89,7 +82,6 @@ function zonedParts(ts: number, timeZone: string): ZonedParts {
   };
 }
 
-/** Calendar YYYY-MM-DD in an IANA time zone (default America/New_York). */
 export function calendarDateInTimeZone(
   ts: number,
   timeZone: string = APP_TIME_ZONE,
@@ -98,7 +90,6 @@ export function calendarDateInTimeZone(
   return `${String(year).padStart(4, "0")}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
 }
 
-/** Today's calendar date in America/New_York (or another zone). */
 export function todayDateInTimeZone(
   now: number = Date.now(),
   timeZone: string = APP_TIME_ZONE,
@@ -106,10 +97,6 @@ export function todayDateInTimeZone(
   return calendarDateInTimeZone(now, timeZone);
 }
 
-/**
- * Epoch ms for hour:minute:second on YYYY-MM-DD in `timeZone`.
- * Uses iterative correction so DST spring-forward / fall-back edges stay correct.
- */
 export function zonedWallTimeToUtcMs(
   ymd: string,
   hour: number,
@@ -123,7 +110,6 @@ export function zonedWallTimeToUtcMs(
   const month = Number(match[2]);
   const day = Number(match[3]);
 
-  // Initial guess: treat the wall time as if it were UTC.
   let guess = Date.UTC(year, month - 1, day, hour, minute, second, 0);
   for (let i = 0; i < 4; i++) {
     const got = zonedParts(guess, timeZone);
@@ -144,15 +130,10 @@ export function zonedWallTimeToUtcMs(
   return guess;
 }
 
-/** 12:00:00.000 AM (midnight) of YYYY-MM-DD in America/New_York. */
 export function midnightEtMs(ymd: string): number {
   return zonedWallTimeToUtcMs(ymd, 0, 0, 0, APP_TIME_ZONE);
 }
 
-/**
- * Noon ET for a calendar date — stable `playedAt` for date-only fields so the
- * day does not flip when formatted in nearby zones.
- */
 export function noonEtMs(ymd: string): number {
   return zonedWallTimeToUtcMs(ymd, 12, 0, 0, APP_TIME_ZONE);
 }
@@ -160,14 +141,10 @@ export function noonEtMs(ymd: string): number {
 export type ScoreDatetimeFields = {
   _id?: string;
   playedAt: number;
-  /** Hidden start timestamp; missing on legacy/historical rows. */
+
   startedAt?: number;
 };
 
-/**
- * Newest first: calendar date (ET) descending, then startedAt (or playedAt
- * when startedAt is missing) descending. `_id` is a final stable tiebreak.
- */
 export function compareScoresByDatetime(
   a: ScoreDatetimeFields,
   b: ScoreDatetimeFields,
@@ -188,10 +165,6 @@ export function sortScoresByDatetime<T extends ScoreDatetimeFields>(
   return [...scores].sort(compareScoresByDatetime);
 }
 
-/**
- * When the user picks an earlier calendar date, reset startedAt to midnight ET
- * of that date. Same/later dates leave startedAt unchanged (undefined = no patch).
- */
 export function startedAtForDateEdit(opts: {
   previousPlayedAt: number;
   nextYmd: string;

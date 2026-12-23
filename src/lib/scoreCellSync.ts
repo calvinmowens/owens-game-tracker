@@ -1,7 +1,4 @@
-/**
- * Live multi-device score cells: merge server values with local drafts
- * without clobbering the field the user is typing in.
- */
+
 
 export type ScoreValues = Record<string, Record<string, number | undefined>>;
 
@@ -14,7 +11,6 @@ export function scoreCellKey(playerId: string, component: string): string {
   return `${playerId}\0${component}`;
 }
 
-/** Flatten stored entries into player → component → number maps. */
 export function valuesFromEntries(
   entries: ReadonlyArray<{
     playerId: string;
@@ -47,19 +43,11 @@ export function instantMapFromEntries(
   return out;
 }
 
-/**
- * Build the values map shown in the form.
- *
- * - Focused cell keeps the local draft (never jump while typing).
- * - Pending local writes keep their value until the server catches up
- *   (avoids flicker / stale echo).
- * - Everything else mirrors the live server document.
- */
 export function mergeLiveScoreValues(args: {
   serverValues: ScoreValues;
   localValues: ScoreValues;
   focused: FocusedScoreCell | null;
-  /** cellKey → value we wrote that has not been echoed (or superseded) yet */
+
   pending: Readonly<Record<string, number>>;
   playerIds: readonly string[];
   components: readonly string[];
@@ -90,11 +78,6 @@ export function mergeLiveScoreValues(args: {
   return out;
 }
 
-/**
- * After a live server snapshot arrives, drop pending writes that the server
- * has caught up to (same value) or that lost a same-cell race (different value
- * once our write settled — caller clears settled keys separately).
- */
 export function reconcilePendingWithServer(
   pending: Readonly<Record<string, number>>,
   serverValues: ScoreValues,
@@ -106,13 +89,12 @@ export function reconcilePendingWithServer(
     const playerId = key.slice(0, sep);
     const component = key.slice(sep + 1);
     const server = serverValues[playerId]?.[component];
-    if (server === value) continue; // echoed — drop
-    next[key] = value; // still waiting for echo, or in-flight
+    if (server === value) continue;
+    next[key] = value;
   }
   return next;
 }
 
-/** True when both pending maps have the same keys and values. */
 export function pendingMapsEqual(
   a: Readonly<Record<string, number>>,
   b: Readonly<Record<string, number>>,
@@ -123,7 +105,6 @@ export function pendingMapsEqual(
   return keysA.every((key) => a[key] === b[key]);
 }
 
-/** Cell keys whose server value changed vs the previous server snapshot. */
 export function changedServerCells(
   prevServer: ScoreValues,
   nextServer: ScoreValues,
@@ -141,10 +122,6 @@ export function changedServerCells(
   return changed;
 }
 
-/**
- * Pick which changed cells to flash as "updated on another device":
- * skip the focused cell and cells we ourselves have pending.
- */
 export function remoteHighlightKeys(args: {
   changedKeys: readonly string[];
   focused: FocusedScoreCell | null;

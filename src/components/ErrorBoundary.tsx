@@ -4,9 +4,6 @@ import { APP_DISPLAY_NAME } from "../brand";
 type Props = { children: ReactNode };
 type State = { error: Error | null };
 
-/**
- * Last-resort UI so a render/runtime throw never leaves a blank #root.
- */
 export class ErrorBoundary extends Component<Props, State> {
   state: State = { error: null };
 

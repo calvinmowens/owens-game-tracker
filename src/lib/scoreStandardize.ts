@@ -1,28 +1,18 @@
-/**
- * Per-game z-scores so Score trend can compare unlike games on one axis.
- *
- * For each game, mean and population standard deviation are taken over every
- * player's final total in the already-filtered set (date range + completed).
- * 0 = a typical score for that game; +1 = one standard deviation above.
- */
+
 
 import type { Game, Score } from "../data/types";
 
 export type GameScoreDistribution = {
   gameId: string;
-  /** Completed plays of this game in the set. */
+
   playCount: number;
-  /** Player-total observations (every seat in every play). */
+
   n: number;
   mean: number;
-  /**
-   * Population SD of player totals. 0 when there are fewer than 2 plays,
-   * fewer than 2 observations, or every total is the same.
-   */
+
   stdev: number;
 };
 
-/** Population standard deviation. 0 when `values.length < 2` or variance is 0. */
 export function populationStdev(values: readonly number[]): number {
   if (values.length < 2) return 0;
   const mean = values.reduce((sum, value) => sum + value, 0) / values.length;
@@ -33,16 +23,11 @@ export function populationStdev(values: readonly number[]): number {
   return stdev === 0 ? 0 : stdev;
 }
 
-/** `(value - mean) / stdev`, or 0 when stdev is 0 / not finite. */
 export function zScore(value: number, mean: number, stdev: number): number {
   if (!Number.isFinite(stdev) || stdev === 0) return 0;
   return (value - mean) / stdev;
 }
 
-/**
- * Mean / SD of every player's final total, grouped by game.
- * Pass scores that are already date-filtered and completed-only.
- */
 export function distributionsByGame(
   scores: Score[],
 ): Map<string, GameScoreDistribution> {
@@ -116,7 +101,6 @@ export type MergedTrendRow = {
   bGame?: string;
 };
 
-/** Merge two players' standardized points onto a shared time axis for Recharts. */
 export function mergeStandardizedTrends(
   a: StandardizedTrendPoint[],
   b: StandardizedTrendPoint[],
@@ -149,20 +133,16 @@ export function mergeStandardizedTrends(
   return [...map.values()].sort((x, y) => x.ts - y.ts);
 }
 
-/** Short phrase for tooltips, e.g. "1.20 SD above typical". */
 export function formatZScorePhrase(z: number): string {
   if (!Number.isFinite(z) || Math.abs(z) < 0.005) return "typical (0 SD)";
   const abs = Math.abs(z).toFixed(2);
   return z > 0 ? `${abs} SD above typical` : `${abs} SD below typical`;
 }
 
-/** Trailing window for the Score trend rolling-average line. */
 export const TREND_ROLLING_WINDOW = 8;
 
-/** Plot z-scores outside this range are pinned to the edge. */
 export const TREND_Z_CLAMP = 3;
 
-/** Clamp a z-score into ±clamp. `undefined` stays undefined (gaps in the series). */
 export function pinZ(
   z: number | undefined,
   clamp: number = TREND_Z_CLAMP,
@@ -173,11 +153,6 @@ export function pinZ(
   return z;
 }
 
-/**
- * Trailing mean of the last `window` defined values, per index.
- * Undefined inputs stay undefined (player didn't play that slot).
- * The first points use whatever history exists (expanding window).
- */
 export function rollingAverage(
   values: ReadonlyArray<number | undefined>,
   window: number,
@@ -202,7 +177,6 @@ export type TrendChartRow = MergedTrendRow & {
   bAvgPlot?: number;
 };
 
-/** Attach trailing rolling averages and pinned plot values for Recharts. */
 export function withTrendDisplay(
   rows: MergedTrendRow[],
   window: number = TREND_ROLLING_WINDOW,
@@ -230,7 +204,6 @@ export function withTrendDisplay(
   });
 }
 
-/** Indexes (or values) spaced across a series, always including the ends. */
 export function evenlySpacedPicks<T>(
   items: readonly T[],
   maxTicks: number,
@@ -248,11 +221,6 @@ export function evenlySpacedPicks<T>(
   return out;
 }
 
-/**
- * Score trend readout: pick the row nearest to an x-axis value (`dataKey` `i`).
- * Accepts Recharts `activeLabel` / index values (number or numeric string).
- * Empty / non-finite x → undefined.
- */
 export function nearestTrendRowAtX(
   rows: readonly TrendChartRow[],
   x: number | string | null | undefined,

@@ -13,16 +13,12 @@ export function assertPlayerPhotoFile(file: File): void {
   if (file.size > PLAYER_PHOTO_MAX_BYTES) {
     throw new Error("Photo must be under 2.5 MB.");
   }
-  // Some mobile browsers omit type — allow empty and let decode fail later.
+
   if (file.type && !PLAYER_PHOTO_TYPES.has(file.type) && !file.type.startsWith("image/")) {
     throw new Error("Choose an image file (JPEG, PNG, or WebP).");
   }
 }
 
-/**
- * Center-crop to a square, then scale to `size`×`size`.
- * Prefers WebP when the browser can encode it; otherwise JPEG.
- */
 export async function cropImageToSquare(
   source: Blob,
   size = PLAYER_PHOTO_SIZE,

@@ -118,7 +118,7 @@ await createScore({ gameId, playedAt, entries }); // mutation
 
 Keeping the pure math in `src/lib/scoring.ts` means Convex mutations and the local store share one definition of “total” and “winner.”
 
-**Game icons:** default is custom glyph PNGs (`GAME_ICON_STYLE = 'glyph'` in `src/data/artConfig.ts`) under `public/games/icons/` — white glyphs on solid color squares, with accents sampled from those backgrounds. UUID originals stay in `public/games/icons/source/`. Lookup uses the catalog title (`canonicalGameName`); legacy Convex name `Oasis` maps to `Desperate Oasis` so the palm glyph still loads before/without a re-seed rename. Custom games without a glyph fall back to initials. Flip the same flag to `'initials'` or `'cover'` for the older looks; cover pixelation is `USE_PIXELATED_ART`. Mapping and credits: `docs/art-credits.md` and `public/games/icons/README.md`. `seed:seedAll` renames `Oasis` → `Desperate Oasis` when the new title is not already present.
+**Game icons:** default is custom glyph PNGs (`GAME_ICON_STYLE = 'glyph'` in `src/data/artConfig.ts`) under `public/games/icons/` — white glyphs on solid color squares, with accents sampled from those backgrounds. UUID originals stay in `public/games/icons/source/`. Lookup uses the catalog title (`canonicalGameName`); legacy Convex name `Oasis` maps to `Desperate Oasis` so the palm glyph still loads before/without a re-seed rename. Custom games without a glyph fall back to initials. Flip the same flag to `'initials'` or `'cover'` for the older looks; cover pixelation is `USE_PIXELATED_ART`. Mapping and credits: `docs/art-credits.md`. `seed:seedAll` renames `Oasis` → `Desperate Oasis` when the new title is not already present.
 
 ## Scoring data flow
 

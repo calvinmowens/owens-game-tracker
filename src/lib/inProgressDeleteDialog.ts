@@ -1,4 +1,4 @@
-/** Shared ConfirmDialog copy for deleting an in-progress score draft. */
+
 export function inProgressDeleteDialogTitle(gameName: string): string {
   return `Delete in-progress ${gameName}?`;
 }

@@ -38,8 +38,7 @@ export function EditScoreScreen() {
   const [playedAt, setPlayedAt] = useState("");
   const [busy, setBusy] = useState(false);
   const [extraSaving, setExtraSaving] = useState(0);
-  const [confirmDelete, setConfirmDelete] = useState(false);
-  const [draftDeleteConfirmOpen, setDraftDeleteConfirmOpen] = useState(false);
+  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [remoteCompleted, setRemoteCompleted] = useState(false);
   const sawAsDraftRef = useRef(false);
 
@@ -72,7 +71,7 @@ export function EditScoreScreen() {
       setRemoteCompleted(false);
       return;
     }
-    // Another device submitted while we still had this screen open as a draft.
+
     if (sawAsDraftRef.current) setRemoteCompleted(true);
   }, [score, drafting]);
 
@@ -143,8 +142,7 @@ export function EditScoreScreen() {
   }
 
   async function onDelete() {
-    setDraftDeleteConfirmOpen(false);
-    setConfirmDelete(false);
+    setDeleteConfirmOpen(false);
     await deleteScore(score!._id);
     navigate(drafting ? "/in-progress" : "/history");
   }
@@ -163,6 +161,7 @@ export function EditScoreScreen() {
           <h1>
             {drafting ? "Resume" : "Edit"} {game.name}
           </h1>
+          {game.notes ? <p className="lede">{game.notes}</p> : null}
           <ScoreSaveStatus scoreId={score._id} saving={saving} />
         </div>
       </header>
@@ -235,50 +234,29 @@ export function EditScoreScreen() {
         <button type="submit" className="btn-primary" disabled={busy}>
           {busy ? "Saving…" : drafting ? "Submit score" : "Save changes"}
         </button>
-        {drafting ? (
-          <button
-            type="button"
-            className="btn-delete-score icon-inline"
-            disabled={busy}
-            onClick={() => setDraftDeleteConfirmOpen(true)}
-          >
-            <Trash2 size={16} aria-hidden /> Delete
-          </button>
-        ) : confirmDelete ? (
-          <div className="delete-confirm-row">
-            <span>Delete this score?</span>
-            <button
-              type="button"
-              className="btn-danger-text"
-              onClick={() => void onDelete()}
-            >
-              Yes
-            </button>
-            <button
-              type="button"
-              className="text-link"
-              onClick={() => setConfirmDelete(false)}
-            >
-              No
-            </button>
-          </div>
-        ) : (
-          <button
-            type="button"
-            className="btn-delete-score icon-inline"
-            disabled={busy}
-            onClick={() => setConfirmDelete(true)}
-          >
-            <Trash2 size={16} aria-hidden /> Delete
-          </button>
-        )}
+        <button
+          type="button"
+          className="btn-delete-score icon-inline"
+          disabled={busy}
+          onClick={() => setDeleteConfirmOpen(true)}
+        >
+          <Trash2 size={16} aria-hidden /> Delete
+        </button>
       </form>
 
       <ConfirmDialog
-        open={drafting && draftDeleteConfirmOpen}
-        title={inProgressDeleteDialogTitle(game.name)}
-        description={IN_PROGRESS_DELETE_DESCRIPTION}
-        onCancel={() => setDraftDeleteConfirmOpen(false)}
+        open={deleteConfirmOpen}
+        title={
+          drafting
+            ? inProgressDeleteDialogTitle(game.name)
+            : `Delete this ${game.name} score?`
+        }
+        description={
+          drafting
+            ? IN_PROGRESS_DELETE_DESCRIPTION
+            : "This completed score will be removed from Log. This cannot be undone."
+        }
+        onCancel={() => setDeleteConfirmOpen(false)}
         onConfirm={() => void onDelete()}
       />
     </div>

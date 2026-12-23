@@ -14,7 +14,6 @@ type Props = {
   entries: HistoryEntryRow[];
 };
 
-/** Avatar | name (left) | badge + score (right). Always three grid cells. */
 export function HistoryEntries({ entries }: Props) {
   return (
     <ul className="history-entries">

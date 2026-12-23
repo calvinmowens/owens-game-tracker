@@ -117,7 +117,7 @@ describe("game initials helpers", () => {
     const chartreuse = readableInkColor("#dfff00");
     expect(chartreuse).not.toBe("#dfff00");
     expect(chartreuse.toLowerCase()).toMatch(/^#[0-9a-f]{6}$/);
-    // Dark green stays as-is (already readable as text).
+
     expect(readableInkColor("#1b7f4a").toLowerCase()).toBe("#1b7f4a");
   });
 });

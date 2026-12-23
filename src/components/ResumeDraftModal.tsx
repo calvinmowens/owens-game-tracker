@@ -24,7 +24,6 @@ function draftSubtitle(draft: Score, players: Player[]): string {
   return [names || "No players", when].filter(Boolean).join(" · ");
 }
 
-/** Shown from Games when the selected title already has an in-progress draft. */
 export function ResumeDraftModal({
   game,
   draft,

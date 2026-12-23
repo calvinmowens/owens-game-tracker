@@ -17,7 +17,7 @@ type Props = {
   onBlurCell?: () => void;
   isHighlighted?: (component: string) => boolean;
   instantVictoryControls?: ReactNode;
-  /** When omitted, the card starts expanded. */
+
   defaultExpanded?: boolean;
 };
 

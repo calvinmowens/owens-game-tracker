@@ -1,4 +1,4 @@
-/** Client-side color overlay until Convex schema/deploy includes `color`. */
+
 const KEY = "owens-player-colors:v1";
 
 type Store = Record<string, string>;
@@ -33,12 +33,10 @@ export function clearStoredPlayerColor(playerId: string) {
   write(next);
 }
 
-/** All locally cached colors (used to push up once Convex accepts `color`). */
 export function listStoredPlayerColors(): Store {
   return read();
 }
 
-/** True when Convex rejected an unexpected/unknown `color` argument. */
 export function isUnknownColorArgError(err: unknown): boolean {
   const msg = err instanceof Error ? err.message : String(err);
   return /color/i.test(msg) && /(?:ArgumentValidation|Unexpected|extra|unknown|Validator)/i.test(msg);

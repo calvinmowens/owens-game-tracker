@@ -1,19 +1,10 @@
 import { v } from "convex/values";
-import { normalizeComponentScores } from "./componentKeys";
+import {
+  normalizeComponentScores,
+  sumComponentScores,
+} from "./componentKeys";
 import { mutation } from "./_generated/server";
 import { computeWinnerIds } from "./winners";
-
-/**
- * One-off historical score importer — separate from seed:seedAll.
- *
- * Idempotent via `importKey` on each score. Reruns skip keys that already
- * exist. Never deletes or rewrites existing non-matching scores.
- *
- * Run (after deploy):
- *   npx convex run importHistorical:importBatch --prod < scripts/historical/hand-and-foot.args.json
- *
- * Or use scripts/historical/run-import.mjs which builds the args payload.
- */
 
 const entryValidator = v.object({
   playerName: v.string(),
@@ -28,21 +19,10 @@ const gameValidator = v.object({
   entries: v.array(entryValidator),
 });
 
-function sumComponents(
-  componentScores: Record<string, number>,
-  components: string[],
-): number {
-  const scores = normalizeComponentScores(componentScores, components);
-  return components.reduce(
-    (sum, name) => sum + (Number(scores[name]) || 0),
-    0,
-  );
-}
-
 export const importBatch = mutation({
   args: {
     gameName: v.string(),
-    /** When true, refuse to insert if any game.dateProvisional would apply — client should omit. */
+
     allowProvisionalDates: v.optional(v.boolean()),
     games: v.array(gameValidator),
   },
@@ -89,7 +69,7 @@ export const importBatch = mutation({
           playerId: player._id,
           componentScores,
           instantVictory: entry.instantVictory ?? null,
-          total: sumComponents(componentScores, game.components),
+          total: sumComponentScores(componentScores, game.components),
         });
       }
 
@@ -121,10 +101,6 @@ export const importBatch = mutation({
   },
 });
 
-/**
- * Delete scores whose importKey starts with `prefix` (e.g. "jaipur-1:").
- * For correcting a historical batch. Never called from seed:seedAll.
- */
 export const removeByImportPrefix = mutation({
   args: { prefix: v.string() },
   handler: async (ctx, { prefix }) => {

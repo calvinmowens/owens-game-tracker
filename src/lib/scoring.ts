@@ -1,15 +1,14 @@
-/**
- * Pure scoring helpers — no React/Convex imports so they stay easy to unit test.
- */
 
+
+import { computeWinnerIds, type WinnerRule } from "../../convex/winners";
 import { normalizeComponentScores } from "./componentScores";
 
-export type WinnerRule = "highest" | "lowest";
+export type { WinnerRule };
 
 export type ScoreEntryInput = {
   playerId: string;
   componentScores: Record<string, number>;
-  /** Optional instant-win label (e.g. "Military victory") from game.instantVictories. */
+
   instantVictory?: string | null;
 };
 
@@ -17,7 +16,6 @@ export type ComputedEntry = ScoreEntryInput & {
   total: number;
 };
 
-/** Sum every component value for one player's entry. Missing keys count as 0. */
 export function computeTotal(
   componentScores: Record<string, number>,
   components?: string[],
@@ -51,10 +49,6 @@ export function withTotals(
   });
 }
 
-/**
- * Returns winner player ids. Instant victories override point totals.
- * Ties on points return every tied player. Empty entries => no winners.
- */
 export function computeWinners(
   entries: Array<{
     playerId: string;
@@ -63,22 +57,7 @@ export function computeWinners(
   }>,
   winnerRule: WinnerRule = "highest",
 ): string[] {
-  if (entries.length === 0) return [];
-
-  const instant = entries.filter(
-    (e) => typeof e.instantVictory === "string" && e.instantVictory.length > 0,
-  );
-  if (instant.length > 0) {
-    // Prefer a single instant winner; if multiple slipped through, all of them win.
-    return instant.map((e) => e.playerId);
-  }
-
-  const target =
-    winnerRule === "lowest"
-      ? Math.min(...entries.map((e) => e.total))
-      : Math.max(...entries.map((e) => e.total));
-
-  return entries.filter((e) => e.total === target).map((e) => e.playerId);
+  return computeWinnerIds(entries, winnerRule);
 }
 
 export function finalizeScore(

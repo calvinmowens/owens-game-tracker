@@ -1,20 +1,16 @@
-/**
- * New-game score screens stay ephemeral until the user enters score-related
- * input; then we create the in-progress draft once.
- */
+
 
 import type { ScoreValues } from "./scoreCellSync";
 
 export type ShouldPersistNewGameDraftArgs = {
-  /** ET calendar date chosen when the screen opened (today at mount). */
+
   baselinePlayedAtYmd: string;
   playedAtYmd: string;
-  /** True after the user edits any score component field. */
+
   scoreFieldTouched: boolean;
   instantByPlayer: Readonly<Record<string, string | null | undefined>>;
 };
 
-/** Whether the first backend draft row should be created. */
 export function shouldPersistNewGameDraft(
   args: ShouldPersistNewGameDraftArgs,
 ): boolean {
@@ -32,7 +28,6 @@ export function instantVictorySelected(
   );
 }
 
-/** Build score rows for the first create from the live form state. */
 export function entriesForNewDraft(args: {
   playerIds: readonly string[];
   components: readonly string[];

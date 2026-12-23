@@ -10,7 +10,6 @@ import { computeTotal, computeWinners, finalizeScore } from "../lib/scoring";
 import { FALLBACK_GAME_ART, SEED_GAMES, SEED_PLAYERS } from "./seedGames";
 import type { Game, GameInput, Player, Score, ScoreInput } from "./types";
 
-/** Bump when seed catalog/art/status changes so demo mode reloads starter data. */
 const STORAGE_KEY = "game-score-tracker:v5-player-colors";
 
 type Db = {
@@ -109,11 +108,6 @@ function notify(): void {
   listeners.forEach((l) => l());
 }
 
-export function resetLocalData(): void {
-  localStorage.removeItem(STORAGE_KEY);
-  notify();
-}
-
 export const localApi = {
   listGames(): Game[] {
     return [...load().games].sort((a, b) => a.name.localeCompare(b.name));
@@ -172,6 +166,9 @@ export const localApi = {
 
   deletePlayer(playerId: string): void {
     const db = load();
+    if (db.scores.some((score) => score.entries.some((e) => e.playerId === playerId))) {
+      throw new Error("Player still appears on a score");
+    }
     db.players = db.players.filter((p) => p._id !== playerId);
     save(db);
     notify();
@@ -228,35 +225,6 @@ export const localApi = {
     save(db);
     notify();
     return score._id;
-  },
-
-  updateScore(scoreId: string, input: ScoreInput): void {
-    const db = load();
-    const idx = db.scores.findIndex((s) => s._id === scoreId);
-    if (idx < 0) throw new Error("Score not found");
-    const game = db.games.find((g) => g._id === input.gameId);
-    if (!game) throw new Error("Game not found");
-
-    const finalized = finalizeScore(
-      input.entries,
-      game.winnerRule,
-      game.components,
-    );
-
-    db.scores[idx] = {
-      ...db.scores[idx],
-      gameId: input.gameId,
-      playedAt: input.playedAt,
-      ...(input.startedAt !== undefined
-        ? { startedAt: input.startedAt }
-        : {}),
-      entries: finalized.entries,
-      winnerIds: finalized.winnerIds,
-      notes: input.notes,
-      status: input.status ?? db.scores[idx].status ?? "completed",
-    };
-    save(db);
-    notify();
   },
 
   deleteScore(scoreId: string): void {

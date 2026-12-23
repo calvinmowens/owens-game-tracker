@@ -1,18 +1,15 @@
-import type { Id } from "./_generated/dataModel";
-
 export type WinnerRule = "highest" | "lowest";
 
-type WinnerEntry = {
-  playerId: Id<"players">;
+type WinnerEntry<Id extends string = string> = {
+  playerId: Id;
   total: number;
   instantVictory?: string | null;
 };
 
-/** Winners by total (highest/lowest). Instant victories override points. Ties return all tied players. */
-export function computeWinnerIds(
-  entries: WinnerEntry[],
+export function computeWinnerIds<Id extends string>(
+  entries: WinnerEntry<Id>[],
   rule: WinnerRule,
-): Id<"players">[] {
+): Id[] {
   if (entries.length === 0) return [];
 
   const instant = entries.filter(

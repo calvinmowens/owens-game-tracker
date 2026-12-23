@@ -25,7 +25,7 @@ describe("winStreaks", () => {
     const scores: Score[] = [
       score({ _id: "1", playedAt: 1, winnerIds: ["a"] }),
       score({ _id: "2", playedAt: 2, winnerIds: ["a"] }),
-      score({ _id: "3", playedAt: 3, winnerIds: ["a", "b"] }), // tie
+      score({ _id: "3", playedAt: 3, winnerIds: ["a", "b"] }),
       score({ _id: "4", playedAt: 4, winnerIds: ["a"] }),
       score({ _id: "5", playedAt: 5, winnerIds: ["a"] }),
       score({ _id: "6", playedAt: 6, winnerIds: ["a"] }),
@@ -66,7 +66,7 @@ describe("winStreaks", () => {
     ];
     const duelOnly = all.filter((s) => s.gameId === "duel");
     expect(winStreaks(duelOnly, "a")).toEqual({ current: 2, best: 2 });
-    // Across all games the middle loss breaks the current streak.
+
     expect(winStreaks(all, "a")).toEqual({ current: 1, best: 1 });
   });
 

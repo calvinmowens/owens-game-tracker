@@ -1,15 +1,5 @@
 import { mutation } from "./_generated/server";
 
-/**
- * Idempotent seed / refresh: ensures Calvin, Jenna, and starter games exist.
- * Existing games/players matched by name are patched so prod picks up
- * accentColor, avgPlayMinutes, etc. without wiping scores.
- *
- * Does NOT overwrite a player's chosen `color`, nor a custom photo
- * (`photoStorageId` or non-seed `photoUrl`).
- *
- * Run: `npx convex run seed:seedAll` (dev) or `… --prod` (production).
- */
 const PLAYERS = [
   { name: "Jenna", color: "#2d6a4f", photoUrl: "/players/jenna.jpg" },
   { name: "Calvin", color: "#1a1a1a", photoUrl: "/players/calvin.jpg" },
@@ -224,10 +214,9 @@ export const seedAll = mutation({
         color?: string;
         photoUrl?: string;
       } = {};
-      // Fill missing color only — never overwrite a user's choice.
+
       if (!prior.color) patch.color = player.color;
-      // Never overwrite uploaded / custom photos; refresh seed photo path only
-      // when still on a seed asset (or unset).
+
       if (!prior.photoStorageId && isSeedPhotoUrl(prior.photoUrl)) {
         patch.photoUrl = player.photoUrl;
       }
@@ -240,8 +229,6 @@ export const seedAll = mutation({
     const existingGames = await ctx.db.query("games").collect();
     const byName = new Map(existingGames.map((g) => [g.name, g]));
 
-    // Rename legacy titles onto current catalog names before upsert.
-    // Example: early seeds used "Oasis"; catalog is now "Desperate Oasis".
     const GAME_RENAMES: Record<string, string> = {
       Oasis: "Desperate Oasis",
     };
@@ -250,8 +237,7 @@ export const seedAll = mutation({
       const prior = byName.get(from);
       if (!prior) continue;
       if (byName.has(to)) {
-        // Canonical row already exists — leave the legacy row alone so we
-        // don't orphan scores; Settings can delete the duplicate later.
+
         continue;
       }
       await ctx.db.patch(prior._id, { name: to });
