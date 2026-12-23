@@ -230,3 +230,42 @@ export function resolveGameAccent(
   const bg = colorFromName(name);
   return { bg, fg: contrastTextColor(bg) };
 }
+
+export type GameIconDisplay =
+  | { kind: "image"; src: string }
+  | { kind: "initials"; initials: string; bg: string; fg: string };
+
+const UPLOADED_ICON_PREFIXES = ["data:image/", "blob:", "https://", "http://"];
+
+export function isUploadedGameIconUrl(imageUrl: string | undefined): boolean {
+  return (
+    imageUrl !== undefined &&
+    UPLOADED_ICON_PREFIXES.some((prefix) => imageUrl.startsWith(prefix))
+  );
+}
+
+export function initialsIcon(
+  name: string,
+  accentColor?: string,
+): GameIconDisplay {
+  return {
+    kind: "initials",
+    initials: gameInitials(name),
+    ...resolveGameAccent(name, accentColor),
+  };
+}
+
+export function resolveGameIconDisplay(
+  name: string,
+  imageUrl?: string,
+  accentColor?: string,
+): GameIconDisplay {
+  if (imageUrl && isUploadedGameIconUrl(imageUrl)) {
+    return { kind: "image", src: imageUrl };
+  }
+  if (hasSeedGlyph(name)) return { kind: "image", src: gameGlyphPath(name) };
+  if (imageUrl?.startsWith("/games/icons/")) {
+    return { kind: "image", src: imageUrl };
+  }
+  return initialsIcon(name, accentColor);
+}

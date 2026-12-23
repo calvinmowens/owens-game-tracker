@@ -13,8 +13,10 @@ import {
   gameGlyphPath,
   gameInitials,
   hasSeedGlyph,
+  isUploadedGameIconUrl,
   readableInkColor,
   resolveGameAccent,
+  resolveGameIconDisplay,
 } from "./artConfig";
 import { SEED_GAMES } from "./seedGames";
 
@@ -83,6 +85,61 @@ describe("game glyph icons", () => {
     expect(
       existsSync(path.join(iconsDir, "desperate-oasis.png")),
     ).toBe(true);
+  });
+});
+
+describe("game icon display", () => {
+  const uploaded = "data:image/webp;base64,UklGRg==";
+
+  it("treats data, blob, and http(s) URLs as uploaded icons", () => {
+    expect(isUploadedGameIconUrl(uploaded)).toBe(true);
+    expect(isUploadedGameIconUrl("blob:http://localhost:5173/abc")).toBe(true);
+    expect(
+      isUploadedGameIconUrl("https://happy-otter-1.convex.cloud/api/storage/x"),
+    ).toBe(true);
+    expect(
+      isUploadedGameIconUrl("http://127.0.0.1:3210/api/storage/x"),
+    ).toBe(true);
+  });
+
+  it("does not treat bundled art paths as uploaded icons", () => {
+    expect(isUploadedGameIconUrl(undefined)).toBe(false);
+    expect(isUploadedGameIconUrl("")).toBe(false);
+    expect(isUploadedGameIconUrl("/games/jaipur.png")).toBe(false);
+    expect(isUploadedGameIconUrl("/games/icons/jaipur.png")).toBe(false);
+    expect(isUploadedGameIconUrl("/games/fallback.png")).toBe(false);
+  });
+
+  it("shows an uploaded icon instead of the seed glyph", () => {
+    expect(resolveGameIconDisplay("Jaipur", uploaded)).toEqual({
+      kind: "image",
+      src: uploaded,
+    });
+  });
+
+  it("keeps the seed glyph when the seed game has only bundled cover art", () => {
+    expect(resolveGameIconDisplay("Jaipur", "/games/jaipur.png")).toEqual({
+      kind: "image",
+      src: "/games/icons/jaipur.png",
+    });
+  });
+
+  it("uses an /games/icons/ path for a non-seed game", () => {
+    expect(resolveGameIconDisplay("Azul", "/games/icons/azul.png")).toEqual({
+      kind: "image",
+      src: "/games/icons/azul.png",
+    });
+  });
+
+  it("falls back to initials for a custom game without an upload", () => {
+    expect(
+      resolveGameIconDisplay("Azul", "/games/fallback.png", "#123456"),
+    ).toEqual({
+      kind: "initials",
+      initials: "AZU",
+      bg: "#123456",
+      fg: "#ffffff",
+    });
   });
 });
 

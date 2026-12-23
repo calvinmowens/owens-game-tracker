@@ -3,10 +3,8 @@ import {
   GAME_ICON_SIZE,
   GAME_ICON_STYLE,
   USE_PIXELATED_ART,
-  gameGlyphPath,
-  gameInitials,
-  hasSeedGlyph,
-  resolveGameAccent,
+  initialsIcon,
+  resolveGameIconDisplay,
 } from "../data/artConfig";
 import { FALLBACK_GAME_ART, resolveSeedArtUrl } from "../data/seedGames";
 
@@ -27,46 +25,17 @@ export function GameArt({
 }: Props) {
   const size = GAME_ICON_SIZE;
 
-  if (GAME_ICON_STYLE === "initials") {
-    const { bg, fg } = resolveGameAccent(name, accentColor);
-    const initials = gameInitials(name);
-    const fontSize =
-      initials.length >= 3 ? Math.round(size * 0.32) : Math.round(size * 0.4);
+  if (GAME_ICON_STYLE !== "cover") {
+    const icon =
+      GAME_ICON_STYLE === "glyph"
+        ? resolveGameIconDisplay(name, imageUrl, accentColor)
+        : initialsIcon(name, accentColor);
 
-    return (
-      <div
-        role="img"
-        aria-label={name}
-        className={className}
-        style={{
-          width: size,
-          height: size,
-          borderRadius: 10,
-          background: bg,
-          color: fg,
-          display: "grid",
-          placeItems: "center",
-          flexShrink: 0,
-          fontWeight: 700,
-          fontSize,
-          letterSpacing: initials.includes("&") ? 0 : "0.02em",
-          lineHeight: 1,
-          userSelect: "none",
-          boxShadow: "inset 0 0 0 1px rgba(0,0,0,0.08)",
-        }}
-      >
-        {initials}
-      </div>
-    );
-  }
-
-  if (GAME_ICON_STYLE === "glyph") {
-    const seededGlyph = hasSeedGlyph(name);
-    if (!seededGlyph && !imageUrl?.startsWith("/games/icons/")) {
-      const { bg, fg } = resolveGameAccent(name, accentColor);
-      const initials = gameInitials(name);
+    if (icon.kind === "initials") {
       const fontSize =
-        initials.length >= 3 ? Math.round(size * 0.32) : Math.round(size * 0.4);
+        icon.initials.length >= 3
+          ? Math.round(size * 0.32)
+          : Math.round(size * 0.4);
       return (
         <div
           role="img"
@@ -76,33 +45,27 @@ export function GameArt({
             width: size,
             height: size,
             borderRadius: 10,
-            background: bg,
-            color: fg,
+            background: icon.bg,
+            color: icon.fg,
             display: "grid",
             placeItems: "center",
             flexShrink: 0,
             fontWeight: 700,
             fontSize,
-            letterSpacing: initials.includes("&") ? 0 : "0.02em",
+            letterSpacing: icon.initials.includes("&") ? 0 : "0.02em",
             lineHeight: 1,
             userSelect: "none",
             boxShadow: "inset 0 0 0 1px rgba(0,0,0,0.08)",
           }}
         >
-          {initials}
+          {icon.initials}
         </div>
       );
     }
 
-    const src = seededGlyph
-      ? gameGlyphPath(name)
-      : imageUrl!.startsWith("/games/icons/")
-        ? imageUrl!
-        : FALLBACK_GAME_GLYPH;
-
     return (
       <img
-        src={src}
+        src={icon.src}
         alt={name}
         width={size}
         height={size}
